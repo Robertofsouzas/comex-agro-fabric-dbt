@@ -1,0 +1,38 @@
+# Descrições dos testes escritos como consulta. Cada consulta devolve as linhas ERRADAS: o teste passa quando não
+# devolve nenhuma. Gravidade padrão do dbt: error.
+# https://docs.getdbt.com/docs/build/data-tests
+version: 2
+
+data_tests:
+  - name: conferencia_total_bate
+    description: >
+      Para a carga atual de cada mês: o total existe e é maior que zero, o detalhe existe e a soma do detalhe é igual
+      ao total, em valor e em peso.
+
+  - name: conferencia_sem_buracos
+    description: >
+      Não falta mês entre o primeiro e o último carregados. Devolve uma linha por buraco, com o primeiro mês que falta.
+      Não enxerga mês anterior ao primeiro nem posterior ao último: esses casos são do pipeline.
+
+  - name: exportacao_soma_igual_conferencia
+    description: >
+      Em cada mês, o detalhe arrumado tem as mesmas linhas, o mesmo valor e o mesmo peso do detalhe antes das junções:
+      nenhuma linha foi duplicada nem perdida ao ligar os códigos.
+
+  - name: exportacao_grao_unico
+    description: "Uma linha por mês, produto, país, UF, via e URF: nada é contado duas vezes."
+
+  - name: exportacao_metricas_validas
+    description: "Valor e peso são números preenchidos e não negativos. Zero é aceito."
+
+  - name: exportacao_nome_sem_codigo
+    description: >
+      Todo país, UF, via e URF do detalhe tem código nas tabelas auxiliares. Devolve a tabela e o nome sem código.
+
+  - name: auxiliar_um_codigo_por_nome
+    description: >
+      Na carga mais recente de cada tabela auxiliar, cada nome aparece uma única vez (nome repetido duplicaria linhas
+      na junção), e todo carimbo de carga pode ser lido como data e hora.
+
+  - name: urf_codigo_existe
+    description: "Os 7 primeiros caracteres de cada URF do detalhe existem como código na tabela auxiliar de URF."

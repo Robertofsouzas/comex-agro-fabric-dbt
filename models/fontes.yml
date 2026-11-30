@@ -1,0 +1,110 @@
+# Fontes do dbt: as tabelas que o pipeline pl_comex_carga grava no Lakehouse (camada bronze).
+# https://docs.getdbt.com/docs/build/sources
+version: 2
+
+sources:
+  - name: bronze
+    description: >
+      Exportações do agronegócio (capítulos 01 a 24) e tabelas auxiliares, como vieram da API do Comex Stat
+      (Secex/MDIC). Todas as colunas são texto e a carga só acrescenta: o mesmo mês pode aparecer mais de uma vez.
+      Cada ambiente lê o lh_comex do próprio workspace, por consulta entre itens a partir do wh_comex.
+    database: lh_comex
+    schema: dbo
+    tables:
+      - name: bronze_exportacao
+        description: "Detalhe: uma linha por mês, produto, país, UF, via e URF em cada carga."
+        columns:
+          - name: coNcm
+            description: "Código do produto na Nomenclatura Comum do Mercosul (NCM)."
+          - name: year
+            description: "Ano devolvido pela fonte."
+          - name: monthNumber
+            description: "Mês devolvido pela fonte."
+          - name: ncm
+            description: "Nome do produto."
+          - name: country
+            description: "Nome do país de destino. A fonte não manda o código no detalhe."
+          - name: state
+            description: "Nome da unidade da federação de origem do produto."
+          - name: via
+            description: "Nome da via de transporte."
+          - name: urf
+            description: "Unidade da Receita Federal de embarque: código de 7 posições, hífen e nome."
+          - name: metricFOB
+            description: "Valor FOB em dólares (preço da mercadoria até o embarque), como texto."
+          - name: metricKG
+            description: "Peso líquido em quilogramas, como texto."
+          - name: run_id
+            description: "Identificador da execução do pipeline. Uma execução pode carregar vários meses."
+          - name: ref_mes
+            description: "Mês pedido à fonte, no formato AAAA-MM."
+          - name: carga_em
+            description: "Momento da gravação, em UTC, como texto."
+
+      - name: bronze_totais
+        description: "Total de cada mês, pedido à fonte sem detalhamento. É o gabarito do detalhe."
+        columns:
+          - name: year
+            description: "Ano devolvido pela fonte."
+          - name: monthNumber
+            description: "Mês devolvido pela fonte."
+          - name: metricFOB
+            description: "Valor FOB total do mês em dólares, como texto."
+          - name: metricKG
+            description: "Peso líquido total do mês em quilogramas, como texto."
+          - name: run_id
+            description: "Identificador da execução do pipeline."
+          - name: ref_mes
+            description: "Mês pedido à fonte, no formato AAAA-MM."
+          - name: carga_em
+            description: "Momento da gravação, em UTC, como texto. Define a carga mais recente de cada mês."
+
+      - name: bronze_pais
+        description: "Tabela auxiliar de países: nome e código."
+        columns:
+          - name: id
+            description: "Código do país na fonte, texto de 3 posições."
+          - name: text
+            description: "Nome do país, igual ao usado no detalhe."
+          - name: run_id
+            description: "Identificador da execução do pipeline."
+          - name: carga_em
+            description: "Momento da gravação, em UTC, como texto."
+
+      - name: bronze_uf
+        description: "Tabela auxiliar de unidades da federação: nome, código e sigla."
+        columns:
+          - name: id
+            description: "Código da UF na fonte, texto. Não é o código do IBGE."
+          - name: text
+            description: "Nome da UF, igual ao usado no detalhe."
+          - name: uf
+            description: "Sigla da UF."
+          - name: run_id
+            description: "Identificador da execução do pipeline."
+          - name: carga_em
+            description: "Momento da gravação, em UTC, como texto."
+
+      - name: bronze_via
+        description: "Tabela auxiliar de vias de transporte: nome e código."
+        columns:
+          - name: id
+            description: "Código da via, texto de 2 posições."
+          - name: text
+            description: "Nome da via, igual ao usado no detalhe."
+          - name: run_id
+            description: "Identificador da execução do pipeline."
+          - name: carga_em
+            description: "Momento da gravação, em UTC, como texto."
+
+      - name: bronze_urf
+        description: "Tabela auxiliar de Unidades da Receita Federal: nome e código."
+        columns:
+          - name: id
+            description: "Código da URF, texto de 7 posições."
+          - name: text
+            description: "Código, hífen e nome da URF, igual ao usado no detalhe."
+          - name: run_id
+            description: "Identificador da execução do pipeline."
+          - name: carga_em
+            description: "Momento da gravação, em UTC, como texto."

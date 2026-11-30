@@ -1,0 +1,61 @@
+# Descrições dos modelos silver (visões no schema "silver" do wh_comex).
+version: 2
+
+models:
+  - name: silver_conferencia
+    description: >
+      Um registro por mês: a carga atual (a mais recente em bronze_totais), o total informado pela fonte e a soma do
+      detalhe da mesma execução e do mesmo mês. Serve para conferir se o mês chegou inteiro.
+    columns:
+      - name: ano_mes
+        description: "Mês de referência, texto no formato AAAA-MM."
+      - name: run_id
+        description: "Execução do pipeline que é a carga atual do mês."
+      - name: carga_em
+        description: "Momento da gravação do total, em UTC, convertido para data e hora."
+      - name: linhas_detalhe
+        description: "Quantas linhas de detalhe a carga atual tem. Zero significa detalhe ausente."
+      - name: fob_total
+        description: "Valor FOB total do mês informado pela fonte, em dólares."
+      - name: fob_detalhe
+        description: "Soma do valor FOB das linhas de detalhe, em dólares."
+      - name: kg_total
+        description: "Peso líquido total do mês informado pela fonte, em quilogramas."
+      - name: kg_detalhe
+        description: "Soma do peso líquido das linhas de detalhe, em quilogramas."
+
+  - name: silver_exportacao
+    description: >
+      Detalhe das exportações do agro somente da carga atual de cada mês. Uma linha por mês, produto, país, UF, via e
+      URF. Fonte: Secex/MDIC, Comex Stat.
+    columns:
+      - name: ano_mes
+        description: "Mês de referência, texto no formato AAAA-MM."
+      - name: run_id
+        description: "Execução do pipeline que trouxe a linha."
+      - name: co_ncm
+        description: "Código do produto na NCM."
+      - name: no_ncm
+        description: "Nome do produto."
+      - name: co_pais
+        description: "Código do país de destino, pela tabela auxiliar. Vazio: nome sem par."
+      - name: no_pais
+        description: "Nome do país de destino, como veio no detalhe."
+      - name: co_uf
+        description: "Código da UF de origem na fonte (não é o do IBGE). Vazio: nome sem par."
+      - name: sg_uf
+        description: "Sigla da UF de origem."
+      - name: no_uf
+        description: "Nome da UF de origem, como veio no detalhe."
+      - name: co_via
+        description: "Código da via de transporte. Vazio: nome sem par."
+      - name: no_via
+        description: "Nome da via de transporte."
+      - name: co_urf
+        description: "Código da Unidade da Receita Federal de embarque. Vazio: nome sem par."
+      - name: no_urf
+        description: "Código, hífen e nome da URF, como veio no detalhe."
+      - name: valor_fob_usd
+        description: "Valor FOB em dólares."
+      - name: peso_kg
+        description: "Peso líquido em quilogramas."
