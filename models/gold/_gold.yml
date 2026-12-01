@@ -1,0 +1,150 @@
+# Descrições e testes das tabelas gold (modelo estrela no schema "gold" do wh_comex).
+# O Fabric Warehouse não impõe chaves: quem confere são os testes abaixo.
+# Formato dos testes genéricos com "arguments": https://docs.getdbt.com/reference/resource-properties/data-tests
+version: 2
+
+models:
+  - name: fct_exportacao
+    description: >
+      Fato das exportações do agro (capítulos 01 a 24). Uma linha por mês, produto, país, UF, via e URF. Incremental
+      por mês: um mês recarregado ou revisado é substituído inteiro. Fonte: Secex/MDIC, Comex Stat.
+    columns:
+      - name: ano_mes
+        description: "Mês de referência, texto no formato AAAA-MM. Liga com dim_mes."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_mes')
+                field: ano_mes
+      - name: co_ncm
+        description: "Código do produto na Nomenclatura Comum do Mercosul, 8 dígitos. Liga com dim_produto."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_produto')
+                field: co_ncm
+      - name: co_pais
+        description: "Código do país de destino na fonte. Liga com dim_pais."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_pais')
+                field: co_pais
+      - name: co_uf
+        description: "Código da unidade da federação na fonte (não é o do IBGE). Liga com dim_uf."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_uf')
+                field: co_uf
+      - name: co_via
+        description: "Código da via de transporte. Liga com dim_via."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_via')
+                field: co_via
+      - name: co_urf
+        description: "Código da unidade da Receita Federal. Liga com dim_urf."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_urf')
+                field: co_urf
+      - name: valor_fob_usd
+        description: "Valor FOB em dólares: o valor da mercadoria sem frete e seguro internacionais."
+        data_tests:
+          - not_null
+      - name: peso_kg
+        description: "Peso líquido em quilogramas."
+        data_tests:
+          - not_null
+      - name: run_id
+        description: "Execução do pipeline que originou o mês. Serve para saber se o mês precisa ser refeito."
+        data_tests:
+          - not_null
+
+  - name: dim_produto
+    description: "Produtos que aparecem nas exportações carregadas, com o nome do mês mais recente."
+    columns:
+      - name: co_ncm
+        description: "Código NCM de 8 dígitos. Chave da dimensão."
+        data_tests:
+          - not_null
+          - unique
+      - name: no_ncm
+        description: "Nome do produto, sem espaços sobrando."
+      - name: co_capitulo
+        description: "Capítulo da NCM: os 2 primeiros dígitos. Comparar anos por capítulo, porque os códigos mudam entre revisões."
+
+  - name: dim_pais
+    description: "Países de destino."
+    columns:
+      - name: co_pais
+        description: "Código do país na fonte. Chave da dimensão."
+        data_tests:
+          - not_null
+          - unique
+      - name: no_pais
+        description: "Nome do país."
+
+  - name: dim_uf
+    description: >
+      Unidades da federação de origem. Inclui "Não Declarada" (sigla ND), que tem exportações e por isso é mantida.
+    columns:
+      - name: co_uf
+        description: "Código da UF na fonte (não é o do IBGE). Chave da dimensão."
+        data_tests:
+          - not_null
+          - unique
+      - name: sg_uf
+        description: "Sigla da UF."
+      - name: no_uf
+        description: "Nome da UF."
+
+  - name: dim_via
+    description: "Vias de transporte."
+    columns:
+      - name: co_via
+        description: "Código da via. Chave da dimensão."
+        data_tests:
+          - not_null
+          - unique
+      - name: no_via
+        description: "Nome da via."
+
+  - name: dim_urf
+    description: "Unidades da Receita Federal por onde a carga saiu (portos, aeroportos, fronteiras)."
+    columns:
+      - name: co_urf
+        description: "Código da URF, 7 dígitos. Chave da dimensão."
+        data_tests:
+          - not_null
+          - unique
+      - name: no_urf
+        description: "Código e nome da URF, como a fonte informa."
+
+  - name: dim_mes
+    description: "Um registro por mês carregado."
+    columns:
+      - name: ano_mes
+        description: "Mês no formato AAAA-MM. Chave da dimensão."
+        data_tests:
+          - not_null
+          - unique
+      - name: dt_mes
+        description: "Data do primeiro dia do mês, para o relatório comparar períodos."
+        data_tests:
+          - not_null
+      - name: ano
+        description: "Ano."
+      - name: mes
+        description: "Número do mês, de 1 a 12."
+      - name: trimestre
+        description: "Número do trimestre, de 1 a 4."
