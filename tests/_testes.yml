@@ -36,3 +36,21 @@ data_tests:
 
   - name: urf_codigo_existe
     description: "Os 7 primeiros caracteres de cada URF do detalhe existem como código na tabela auxiliar de URF."
+
+  - name: gold_soma_igual_silver
+    description: >
+      Em cada mês, o fato do gold tem as mesmas linhas, o mesmo valor e o mesmo peso do silver. Mês que falta ou que
+      sobra no fato também reprova.
+
+  - name: gold_mes_desatualizado
+    description: >
+      Cada mês do fato veio inteiro da carga atual do mês. Pega mês antigo mesmo quando os números não mudaram.
+
+  - name: gold_texto_sem_corte
+    description: >
+      Nenhum texto do silver é maior, em bytes, que a coluna do gold; senão a conversão cortaria sem avisar.
+
+  - name: gold_variacao_mensal
+    description: >
+      Aviso, sem bloquear: meses com valor mais de 30% acima ou abaixo do mesmo mês do ano anterior. Só funciona a
+      partir do 13º mês carregado.
