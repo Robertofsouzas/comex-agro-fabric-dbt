@@ -122,32 +122,32 @@ INSERT INTO gold.fct_exportacao (...) SELECT ... FROM silver_exportacao WHERE an
 
 ```mermaid
 flowchart TD
-    Start[Início] --> Params[Parâmetros: p_mes_inicial, p_mes_final, p_atualizar_capitulos]
+    Start[Início] --> Params[Parâmetros:\np_mes_inicial, p_mes_final,\np_atualizar_capitulos]
     Params --> Valid{Período válido?}
     Valid -->|Não| Fail[Falha: período inválido]
-    Valid -->|Sim| Capitulos[Se p_atualizar_capitulos: dbt build capitulos_agro]
-    Capitulos --> Lista[Lookup: SELECT capitulo FROM dbo.capitulos_agro]
-    Lista --> UltimoMes[Consulta API: último mês publicado]
-    UltimoMes --> DefFim[define v_fim = p_mes_final OU último publicado]
-    DefFim --> DefIni[define v_ini = p_mes_inicial OU 2 meses antes do fim]
+    Valid -->|Sim| Capitulos[Se p_atualizar_capitulos:\ndbt build capitulos_agro]
+    Capitulos --> Lista[Lookup: SELECT capitulo\nFROM dbo.capitulos_agro]
+    Lista --> UltimoMes[Consulta API:\núltimo mês publicado]
+    UltimoMes --> DefFim[define v_fim =\np_mes_final OU último publicado]
+    DefFim --> DefIni[define v_ini =\np_mes_inicial OU 2m antes do fim]
     DefIni --> DefTotal[define v_n = qtd meses]
-    DefTotal --> Zero[zera contador v_i = 0]
-    Zero --> Loop{Until: v_i < v_n E sem erro}
-    Loop -->|Sim| Mes[define v_mes = v_ini + v_i meses]
-    Mes --> Extrai[POST API Comex Stat: mês + capítulos]
-    Extrai --> SalvaJson[Guarda JSON bruto em Files/raw/AAAA/MM/]
-    SalvaJson --> Bronze[Copy JSON → dbo.bronze_exportacao<br/>MERGE idempotente]
+    DefTotal --> Zero[zera v_i = 0]
+    Zero --> Loop{Until: v_i < v_n\nE sem erro}
+    Loop -->|Sim| Mes[define v_mes =\nv_ini + v_i meses]
+    Mes --> Extrai[POST API Comex Stat:\nmês + capítulos]
+    Extrai --> SalvaJson[Guarda JSON bruto\nem Files/raw/AAAA/MM/]
+    SalvaJson --> Bronze[Copy JSON → dbo.bronze_exportacao\nMERGE idempotente]
     Bronze --> Vazio{Linhas > 0?}
     Vazio -->|Não| FailMes[Falha: mês vazio]
     Vazio -->|Sim| TotalApi[POST API: total do mês]
-    TotalApi --> TotalJson[Guarda total em Files/raw/AAAA/MM/]
+    TotalApi --> TotalJson[Guarda total\nem Files/raw/AAAA/MM/]
     TotalJson --> TotalBronze[Copy → dbo.bronze_totais]
     TotalBronze --> Pausa[Wait 10s]
     Pausa --> Avanca[v_i = v_i + 1]
     Avanca --> Loop
     Loop -->|Não| Incompleto{v_i < v_n?}
     Incompleto -->|Sim| FailIncompleto[Falha: carga incompleta]
-    Incompleto -->|Não| Aux[ForEach p_auxiliares: 4 tabelas auxiliares]
+    Incompleto -->|Não| Aux[ForEach p_auxiliares:\n4 tabelas auxiliares]
     Aux --> Endpoint[Refresh SQL Endpoint lh_comex]
     Endpoint --> FalhaEnd{Falhas no endpoint?}
     FalhaEnd -->|Sim| FailEndpoint
