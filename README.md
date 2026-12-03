@@ -303,9 +303,9 @@ MIT — uso livre para estudo e portfólio. **Dados da API Comex Stat são públ
 
 ## Autor
 
-**Roberto Ferreira de Souza** — Engenheiro de Dados
+**Roberto Fonseca de Souza** — Engenheiro de Dados
 - GitHub: [@Robertofsouzas](https://github.com/Robertofsouzas)
-- LinkedIn: [robertofsouzas](https://linkedin.com/in/robertofsouzas)
+- LinkedIn: [roberto-fonseca-de-souza](https://www.linkedin.com/in/roberto-fonseca-de-souza/)
 - Estudo DP-600 + portfólio profissional
 
 ---
