@@ -154,7 +154,7 @@
   <path d="M800 705 H860" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
 
   <rect x="880" y="680" width="280" height="50" rx="25" fill="#251a4a" stroke="#7b61ff" stroke-width="2"/>
-  <text x="920" y="712" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">v_i < v_n?</text>
+  <text x="920" y="712" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">v_i &lt; v_n?</text>
 
   <path d="M1020 705 H1080" stroke="#ff6b6b" stroke-width="2" fill="none" marker-end="url(#ar)"/>
   <rect x="1100" y="680" width="200" height="50" rx="12" fill="#2e1414" stroke="#ff6b6b"/>
