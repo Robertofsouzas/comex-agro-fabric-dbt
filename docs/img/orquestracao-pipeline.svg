@@ -1,208 +1,178 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="100%" role="img" aria-labelledby="t d">
-  <title id="t">Orquestracao detalhada do pipeline pl_comex_carga</title>
-  <desc id="d">Fluxo completo do pipeline: parametros, validacao, lookup de capitulos, loop Until mensal, extracao API, escrita Bronze/Silver, dbt build, tabelas auxiliares, refresh endpoint.</desc>
+  <title id="t">Orquestraçao detalhada do pipeline pl_comex_carga</title>
+  <desc id="d">Fluxo completo do pipeline: parâmetros, validaçao, lookup de capítulos, loop Until mensal, extraçao API, escrita Bronze/Silver, dbt build, tabelas auxiliares, refresh endpoint.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1620"/><stop offset="1" stop-color="#0f2230"/></linearGradient>
-    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4cc9f0"/></marker>
-    <marker id="arOr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#e8955a"/></marker>
-    <marker id="arSi" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#aebfd0"/></marker>
-    <marker id="arGo" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#f6cd62"/></marker>
-    <marker id="arPurple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#7b61ff"/></marker>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    <marker id="arOr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#f97316"/></marker>
+    <marker id="arSi" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    <marker id="arGo" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#eab308"/></marker>
+    <marker id="arPurple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#8b5cf6"/></marker>
   </defs>
+  <style>
+    text{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+    .title{font-size:28px;fill:#111827;font-weight:700}
+    .sub{font-size:14px;fill:#4b5563}
+    .node{font-size:12px;fill:#111827;font-weight:700}
+    .nodeSub{font-size:10px;fill:#4b5563}
+    .decision{font-size:12px;fill:#111827;font-weight:700}
+    .fail{font-size:12px;fill:#dc2626;font-weight:700}
+    .flow{stroke-dasharray:6 6}
+  </style>
 
-  <rect width="1280" height="720" rx="18" fill="url(#bg)"/>
-  <rect x=".5" y=".5" width="1279" height="719" rx="18" fill="none" stroke="#1d3a4d"/>
+  <!-- Fundo branco -->
+  <rect width="1280" height="720" rx="18" fill="#ffffff"/>
+  <rect x=".5" y=".5" width="1279" height="719" rx="18" fill="none" stroke="#e5e7eb"/>
 
-  <text x="40" y="36" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" letter-spacing=".22em" fill="#4cc9f0" font-weight="700">ORQUESTRACAO DETALHADA · PIPELINE PL_COMEX_CARGA</text>
-  <text x="40" y="70" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="28" fill="#fff" font-weight="700">Fluxo: Parametros → Loop Until → Bronze → Silver → Gold → Auxiliares</text>
-  <text x="40" y="96" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#8fa6b8">Idempotente por mes (Bronze MERGE, Gold DELETE+INSERT). Capitulos do seed, auxiliares hardcoded.</text>
+  <text class="title" x="40" y="36">ORQUESTRAÇAO DETALHADA · PIPELINE PL_COMEX_CARGA</text>
+  <text class="sub" x="40" y="62">Fluxo: Parâmetros → Loop Until → Bronze → Silver → Gold → Auxiliares</text>
+  <text class="sub" x="40" y="82">Idempotente por mês (Bronze MERGE, Gold DELETE+INSERT). Capítulos do seed, auxiliares hardcoded.</text>
 
-  <!-- Inicio -->
-  <rect x="540" y="130" width="200" height="50" rx="25" fill="#1b2142" stroke="#7b61ff" stroke-width="2"/>
-  <text x="580" y="162" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">Inicio</text>
-  <text x="580" y="178" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">Pipeline disparado</text>
+  <!-- Início -->
+  <rect x="540" y="110" width="200" height="50" rx="25" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="580" y="140" font-size="14" fill="#111827" font-weight="700" text-anchor="middle">Início</text>
+  <text x="580" y="156" font-size="10" fill="#4b5563" text-anchor="middle">Pipeline disparado</text>
+  <path d="M640 160 V190" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
 
-  <path d="M640 180 V220" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <!-- Parâmetros -->
+  <rect x="490" y="210" width="300" height="80" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="540" y="234" font-size="14" fill="#111827" font-weight="700" text-anchor="middle">Parâmetros</text>
+  <text x="540" y="250" font-size="10" fill="#4b5563" text-anchor="middle">p_mes_inicial, p_mes_final, p_atualizar_capitulos</text>
+  <text x="540" y="266" font-size="10" fill="#4b5563" text-anchor="middle">(defaults: 3m atrás / mês anterior / false)</text>
+  <path d="M640 290 V320" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
 
-  <!-- Parametros -->
-  <rect x="490" y="230" width="300" height="80" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
-  <text x="540" y="254" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">Parametros</text>
-  <text x="540" y="270" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">p_mes_inicial, p_mes_final, p_atualizar_capitulos</text>
-  <text x="540" y="286" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">(defaults: 3m atras / mes anterior / false)</text>
+  <!-- Validação período -->
+  <rect x="540" y="330" width="200" height="50" rx="25" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="580" y="362" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Período válido?</text>
+  <path d="M440 355 H380" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <rect x="180" y="320" width="200" height="50" rx="12" fill="#fef2f2" stroke="#dc2626"/>
+  <text x="200" y="348" font-size="12" fill="#dc2626" font-weight="700" text-anchor="middle">Falha: período inválido</text>
+  <text x="200" y="364" font-size="10" fill="#4b5563" text-anchor="middle">Encerra pipeline</text>
+  <path d="M640 355 H700" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
 
-  <path d="M640 310 V340" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <!-- Capítulos (condicional) -->
+  <rect x="720" y="320" width="280" height="60" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="760" y="348" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Se p_atualizar_capitulos</text>
+  <text x="760" y="366" font-size="10" fill="#4b5563" text-anchor="middle">dbt build capitulos_agro</text>
+  <path d="M860 380 H920" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
 
-  <!-- Validacao periodo -->
-  <rect x="540" y="350" width="200" height="50" rx="25" fill="#251a4a" stroke="#7b61ff" stroke-width="2"/>
-  <text x="580" y="382" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Periodo valido?</text>
+  <!-- Lookup capítulos -->
+  <rect x="940" y="320" width="280" height="60" rx="12" fill="#f0f9ff" stroke="#f97316" stroke-width="1.5"/>
+  <text x="980" y="348" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Lookup: SELECT capitulo</text>
+  <text x="980" y="366" font-size="10" fill="#4b5563" text-anchor="middle">FROM dbo.capitulos_agro (seed)</text>
+  <path d="M1080 380 H1140" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
 
-  <path d="M440 375 H380" stroke="#ff6b6b" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="180" y="340" width="200" height="50" rx="12" fill="#2e1414" stroke="#ff6b6b"/>
-  <text x="200" y="368" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#ff6b6b" font-weight="700" text-anchor="middle">Falha: periodo invalido</text>
-  <text x="200" y="384" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">Encerra pipeline</text>
+  <!-- Último mês API -->
+  <rect x="1160" y="320" width="280" height="60" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="1200" y="348" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Consulta API</text>
+  <text x="1200" y="366" font-size="10" fill="#4b5563" text-anchor="middle">/dates/updated → último mês</text>
 
-  <path d="M640 375 H700" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Capitulos (condicional) -->
-  <rect x="720" y="340" width="280" height="60" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
-  <text x="760" y="368" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Se p_atualizar_capitulos</text>
-  <text x="760" y="386" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">dbt build capitulos_agro</text>
-
-  <path d="M860 400 H920" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Lookup capitulos -->
-  <rect x="940" y="340" width="280" height="60" rx="12" fill="#13222e" stroke="#e8955a" stroke-width="1.5"/>
-  <text x="980" y="368" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Lookup: SELECT capitulo</text>
-  <text x="980" y="386" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">FROM dbo.capitulos_agro (seed)</text>
-
-  <path d="M1080 400 H1140" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Ultimo mes API -->
-  <rect x="1160" y="340" width="280" height="60" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
-  <text x="1200" y="368" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Consulta API</text>
-  <text x="1200" y="386" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">/dates/updated → ultimo mes</text>
-
-  <!-- Definicao de periodo (coluna central) -->
-  <path d="M640 430 V460" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <rect x="490" y="470" width="300" height="80" rx="12" fill="#13222e" stroke="#e8955a" stroke-width="1.5"/>
-  <text x="540" y="494" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">Define Periodo</text>
-  <text x="540" y="510" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">v_fim = p_mes_final OU ultimo publicado</text>
-  <text x="540" y="526" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">v_ini = p_mes_inicial OU 2m antes do fim</text>
-
-  <path d="M640 550 V580" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <rect x="490" y="590" width="300" height="50" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
-  <text x="540" y="618" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">v_n = qtd meses | v_i = 0</text>
+  <!-- Definição de período (coluna central) -->
+  <path d="M640 410 V440" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <rect x="490" y="450" width="300" height="80" rx="12" fill="#f0f9ff" stroke="#f97316" stroke-width="1.5"/>
+  <text x="540" y="474" font-size="14" fill="#111827" font-weight="700" text-anchor="middle">Define Período</text>
+  <text x="540" y="490" font-size="10" fill="#4b5563" text-anchor="middle">v_fim = p_mes_final OU último publicado</text>
+  <text x="540" y="506" font-size="10" fill="#4b5563" text-anchor="middle">v_ini = p_mes_inicial OU 2m antes do fim</text>
+  <path d="M640 530 V560" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <rect x="490" y="570" width="300" height="50" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="540" y="598" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">v_n = qtd meses | v_i = 0</text>
 
   <!-- Loop Until -->
-  <path d="M640 640 V670" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <path d="M640 620 V650" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <rect x="490" y="660" width="300" height="50" rx="25" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="580" y="692" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Until: v_i &lt; v_n E sem erro?</text>
+  <path d="M340 685 H280" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <rect x="80" y="650" width="200" height="50" rx="12" fill="#fef2f2" stroke="#dc2626"/>
+  <text x="100" y="678" font-size="12" fill="#dc2626" font-weight="700" text-anchor="middle">Falha: carga incompleta</text>
+  <path d="M640 685 H700" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
 
-  <rect x="490" y="680" width="300" height="50" rx="25" fill="#251a4a" stroke="#7b61ff" stroke-width="2"/>
-  <text x="580" y="712" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Until: v_i &lt; v_n E sem erro?</text>
-
-  <path d="M340 705 H280" stroke="#ff6b6b" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="80" y="670" width="200" height="50" rx="12" fill="#2e1414" stroke="#ff6b6b"/>
-  <text x="100" y="698" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#ff6b6b" font-weight="700" text-anchor="middle">Falha: carga incompleta</text>
-
-  <path d="M640 705 H700" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Processa mes -->
-  <rect x="720" y="680" width="280" height="50" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
-  <text x="760" y="708" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">v_mes = v_ini + v_i meses</text>
-
-  <path d="M860 705 H920" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <rect x="940" y="680" width="280" height="50" rx="12" fill="#13222e" stroke="#e8955a" stroke-width="1.5"/>
-  <text x="980" y="708" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">POST API Comex Stat</text>
-  <text x="980" y="724" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">Mes + capitulos (paginado)</text>
-
-  <path d="M1080 705 H1140" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <rect x="1160" y="680" width="280" height="50" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
-  <text x="1200" y="708" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Guarda JSON bruto</text>
-  <text x="1200" y="724" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">Files/raw/AAAA/MM/</text>
+  <!-- Processa mês -->
+  <rect x="720" y="660" width="280" height="50" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="760" y="688" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">v_mes = v_ini + v_i meses</text>
+  <path d="M860 685 H920" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <rect x="940" y="660" width="280" height="50" rx="12" fill="#f0f9ff" stroke="#f97316" stroke-width="1.5"/>
+  <text x="980" y="688" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">POST API Comex Stat</text>
+  <text x="980" y="704" font-size="10" fill="#4b5563" text-anchor="middle">Mês + capítulos (paginado)</text>
+  <path d="M1080 685 H1140" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <rect x="1160" y="660" width="280" height="50" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="1200" y="688" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Guarda JSON bruto</text>
+  <text x="1200" y="704" font-size="10" fill="#4b5563" text-anchor="middle">Files/raw/AAAA/MM/</text>
 
   <!-- Bronze MERGE -->
-  <path d="M800 760 V790" stroke="#e8955a" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
-
-  <rect x="660" y="800" width="280" height="60" rx="12" fill="#13222e" stroke="#e8955a" stroke-width="1.5"/>
-  <text x="700" y="828" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Copy JSON → dbo.bronze_exportacao</text>
-  <text x="700" y="846" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">MERGE idempotente (chave composta)</text>
-
-  <path d="M800 860 V890" stroke="#e8955a" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
-
-  <rect x="660" y="900" width="280" height="50" rx="25" fill="#251a4a" stroke="#7b61ff" stroke-width="2"/>
-  <text x="700" y="932" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Linhas > 0?</text>
-
-  <path d="M520 925 H460" stroke="#ff6b6b" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="260" y="890" width="200" height="50" rx="12" fill="#2e1414" stroke="#ff6b6b"/>
-  <text x="280" y="918" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#ff6b6b" font-weight="700" text-anchor="middle">Falha: mes vazio</text>
-
-  <path d="M800 925 H860" stroke="#e8955a" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
-
-  <rect x="880" y="900" width="280" height="50" rx="12" fill="#13222e" stroke="#e8955a" stroke-width="1.5"/>
-  <text x="920" y="928" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">POST API: total do mes</text>
-
-  <path d="M1020 925 H1080" stroke="#e8955a" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
-
-  <rect x="1100" y="900" width="280" height="50" rx="12" fill="#13222e" stroke="#e8955a" stroke-width="1.5"/>
-  <text x="1140" y="928" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Guarda total em Files/raw</text>
-
-  <path d="M1240 925 H1300" stroke="#e8955a" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
-
-  <rect x="1320" y="900" width="280" height="50" rx="12" fill="#13222e" stroke="#e8955a" stroke-width="1.5"/>
-  <text x="1360" y="928" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Copy → dbo.bronze_totais</text>
+  <path d="M800 740 V770" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
+  <rect x="660" y="780" width="280" height="60" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="700" y="808" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Copy JSON → dbo.bronze_exportacao</text>
+  <text x="700" y="826" font-size="10" fill="#4b5563" text-anchor="middle">MERGE idempotente (chave composta)</text>
+  <path d="M800 840 V870" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
+  <rect x="660" y="880" width="280" height="50" rx="25" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="700" y="912" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Linhas &gt; 0?</text>
+  <path d="M520 905 H460" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <rect x="260" y="870" width="200" height="50" rx="12" fill="#fef2f2" stroke="#dc2626"/>
+  <text x="280" y="898" font-size="12" fill="#dc2626" font-weight="700" text-anchor="middle">Falha: mês vazio</text>
+  <path d="M800 905 H860" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
+  <rect x="880" y="880" width="280" height="50" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="920" y="908" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">POST API: total do mês</text>
+  <path d="M1020 905 H1080" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
+  <rect x="1100" y="880" width="280" height="50" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="1140" y="908" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Guarda total em Files/raw</text>
+  <path d="M1240 905 H1300" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
+  <rect x="1320" y="880" width="280" height="50" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="1360" y="908" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Copy → dbo.bronze_totais</text>
 
   <!-- Wait e incrementa -->
-  <path d="M800 980 V1010" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <rect x="660" y="1020" width="280" height="50" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
-  <text x="700" y="1048" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Wait 10s</text>
-
-  <path d="M800 1070 V1100" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <rect x="660" y="1110" width="280" height="50" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
-  <text x="700" y="1138" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">v_i = v_i + 1</text>
-
-  <path d="M800 1160 V1190" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <path d="M800 960 V990" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <rect x="660" y="1000" width="280" height="50" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="700" y="1028" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Wait 10s</text>
+  <path d="M800 1050 V1080" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <rect x="660" y="1090" width="280" height="50" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="700" y="1118" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">v_i = v_i + 1</text>
+  <path d="M800 1140 V1170" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
 
   <!-- Volta ao Until (seta curva) -->
-  <path d="M700 1190 Q 700 900 580 680" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <path d="M700 1170 Q 700 880 580 660" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
 
   <!-- Fim do loop (direita do Until) -->
-  <path d="M800 705 H860" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <rect x="880" y="680" width="280" height="50" rx="25" fill="#251a4a" stroke="#7b61ff" stroke-width="2"/>
-  <text x="920" y="712" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">v_i &lt; v_n?</text>
-
-  <path d="M1020 705 H1080" stroke="#ff6b6b" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="1100" y="680" width="200" height="50" rx="12" fill="#2e1414" stroke="#ff6b6b"/>
-  <text x="1120" y="708" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#ff6b6b" font-weight="700" text-anchor="middle">Falha: carga incompleta</text>
-
-  <path d="M920 740 V770" stroke="#e8955a" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
+  <path d="M800 685 H860" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <rect x="880" y="660" width="280" height="50" rx="25" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="920" y="692" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">v_i &lt; v_n?</text>
+  <path d="M1020 685 H1080" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <rect x="1100" y="660" width="200" height="50" rx="12" fill="#fef2f2" stroke="#dc2626"/>
+  <text x="1120" y="688" font-size="12" fill="#dc2626" font-weight="700" text-anchor="middle">Falha: carga incompleta</text>
+  <path d="M920 720 V750" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
 
   <!-- Auxiliares -->
-  <rect x="760" y="780" width="280" height="50" rx="12" fill="#13222e" stroke="#f6cd62" stroke-width="1.5"/>
-  <text x="800" y="808" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">ForEach p_auxiliares</text>
-  <text x="800" y="826" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">4 tabelas: Pais, UF, Via, URF</text>
+  <rect x="760" y="760" width="280" height="50" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+  <text x="800" y="788" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">ForEach p_auxiliares</text>
+  <text x="800" y="806" font-size="10" fill="#4b5563" text-anchor="middle">4 tabelas: País, UF, Via, URF</text>
+  <path d="M800 810 V840" stroke="#eab308" stroke-width="2" fill="none" marker-end="url(#arGo)"/>
+  <rect x="660" y="850" width="280" height="50" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+  <text x="700" y="878" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Refresh SQL Endpoint lh_comex</text>
+  <path d="M800 900 V930" stroke="#eab308" stroke-width="2" fill="none" marker-end="url(#arGo)"/>
+  <rect x="660" y="940" width="280" height="50" rx="25" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
+  <text x="700" y="972" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Falhas no endpoint?</text>
+  <path d="M520 955 H460" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <rect x="260" y="920" width="200" height="50" rx="12" fill="#fef2f2" stroke="#dc2626"/>
+  <text x="280" y="948" font-size="12" fill="#dc2626" font-weight="700" text-anchor="middle">Falha endpoint</text>
+  <path d="M800 955 H860" stroke="#eab308" stroke-width="2" fill="none" marker-end="url(#arGo)"/>
+  <rect x="880" y="940" width="280" height="50" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="920" y="968" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">dbt build projeto completo</text>
+  <text x="920" y="986" font-size="10" fill="#4b5563" text-anchor="middle">Silver VIEWs + Gold DELETE+INSERT</text>
+  <path d="M920 1000 V1030" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
 
-  <path d="M800 830 V860" stroke="#f6cd62" stroke-width="2" fill="none" marker-end="url(#arGo)"/>
-
-  <rect x="660" y="870" width="280" height="50" rx="12" fill="#13222e" stroke="#f6cd62" stroke-width="1.5"/>
-  <text x="700" y="898" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Refresh SQL Endpoint lh_comex</text>
-
-  <path d="M800 920 V950" stroke="#f6cd62" stroke-width="2" fill="none" marker-end="url(#arGo)"/>
-
-  <rect x="660" y="960" width="280" height="50" rx="25" fill="#251a4a" stroke="#7b61ff" stroke-width="2"/>
-  <text x="700" y="992" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Falhas no endpoint?</text>
-
-  <path d="M520 975 H460" stroke="#ff6b6b" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="260" y="940" width="200" height="50" rx="12" fill="#2e1414" stroke="#ff6b6b"/>
-  <text x="280" y="968" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#ff6b6b" font-weight="700" text-anchor="middle">Falha endpoint</text>
-
-  <path d="M800 975 H860" stroke="#f6cd62" stroke-width="2" fill="none" marker-end="url(#arGo)"/>
-
-  <rect x="880" y="960" width="280" height="50" rx="12" fill="#16302a" stroke="#2f7a5c" stroke-width="1.5"/>
-  <text x="920" y="988" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">dbt build projeto completo</text>
-  <text x="920" y="1006" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">Silver VIEWs + Gold DELETE+INSERT</text>
-
-  <path d="M920 1020 V1050" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <rect x="760" y="1060" width="280" height="50" rx="25" fill="#16302a" stroke="#3ddc97" stroke-width="2"/>
-  <text x="800" y="1088" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#fff" font-weight="700" text-anchor="middle">Fim</text>
-  <text x="800" y="1104" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="10" fill="#8fa6b8" text-anchor="middle">Pipeline concluido ✓</text>
+  <!-- Fim -->
+  <rect x="760" y="1040" width="280" height="50" rx="25" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
+  <text x="800" y="1068" font-size="14" fill="#111827" font-weight="700" text-anchor="middle">Fim</text>
+  <text x="800" y="1084" font-size="10" fill="#4b5563" text-anchor="middle">Pipeline concluído ✓</text>
 
   <!-- Legenda -->
-  <rect x="40" y="700" width="1200" height="20" rx="4" fill="#14192f"/>
-  <circle cx="80" cy="710" r="4" fill="#4cc9f0"/><text x="90" y="714" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Fluxo principal</text>
-  <circle cx="260" cy="710" r="4" fill="#e8955a"/><text x="270" y="714" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Bronze (MERGE)</text>
-  <circle cx="460" cy="710" r="4" fill="#f6cd62"/><text x="470" y="714" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Auxiliares / dbt</text>
-  <circle cx="660" cy="710" r="4" fill="#ff6b6b"/><text x="670" y="714" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Falhas / Abort</text>
-  <circle cx="860" cy="710" r="4" fill="#7b61ff"/><text x="870" y="714" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Decisőes / Validacőes</text>
-  <circle cx="1060" cy="710" r="4" fill="#3ddc97"/><text x="1070" y="714" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Sucesso / Fim</text>
+  <rect x="40" y="700" width="1200" height="20" rx="4" fill="#f3f4f6"/>
+  <circle cx="80" cy="710" r="4" fill="#2563eb"/><text x="90" y="714" font-size="11" fill="#4b5563">Fluxo principal</text>
+  <circle cx="260" cy="710" r="4" fill="#f97316"/><text x="270" y="714" font-size="11" fill="#4b5563">Bronze (MERGE)</text>
+  <circle cx="460" cy="710" r="4" fill="#eab308"/><text x="470" y="714" font-size="11" fill="#4b5563">Auxiliares / dbt</text>
+  <circle cx="660" cy="710" r="4" fill="#dc2626"/><text x="670" y="714" font-size="11" fill="#4b5563">Falhas / Abort</text>
+  <circle cx="860" cy="710" r="4" fill="#8b5cf6"/><text x="870" y="714" font-size="11" fill="#4b5563">Decisões / Validações</text>
+  <circle cx="1060" cy="710" r="4" fill="#22c55e"/><text x="1070" y="714" font-size="11" fill="#4b5563">Sucesso / Fim</text>
 
-  <!-- Background -->
-  <rect width="1280" height="720" rx="18" fill="url(#bg)"/>
-  <rect x=".5" y=".5" width="1279" height="719" rx="18" fill="none" stroke="#1d3a4d"/>
+  <!-- Fundo branco -->
+  <rect width="1280" height="720" rx="18" fill="#ffffff"/>
+  <rect x=".5" y=".5" width="1279" height="719" rx="18" fill="none" stroke="#e5e7eb"/>
 </svg>

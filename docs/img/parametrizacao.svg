@@ -1,117 +1,85 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="100%" role="img" aria-labelledby="t d">
-  <title id="t">Parametrizacão por ambiente do comex-agro-fabric-dbt</title>
-  <desc id="d">O Git guarda definicoes neutras; feature, dev e prod recebem cada um o seu conjunto de valores na Variable Library, os parametros do dbt job e os proprios dados.</desc>
+  <title id="t">Parametrização por ambiente do comex-agro-fabric-dbt</title>
+  <desc id="d">O Git guarda definições neutras; feature, dev e prod recebem cada um o seu conjunto de valores na Variable Library, os parâmetros do dbt job e os próprios dados.</desc>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1620"/><stop offset="1" stop-color="#0f2230"/></linearGradient>
-    <filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity=".35"/></filter>
-    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4cc9f0"/></marker>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
   </defs>
-  <style>
-    text{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
-    .eyebrow{font-size:12px;letter-spacing:.22em;fill:#4cc9f0;font-weight:700}
-    .title{font-size:30px;fill:#fff;font-weight:700}
-    .sub{font-size:14px;fill:#8fa6b8}
-    .env{font-size:14px;fill:#fff;font-weight:700}
-    .envsub{font-size:11px;fill:#8fa6b8}
-    .note{font-size:12px;fill:#d7e3ee}
-    .badge{font-size:11px;fill:#112b3b;font-weight:700}
-    .key{font-size:11px;fill:#e8955a;font-weight:700}
-    .val{font-size:11px;fill:#d7e3ee}
-    .flow{stroke-dasharray:6 6;animation:dash 1.4s linear infinite}
-    @keyframes dash{to{stroke-dashoffset:-24}}
-    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
-  </style>
 
-  <rect width="1280" height="420" rx="18" fill="url(#bg)"/>
-  <rect x=".5" y=".5" width="1279" height="419" rx="18" fill="none" stroke="#1d3a4d"/>
+  <!-- Fundo branco -->
+  <rect width="1280" height="420" rx="18" fill="#ffffff"/>
+  <rect x=".5" y=".5" width="1279" height="419" rx="18" fill="none" stroke="#e5e7eb"/>
 
-  <text class="eyebrow" x="40" y="36">PARAMETRIZACÃO POR AMBIENTE · UMA CONFIGURACÃO</text>
-  <text class="title" x="40" y="74">Git neutro · Configuracão por ambiente</text>
-  <text class="sub" x="40" y="98">O codigo e o mesmo nos tres ambientes; o que muda e a configuracão, que nunca fica fixa no codigo.</text>
+  <text x="40" y="36" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" letter-spacing=".22em" fill="#2563eb" font-weight="700">PARAMETRIZAÇÃO POR AMBIENTE · UMA CONFIGURAÇÃO</text>
+  <text x="40" y="74" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="30" fill="#111827" font-weight="700">Git neutro · Configuração por ambiente</text>
+  <text x="40" y="98" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#4b5563">O código é o mesmo nos três ambientes; o que muda é a configuração, que nunca fica fixa no código.</text>
 
   <!-- Git (centro) -->
-  <g filter="url(#sh)">
-    <rect x="500" y="130" width="280" height="250" rx="16" fill="#1b2142" stroke="#7b61ff" stroke-width="1.5"/>
-    <rect x="500" y="130" width="4" height="250" rx="2" fill="#7b61ff"/>
-  </g>
-  <text class="env" x="520" y="158">GIT (main / release / trabalho)</text>
-  <text class="envsub" x="520" y="180">Definicoes neutras</text>
-  <g>
-    <rect x="520" y="200" width="240" height="30" rx="8" fill="#251a4a"/><circle cx="534" cy="215" r="3.5" fill="#7b61ff"/><text class="pill" x="546" y="219">Pipeline pl_comex_carga</text>
-    <rect x="520" y="236" width="240" height="30" rx="8" fill="#251a4a"/><circle cx="534" cy="251" r="3.5" fill="#7b61ff"/><text class="pill" x="546" y="255">Lakehouse lh_comex</text>
-    <rect x="520" y="272" width="240" height="30" rx="8" fill="#251a4a"/><circle cx="534" cy="287" r="3.5" fill="#7b61ff"/><text class="pill" x="546" y="291">Modelos dbt (silver + gold)</text>
-    <rect x="520" y="308" width="240" height="30" rx="8" fill="#251a4a"/><circle cx="534" cy="323" r="3.5" fill="#7b61ff"/><text class="pill" x="546" y="327">Seed capitulos_agro</text>
-    <rect x="520" y="344" width="240" height="30" rx="8" fill="#251a4a"/><circle cx="534" cy="359" r="3.5" fill="#7b61ff"/><text class="pill" x="546" y="363">Testes (12 singulares)</text>
-  </g>
+  <rect x="500" y="130" width="280" height="250" rx="16" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <rect x="500" y="130" width="4" height="250" rx="2" fill="#8b5cf6"/>
+  <text x="520" y="158" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">GIT (main / release / trabalho)</text>
+  <text x="520" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Definições neutras</text>
+  <rect x="520" y="200" width="240" height="30" rx="8" fill="#ede9fe"/><circle cx="534" cy="215" r="3.5" fill="#8b5cf6"/><text x="546" y="219" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Pipeline pl_comex_carga</text>
+  <rect x="520" y="236" width="240" height="30" rx="8" fill="#ede9fe"/><circle cx="534" cy="251" r="3.5" fill="#8b5cf6"/><text x="546" y="255" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Lakehouse lh_comex</text>
+  <rect x="520" y="272" width="240" height="30" rx="8" fill="#ede9fe"/><circle cx="534" cy="287" r="3.5" fill="#8b5cf6"/><text x="546" y="291" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Modelos dbt (silver + gold)</text>
+  <rect x="520" y="308" width="240" height="30" rx="8" fill="#ede9fe"/><circle cx="534" cy="323" r="3.5" fill="#8b5cf6"/><text x="546" y="327" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Seed capitulos_agro</text>
+  <rect x="520" y="344" width="240" height="30" rx="8" fill="#ede9fe"/><circle cx="534" cy="359" r="3.5" fill="#8b5cf6"/><text x="546" y="363" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Testes (12 singulares)</text>
 
   <!-- Setas para os 3 ambientes -->
-  <path class="flow" d="M500 255 Q 300 180 150 180" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <path class="flow" d="M780 255 Q 900 180 1050 180" stroke="#f6cd62" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <path class="flow" d="M640 360 Q 640 420 640 420" stroke="#e8955a" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <path d="M500 255 Q 300 180 150 180" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <path d="M780 255 Q 900 180 1050 180" stroke="#eab308" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <path d="M640 360 Q 640 420 640 420" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#ar)"/>
 
   <!-- Feature (esquerda) -->
-  <g filter="url(#sh)">
-    <rect x="40" y="130" width="220" height="280" rx="16" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
-    <rect x="40" y="130" width="4" height="280" rx="2" fill="#4cc9f0"/>
-  </g>
-  <text class="env" x="60" y="158">FEATURE</text>
-  <text class="envsub" x="60" y="180">ws_comex_feature</text>
-  <g>
-    <rect x="60" y="196" width="180" height="30" rx="8" fill="#1b303f"/><circle cx="74" cy="211" r="3.5" fill="#4cc9f0"/><text class="pill" x="86" y="215">VL: conjunto feature</text>
-    <rect x="60" y="232" width="180" height="30" rx="8" fill="#1b303f"/><circle cx="74" cy="247" r="3.5" fill="#e8955a"/><text class="pill" x="86" y="251">wh_id (feature)</text>
-    <rect x="60" y="268" width="180" height="30" rx="8" fill="#1b303f"/><circle cx="74" cy="283" r="3.5" fill="#e8955a"/><text class="pill" x="86" y="287">wh_endpoint (feature)</text>
-    <rect x="60" y="304" width="180" height="30" rx="8" fill="#1b303f"/><circle cx="74" cy="319" r="3.5" fill="#e8955a"/><text class="pill" x="86" y="323">dbtj_id (feature)</text>
-    <rect x="60" y="340" width="180" height="30" rx="8" fill="#1b303f"/><circle cx="74" cy="355" r="3.5" fill="#e8955a"/><text class="pill" x="86" y="359">lh_endpoint_id</text>
-    <rect x="60" y="376" width="180" height="30" rx="8" fill="#1b303f"/><circle cx="74" cy="391" r="3.5" fill="#e8955a"/><text class="pill" x="86" y="395">carga_id</text>
-  </g>
+  <rect x="40" y="130" width="220" height="280" rx="16" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <rect x="40" y="130" width="4" height="280" rx="2" fill="#0ea5e9"/>
+  <text x="60" y="158" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">FEATURE</text>
+  <text x="60" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">ws_comex_feature</text>
+  <rect x="60" y="196" width="180" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="211" r="3.5" fill="#0ea5e9"/><text x="86" y="215" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">VL: conjunto feature</text>
+  <rect x="60" y="232" width="180" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="247" r="3.5" fill="#f97316"/><text x="86" y="251" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">wh_id (feature)</text>
+  <rect x="60" y="268" width="180" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="283" r="3.5" fill="#f97316"/><text x="86" y="287" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">wh_endpoint (feature)</text>
+  <rect x="60" y="304" width="180" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="319" r="3.5" fill="#f97316"/><text x="86" y="323" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">dbtj_id (feature)</text>
+  <rect x="60" y="340" width="180" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="355" r="3.5" fill="#f97316"/><text x="86" y="359" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">lh_endpoint_id</text>
+  <rect x="60" y="376" width="180" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="391" r="3.5" fill="#f97316"/><text x="86" y="395" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">carga_id</text>
 
   <!-- Dev (centro-baixo) -->
-  <g filter="url(#sh)">
-    <rect x="420" y="390" width="440" height="120" rx="16" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
-    <rect x="420" y="390" width="4" height="120" rx="2" fill="#4cc9f0"/>
-  </g>
-  <text class="env" x="440" y="418">DEV</text>
-  <text class="envsub" x="440" y="440">ws_comex_dev · branch main</text>
-  <g>
-    <rect x="440" y="446" width="200" height="30" rx="8" fill="#1b303f"/><circle cx="454" cy="461" r="3.5" fill="#4cc9f0"/><text class="pill" x="466" y="465">VL: conjunto dev</text>
-    <rect x="660" y="446" width="200" height="30" rx="8" fill="#1b303f"/><circle cx="674" cy="461" r="3.5" fill="#e8955a"/><text class="pill" x="686" y="465">dbt job → main (GitHub)</text>
-    <rect x="440" y="482" width="200" height="30" rx="8" fill="#1b303f"/><circle cx="454" cy="497" r="3.5" fill="#e8955a"/><text class="pill" x="466" y="501">Pipeline → dev</text>
-    <rect x="660" y="482" width="200" height="30" rx="8" fill="#1b303f"/><circle cx="674" cy="497" r="3.5" fill="#e8955a"/><text class="pill" x="686" y="501">Dados: roda proprio pipeline</text>
-  </g>
+  <rect x="420" y="390" width="440" height="120" rx="16" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <rect x="420" y="390" width="4" height="120" rx="2" fill="#0ea5e9"/>
+  <text x="440" y="418" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">DEV</text>
+  <text x="440" y="440" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">ws_comex_dev · branch main</text>
+  <rect x="440" y="446" width="200" height="30" rx="8" fill="#f0f9ff"/><circle cx="454" cy="461" r="3.5" fill="#0ea5e9"/><text x="466" y="465" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">VL: conjunto dev</text>
+  <rect x="660" y="446" width="200" height="30" rx="8" fill="#f0f9ff"/><circle cx="674" cy="461" r="3.5" fill="#8b5cf6"/><text x="686" y="465" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">dbt job → main (GitHub)</text>
+  <rect x="440" y="482" width="200" height="30" rx="8" fill="#f0f9ff"/><circle cx="454" cy="497" r="3.5" fill="#0ea5e9"/><text x="466" y="501" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Pipeline → dev</text>
+  <rect x="660" y="482" width="200" height="30" rx="8" fill="#f0f9ff"/><circle cx="674" cy="497" r="3.5" fill="#8b5cf6"/><text x="686" y="501" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Dados: roda próprio pipeline</text>
 
   <!-- Prod (direita) -->
-  <g filter="url(#sh)">
-    <rect x="1020" y="130" width="220" height="280" rx="16" fill="#13222e" stroke="#f6cd62" stroke-width="1.5"/>
-    <rect x="1020" y="130" width="4" height="280" rx="2" fill="#f6cd62"/>
-  </g>
-  <text class="env" x="1040" y="158">PROD</text>
-  <text class="envsub" x="1040" y="180">ws_comex_prd · sem Git</text>
-  <g>
-    <rect x="1040" y="196" width="180" height="30" rx="8" fill="#1b303f"/><circle cx="1054" cy="211" r="3.5" fill="#f6cd62"/><text class="pill" x="1066" y="215">VL: conjunto prd</text>
-    <rect x="1040" y="232" width="180" height="30" rx="8" fill="#1b303f"/><circle cx="1054" cy="247" r="3.5" fill="#e8955a"/><text class="pill" x="1066" y="251">wh_id (prd)</text>
-    <rect x="1040" y="268" width="180" height="30" rx="8" fill="#1b303f"/><circle cx="1054" cy="283" r="3.5" fill="#e8955a"/><text class="pill" x="1066" y="287">wh_endpoint (prd)</text>
-    <rect x="1040" y="304" width="180" height="30" rx="8" fill="#1b303f"/><circle cx="1054" cy="319" r="3.5" fill="#e8955a"/><text class="pill" x="1066" y="323">dbtj_id (prd)</text>
-    <rect x="1040" y="340" width="180" height="30" rx="8" fill="#1b303f"/><circle cx="1054" cy="355" r="3.5" fill="#e8955a"/><text class="pill" x="1066" y="359">lh_endpoint_id</text>
-    <rect x="1040" y="376" width="180" height="30" rx="8" fill="#1b303f"/><circle cx="1054" cy="391" r="3.5" fill="#e8955a"/><text class="pill" x="1066" y="395">carga_id</text>
-  </g>
+  <rect x="1020" y="130" width="220" height="280" rx="16" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+  <rect x="1020" y="130" width="4" height="280" rx="2" fill="#eab308"/>
+  <text x="1040" y="158" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">PROD</text>
+  <text x="1040" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">ws_comex_prd · sem Git</text>
+  <rect x="1040" y="196" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="211" r="3.5" fill="#eab308"/><text x="1066" y="215" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">VL: conjunto prd</text>
+  <rect x="1040" y="232" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="247" r="3.5" fill="#f97316"/><text x="1066" y="251" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">wh_id (prd)</text>
+  <rect x="1040" y="268" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="283" r="3.5" fill="#f97316"/><text x="1066" y="287" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">wh_endpoint (prd)</text>
+  <rect x="1040" y="304" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="319" r="3.5" fill="#f97316"/><text x="1066" y="323" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">dbtj_id (prd)</text>
+  <rect x="1040" y="340" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="355" r="3.5" fill="#f97316"/><text x="1066" y="359" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">lh_endpoint_id</text>
+  <rect x="1040" y="376" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="391" r="3.5" fill="#f97316"/><text x="1066" y="395" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">carga_id</text>
 
   <!-- Legenda inferior -->
-  <g filter="url(#sh)">
-    <rect x="40" y="390" width="360" height="120" rx="14" fill="#14192f" stroke="#2c2f5a"/>
-    <rect x="40" y="390" width="6" height="120" rx="3" fill="#7b61ff"/>
-  </g>
-  <text class="note" x="68" y="422">Variable Library vl_comex</text>
-  <text class="note" x="68" y="444">5 variaveis · 3 conjuntos</text>
-  <g>
-    <rect x="68" y="456" width="150" height="28" rx="6" fill="#1b2142" stroke="#34397a"/><text class="key" x="76" y="473">wh_id</text><text class="val" x="150" y="473">Guid do WH</text>
-    <rect x="68" y="488" width="150" height="28" rx="6" fill="#1b2142" stroke="#34397a"/><text class="key" x="76" y="505">wh_endpoint</text><text class="val" x="150" y="505">Endpoint SQL</text>
-    <rect x="240" y="456" width="150" height="28" rx="6" fill="#1b2142" stroke="#34397a"/><text class="key" x="248" y="473">dbtj_id</text><text class="val" x="330" y="473">Guid do dbt job</text>
-    <rect x="240" y="488" width="150" height="28" rx="6" fill="#1b2142" stroke="#34397a"/><text class="key" x="248" y="505">lh_endpoint_id</text><text class="val" x="330" y="505">Endpoint LH</text>
-  </g>
+  <rect x="40" y="390" width="360" height="120" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
+  <rect x="40" y="390" width="6" height="120" rx="3" fill="#8b5cf6"/>
+  <text x="68" y="422" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Variable Library vl_comex</text>
+  <text x="68" y="444" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">5 variáveis · 3 conjuntos</text>
+  <rect x="68" y="456" width="150" height="28" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="76" y="473" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#5b21b6" font-weight="700">wh_id</text><text x="150" y="473" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Guid do WH</text>
+  <rect x="68" y="488" width="150" height="28" rx="6" fill="#eff6ff" stroke="#60a5fa"/><text x="76" y="505" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#1e40af" font-weight="700">wh_endpoint</text><text x="150" y="505" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Endpoint SQL</text>
+  <rect x="240" y="456" width="150" height="28" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="248" y="473" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#5b21b6" font-weight="700">dbtj_id</text><text x="330" y="473" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Guid do dbt job</text>
+  <rect x="240" y="488" width="150" height="28" rx="6" fill="#eff6ff" stroke="#60a5fa"/><text x="248" y="505" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#1e40af" font-weight="700">lh_endpoint_id</text><text x="330" y="505" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Endpoint LH</text>
 
-  <text class="note" x="68" y="388">Padrão invalido de proposito: falha se não configurado</text>
-  <circle cx="84" cy="410" r="4" fill="#7b61ff"/><text class="obj" x="94" y="414">Git: definicoes neutras</text>
-  <circle cx="300" cy="410" r="4" fill="#4cc9f0"/><text class="obj" x="310" y="414">VL: um conjunto por ambiente</text>
-  <circle cx="580" cy="410" r="4" fill="#e8955a"/><text class="obj" x="590" y="414">dbt job: um por ambiente</text>
-  <circle cx="880" cy="410" r="4" fill="#f6cd62"/><text class="obj" x="890" y="414">Dados: cada ambiente roda o seu</text>
+  <text x="68" y="388" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8b5cf6">Padrão inválido de propósito: falha se não configurado</text>
+  <circle cx="84" cy="410" r="4" fill="#8b5cf6"/><text x="94" y="414" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Git: definições neutras</text>
+  <circle cx="300" cy="410" r="4" fill="#2563eb"/><text x="310" y="414" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">VL: um conjunto por ambiente</text>
+  <circle cx="580" cy="410" r="4" fill="#f97316"/><text x="590" y="414" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">dbt job: um por ambiente</text>
+  <circle cx="880" cy="410" r="4" fill="#eab308"/><text x="890" y="414" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Dados: cada ambiente roda o seu</text>
+
+  <!-- Fundo branco -->
+  <rect width="1280" height="420" rx="18" fill="#ffffff"/>
+  <rect x=".5" y=".5" width="1279" height="419" rx="18" fill="none" stroke="#e5e7eb"/>
 </svg>
