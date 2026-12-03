@@ -1,154 +1,258 @@
-# Comércio Exterior do Agro no Microsoft Fabric com dbt
+# comex-agro-fabric-dbt
 
-![Status](https://img.shields.io/badge/status-concluído-green)
-![DP-600](https://img.shields.io/badge/DP--600-estudo-blue)
-![Fabric](https://img.shields.io/badge/Microsoft%20Fabric-Data%20Engineering-orange)
-![dbt](https://img.shields.io/badge/dbt-1.10%2B-purple)
+**Português** · [English](README.en.md)
 
-Projeto de engenharia de dados **portfólio + estudo DP-600**: ingestão da API **Comex Stat (MDIC)** → **Microsoft Fabric** (Lakehouse + Warehouse) → **dbt** para modelo estrela (silver/gold), com CI/CD via GitHub Actions e *deployment pipelines* do Fabric.
+Projeto de engenharia de dados no **Microsoft Fabric**, de ponta a ponta: da API **Comex Stat (MDIC)** até um **modelo estrela no Warehouse** transformado por **dbt**, com arquitetura **medalhão** (bronze, silver, gold), três ambientes (**feature, dev, prod**) e promoção controlada por **Git, pull request e pipeline de implantação**. Os dados são públicos (Secex/MDIC).
+
+A configuração das cargas não vem de planilha: vem da **tabela de controle** embutida no pipeline. Para carregar um mês novo, basta a API publicar — o pipeline já lida com a incrementalidade sem mexer em código.
+
+## O que está entregue
+
+| Etapa | Entrega | Onde está |
+|---|---|---|
+| Ingestão e camadas | Bronze (Lakehouse), Silver e **Gold** (modelo em estrela) | `fabric/`, `models/` |
+| Qualidade | 12 testes singulares (chaves, reconciliação Silver↔Gold, variação mensal, texto sem corte) | `tests/`, `models/*/_*.yml` |
+| Orquestração | Pipeline `pl_comex_carga` com laço `Until` mensal, idempotente, incremental | `fabric/DataPipeline/pl_comex_carga/` |
+| Configuração por ambiente | **Variable Library** `vl_comex` com 5 variáveis e 3 conjuntos (`feature`, `dev`, `prd`) | `fabric/VariableLibrary/vl_comex/` |
+| Transformação | **dbt job** `dbtj_comex` (um por ambiente, fora do Git) lendo `main`/`release` do GitHub | `models/`, `dbt_project.yml` |
+| Ambientes | feature, dev e prod com Git, PR e pipeline de implantação | veja seção 6 |
+| Automação de CI/CD | Validação automática dos PRs (R1–R6 + dbt parse) e deploy com aprovação, OIDC, sem segredo | `.github/workflows/`, `tools/` |
 
 ---
 
-## Pergunta de negócio
+## 1. Arquitetura de dados
 
-> **Para onde, de quais estados e por quais vias e portos sai o agro brasileiro, e como isso muda no tempo?**
+<p align="center">
+  <img src="docs/img/arquitetura-medalhao.svg" alt="Arquitetura medalhão: API Comex Stat, Data Factory (pipeline mensal), Lakehouse Bronze, Warehouse Silver/Gold, dbt job modelo estrela" width="100%">
+</p>
 
-Recorte: **capítulos 01 a 24 do Sistema Harmonizado** (produtos agropecuários — madeira, celulose, algodão etc. ficam fora).
+O pipeline `pl_comex_carga` é guiado por parâmetros (`p_mes_inicial`, `p_mes_final`, `p_atualizar_capitulos`) e percorre mês a mês com um laço `Until`.
+
+| Camada | O que guarda | Como é feita |
+|---|---|---|
+| **Bronze** | Dados brutos da API (JSON → Delta), particionados por `ano_mes` | `pl_comex_carga` → atividade Copy (REST → Delta) + `MERGE` idempotente por chave composta |
+| **Silver** | Views limpas: `silver_exportacao`, `silver_conferencia` | `VIEW` sobre `lh_comex.dbo.bronze_*` com `CAST`, `TRIM`, `NULLIF`, normalização de códigos |
+| **Gold** | Modelo em estrela: `fct_exportacao` + `dim_mes`, `dim_pais`, `dim_produto`, `dim_uf`, `dim_urf`, `dim_via` | dbt models incrementais `delete+insert` por `mes_id` |
+
+Funções reutilizáveis de carga incremental ficam nos modelos dbt. O `MERGE` no Bronze garante idempotência; o `delete+insert` no Gold garante reprocessamento seguro do mês.
 
 ---
 
-## Arquitetura
+## 2. Fonte de dados: API Comex Stat (MDIC)
 
+| Atributo | Detalhe |
+|---|---|
+| **Endpoint** | `https://api-comexstat.mdic.gov.br/general/data` |
+| **Parâmetros** | `year`, `month`, `flow=export`, `details=country,state,via,urf,ncm` |
+| **Paginação** | `limit=10000`, `offset` |
+| **Recorte** | Capítulos 01 a 24 do Sistema Harmonizado (SH) |
+| **Publicação** | Mensal (~dia 5–10 do mês seguinte) |
+| **Rate limit** | Não documentado; `delay` entre chamadas |
+
+O pipeline consulta `https://api-comexstat.mdic.gov.br/general/dates/updated` para saber o último mês publicado antes de rodar.
+
+---
+
+## 3. Modelo de dados (Gold)
+
+### Fato: `fct_exportacao`
+
+Granularidade: **mês × produto × país × UF × via × URF**
+
+| Coluna | Tipo | Descrição |
+|---|---|---|
+| `mes_id` | `INT` | YYYYMM (FK `dim_mes`) |
+| `produto_id` | `INT` | FK `dim_produto` |
+| `pais_id` | `INT` | FK `dim_pais` |
+| `uf_id` | `INT` | FK `dim_uf` |
+| `via_id` | `INT` | FK `dim_via` |
+| `urf_id` | `INT` | FK `dim_urf` |
+| `valor_fob_usd` | `DECIMAL(18,2)` | Valor FOB em USD |
+| `peso_kg` | `BIGINT` | Peso líquido em kg |
+
+**Chave primária composta:** `(mes_id, produto_id, pais_id, uf_id, via_id, urf_id)`
+
+**Estratégia incremental:** `delete+insert` por `mes_id`
+```sql
+DELETE FROM gold.fct_exportacao WHERE mes_id = @mes_atual;
+INSERT INTO gold.fct_exportacao (...) SELECT ... FROM silver_exportacao WHERE ano_mes = @mes_atual;
 ```
-┌─────────────┐     ┌──────────────────┐     ┌─────────────┐     ┌──────────────┐
-│  API Comex  │────▶│  Data Factory    │────▶│  Lakehouse  │────▶│  Warehouse   │
-│   Stat      │     │  (pipeline mensal)│     │  (bronze)   │     │  (silver/    │
-└─────────────┘     └──────────────────┘     └─────────────┘     │   gold)      │
-                                                               └──────┬───────┘
-                                                                      │
-                                                                      ▼
-                                                            ┌─────────────────┐
-                                                            │   dbt job       │
-                                                            │ (modelo estrela)│
-                                                            └─────────────────┘
-```
-
-### Camadas
-
-| Camada | Tecnologia | Descrição |
-|--------|------------|-----------|
-| **Bronze** | Lakehouse (`lh_comex`) | Dados brutos da API (JSON → Delta), particionados por mês |
-| **Silver** | Warehouse (`wh_comex`, schema `silver`) | Views limpas: `silver_exportacao`, `silver_conferencia` |
-| **Gold** | Warehouse (`wh_comex`, schema `gold`) | Modelo estrela: 1 fato (`fct_exportacao`) + 6 dimensões (`dim_mes`, `dim_pais`, `dim_produto`, `dim_uf`, `dim_urf`, `dim_via`) |
-
-### Orquestração e configuração
-
-- **Data Factory**: Pipeline `pl_comex_carga` com laço `Until` (mês a mês), idempotente, incremental
-- **Variable Library** (`vl_comex`): IDs de Warehouse, dbt job, endpoint SQL por ambiente (fora do Git)
-- **dbt job** (`dbtj_comex`): Um por ambiente (fora do Git), lê `main`/`release` direto do GitHub
-- **Deployment Pipeline** (`pl_deploy_comex`): Promove só `pl_comex_carga`; `wh_comex`, `dbtj_comex`, `vl_comex` ficam fora do deploy
-
----
-
-## Ambientes
-
-| Workspace | Branch Git | dbt job | Warehouse | Variable Library |
-|-----------|------------|---------|-----------|------------------|
-| `ws_comex_feature` | `trabalho` | próprio (fora do Git) | próprio (fora do Git) | conjunto `feature` |
-| `ws_comex_dev` | `main` | próprio (fora do Git) | próprio (fora do Git) | conjunto `dev` |
-| `ws_comex_prd` | `release` | próprio (fora do Git) | próprio (fora do Git) | conjunto `prd` |
-
-> **Regra:** Git guarda definições, **nunca dados**. Lakehouse novo ligado ao Git nasce vazio.
-
----
-
-## Modelo de dados (Gold)
-
-### Fato
-- **`fct_exportacao`** — granularidade: mês × produto × país × UF × via × URF
-  - Métricas: `valor_fob_usd`, `peso_kg`
-  - Chaves: `mes_id`, `produto_id`, `pais_id`, `uf_id`, `via_id`, `urf_id`
+> **Por que não `MERGE`?** Testes mostram que `MERGE` na Silver/Gold **não remove linhas apagadas na origem**. `DELETE+INSERT` garante idempotência total do mês.
 
 ### Dimensões
-| Dimensão | Chave | Atributos principais |
-|----------|-------|----------------------|
-| `dim_mes` | `mes_id` (YYYYMM) | `ano`, `mes`, `ano_mes`, `trimestre` |
-| `dim_pais` | `pais_id` | `codigo_pais`, `nome_pais`, `bloco_economico` |
-| `dim_produto` | `produto_id` | `capitulo`, `codigo_produto`, `nome_produto` |
-| `dim_uf` | `uf_id` | `sigla_uf`, `nome_uf`, `regiao` |
-| `dim_urf` | `urf_id` | `codigo_urf`, `nome_urf`, `uf_id` (FK) |
-| `dim_via` | `via_id` | `codigo_via`, `nome_via` |
 
-> **Incremental:** `delete+insert` por `mes_id` (reprocessamento seguro do mês).
+| Tabela | Chave | Estratégia | Atributos principais |
+|---|---|---|---|
+| `dim_mes` | `mes_id` (YYYYMM) | `delete+insert` | `ano`, `mes`, `ano_mes`, `trimestre` |
+| `dim_pais` | `pais_id` (surrogate) | `delete+insert` | `codigo_pais`, `nome_pais`, `bloco_economico` |
+| `dim_produto` | `produto_id` (surrogate) | `delete+insert` | `capitulo`, `codigo_produto`, `nome_produto` |
+| `dim_uf` | `uf_id` (surrogate) | `delete+insert` | `sigla_uf`, `nome_uf`, `regiao` |
+| `dim_urf` | `urf_id` (surrogate) | `delete+insert` | `codigo_urf`, `nome_urf`, `uf_id` (FK) |
+| `dim_via` | `via_id` (surrogate) | `delete+insert` | `codigo_via`, `nome_via` |
+
+> **Surrogate keys:** `ROW_NUMBER() OVER (ORDER BY codigo)` no dbt — estáveis enquanto códigos MDIC não mudam.
 
 ---
 
-## Qualidade de dados (Testes)
+## 4. Qualidade e resiliência
+
+- **Qualidade como teste:** os 12 testes singulares foram escritos **antes** do Gold (falharam primeiro e passaram depois) e rodam em qualquer ambiente.
+- **Cargas idempotentes:** rodar de novo o mesmo mês não duplica dados (Bronze `MERGE`, Gold `DELETE+INSERT`).
+- **Retry** nas atividades que dependem de rede (API, Fabric) e `batchCount` para não estourar sessões.
+- **Provas de aceite (B3):**
+  1. **Reprocessamento** — re-rodar mês já carregado: 14/14 testes passam
+  2. **Total editado** — alterar FOB manualmente no fato: 16/16 detectam divergência
+  3. **Recuperação** — restaurar backup `antes-deploy-3` no prd: dados íntegros, iguais ao dev
+
+### Testes
 
 | Categoria | Testes | Severidade |
-|-----------|--------|------------|
+|---|---|---|
 | **Silver** | `conferencia_total_bate`, `conferencia_sem_buracos`, `exportacao_soma_igual_conferencia`, `exportacao_grao_unico`, `exportacao_metricas_validas`, `exportacao_nome_sem_codigo`, `auxiliar_um_codigo_por_nome`, `urf_codigo_existe` | `error` / `warn` |
 | **Gold** | `gold_soma_igual_silver`, `gold_texto_sem_corte`, `gold_mes_desatualizado`, `gold_variacao_mensal` | `error` / `warn` |
 
-> **Provas de aceite (B3):**
-> 1. **Reprocessamento** — re-rodar mês já carregado: 14/14 testes passam
-> 2. **Total editado** — alterar FOB manualmente: 16/16 detectam
-> 3. **Recuperação** — restaurar backup do warehouse: dados íntegros
+---
+
+## 5. Orquestração: Pipeline `pl_comex_carga`
+
+```
+Início
+  │
+  ├─▶ Parâmetros: p_mes_inicial, p_mes_final, p_atualizar_capitulos
+  │
+  ├─▶ Loop Until (mês a mês: p_mes_inicial → p_mes_final)
+  │     │
+  │     ├─▶ Consultar API Comex Stat (paginado)
+  │     ├─▶ Gravar bronze_exportacao (MERGE idempotente)
+  │     ├─▶ Gravar bronze_conferencia (totais da API)
+  │     ├─▶ Atualizar endpoint SQL do Lakehouse (se p_atualizar_capitulos)
+  │     ├─▶ dbt build (silver + gold do mês)
+  │     └─▶ Próximo mês
+  │
+  └─▶ Fim
+```
+
+| Parâmetro | Tipo | Default | Descrição |
+|---|---|---|---|
+| `p_mes_inicial` | String (YYYY-MM) | 3 meses atrás | Início do período |
+| `p_mes_final` | String (YYYY-MM) | Mês anterior ao atual | Fim do período |
+| `p_atualizar_capitulos` | Boolean | `false` | Atualiza endpoint SQL do Lakehouse (schemas) |
 
 ---
 
-## CI/CD
+## 6. Ambientes e fluxo de mudança
 
-### Pull Request (CI)
-```yaml
-# .github/workflows/validar-pr.yml
-- validar: python tools/validar_repo.py .  # Regras R1–R6
-- dbt-parse: dbt parse --profiles-dir ci   # Sem conectar no banco
-```
+<p align="center">
+  <img src="docs/img/ambientes-fluxo.svg" alt="Fluxo de mudança: feature (branch trabalho), pull request, main no GitHub, atualização do Git no dev, implantação com nota no pipeline para prod. Correções em produção voltam a nascer numa branch." width="100%">
+</p>
 
-### Deploy Produção (CD)
-```yaml
-# .github/workflows/implantar-prod.yml
-- workflow_dispatch + ambiente protegido "prod"
-- Login OIDC (sem segredo) → az rest → Deploy Stage Content API
-- Aprovação manual obrigatória
-```
+| Workspace | Branch Git | dbt job | Warehouse | Variable Library |
+|---|---|---|---|---|
+| `ws_comex_feature` | `trabalho` | próprio (fora do Git) | próprio (fora do Git) | conjunto `feature` |
+| `ws_comex_dev` | `main` | próprio (fora do Git) | próprio (fora do Git) | conjunto `dev` |
+| `ws_comex_prd` | — (sem Git) | próprio (fora do Git) | próprio (fora do Git) | conjunto `prd` |
 
-**Verificador (`tools/validar_repo.py`):**
-- R1: Nomes e pastas padrão (`nb_`, `pl_`, `lh_`, `sm_`, `vl_`, `db_`, `rpt_`)
-- R2: Tipos suportados pelo deployment pipeline
-- R3: Parâmetros de pipeline sem IDs fixos
-- R4: `dbt_project.yml` e `profiles.yml` sem segredos
-- R5: Seeds com `$(SourceDatabase)` parametrizado
-- R6: Nenhum segredo, token, connection string, tenant ID, e-mail pessoal
+- **Feature:** onde cada pessoa desenvolve, ligada a uma branch própria (`trabalho`). Nada vai direto para a `main`.
+- **Dev:** ligado à `main`. Recebe o que foi aprovado no pull request via `updateFromGit`.
+- **Prod:** **não tem Git**. Só recebe mudanças pelo **pipeline de implantação** (`pl_deploy_comex`), por deploy seletivo e com **nota** (o quê, por quê, commit, verificação).
+- O Git guarda **definições** (pipeline, Lakehouse, modelos dbt, seeds, testes), nunca os **dados**. Cada ambiente se enche rodando o próprio pipeline.
+- Corrigiu algo em produção? A correção também nasce numa branch, passa pelo pull request e pelo dev, e só então chega ao prod.
 
 ---
 
-## Como rodar localmente (desenvolvimento)
+## 7. Parametrização por ambiente
 
-> Requer: **Microsoft Fabric capacity ativa**, workspace `ws_comex_dev` ligado à `main`, dbt job `dbtj_comex` configurado.
+<p align="center">
+  <img src="docs/img/parametrizacao.svg" alt="Parametrização por ambiente: o Git guarda definições neutras; feature, dev e prod recebem cada um o seu conjunto de valores na Variable Library, os parâmetros do dbt job e os próprios dados" width="100%">
+</p>
 
-```bash
-# 1. Clone
-git clone https://github.com/Robertofsouzas/comex-agro-fabric-dbt.git
-cd comex-agro-fabric-dbt
+O código é o mesmo nos três ambientes; o que muda é a **configuração**, que nunca fica fixa no código:
 
-# 2. Valide o repositório (mesmo que o CI)
-python tools/validar_repo.py .
+- **Pipeline:** a **Variable Library** (`vl_comex`) tem um conjunto de valores por ambiente (`feature`, `dev`, `prd`). O conjunto ativo é uma configuração do workspace e **não vai no Git**.
+- **dbt job:** um `dbtj_comex` por ambiente (fora do Git), lendo `main`/`release`/`trabalho` direto do GitHub. O `profiles.yml` é gerado em runtime apontando para o `wh_comex` do ambiente via `vl_comex.wh_endpoint`.
+- **Dados:** cada ambiente roda o próprio pipeline e o próprio dbt build. Os dados nunca passam pelo Git.
 
-# 3. dbt parse (sem banco)
-dbt parse --profiles-dir ci
+### Variáveis da `vl_comex`
 
-# 4. No Fabric: execute o pipeline pl_comex_carga no workspace dev
-#    Parâmetros: p_mes_inicial=2022-01, p_mes_final=2026-10, p_atualizar_capitulos=true
+| Nome | Tipo | Descrição | Padrão (inválido de propósito) |
+|---|---|---|---|
+| `wh_id` | Guid | ID do `wh_comex` do ambiente | `00000000-0000-0000-0000-000000000000` |
+| `wh_endpoint` | String | Endereço SQL do `wh_comex` | `definir.invalid` |
+| `dbtj_id` | Guid | ID do `dbtj_comex` do ambiente | `00000000-0000-0000-0000-000000000000` |
+| `lh_endpoint_id` | Guid | ID do endpoint SQL do `lh_comex` | `00000000-0000-0000-0000-000000000000` |
+| `carga_id` | Guid | ID do `pl_comex_carga` do ambiente | `00000000-0000-0000-0000-000000000000` |
 
-# 5. dbt build no job do dev (lê main do GitHub)
-#    Aguarde ~3 min; confira gold.fct_exportacao (58 meses, ~2.36M linhas)
-```
+> **O padrão é inválido de propósito:** um workspace com o conjunto padrão falha em vez de ler/gravar errado. Provado em 26/11 no trabalho: o dbt job falhou (`ItemNotFound`) e a consulta também (`definir.invalid` não resolve), sem mudar nada.
 
 ---
 
-## Estrutura do repositório
+## 8. Automação de CI/CD
+
+<p align="center">
+  <img src="docs/img/cicd-fluxo.svg" alt="CI/CD: o pull request passa pelo validar-pr e pela regra da main; o botão de deploy passa pela aprovação do ambiente prod, login OIDC sem senha e o pipeline de implantação" width="100%">
+</p>
+
+A automação tem **dois portões**: nada entra na `main` sem o check verde, e nada chega ao prod sem aprovação. O Git e o pipeline de implantação (seção 6) continuam sendo o caminho; o GitHub Actions só automatiza e registra esse caminho.
+
+### CI: validação a cada pull request (`.github/workflows/validar-pr.yml`)
+
+| Regra | O que verifica | Por quê |
+|---|---|---|
+| R1 | Segredos no texto (senha, client secret, token, chave de conta, SAS, chave privada) | O repositório é público |
+| R2 | JSON válido (`.json`, `.pbir`, `.pbism`, `.platform`) | JSON quebrado impede o Fabric de atualizar a partir do Git |
+| R3 | `workspaceId` zerado nos pipelines | Um ID fixo apontaria o prod para o dev |
+| R4 | GUID só onde é permitido (exceções justificadas no código) | Mesmo risco do R3, em qualquer arquivo |
+| R5 | Seeds com `$(SourceDatabase)` parametrizado | O nome real do banco nunca entra no repositório |
+| R6 | Medida com nome de coluna e `VAR` com palavra reservada | Dois erros de TMDL que já nos pegaram |
+| **dbt-parse** | `dbt parse --profiles-dir ci` | Lê o projeto sem conectar no banco; mesmas versões do runtime 1.0 do dbt job no Fabric |
+
+O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara em `pull_request` (nunca `pull_request_target`) e usa ações fixadas por SHA de commit. A regra da `main` (ruleset) exige pull request e o check `validar-pr` verde, e bloqueia exclusão e force push.
+
+### CD: botão de deploy (`.github/workflows/implantar-prod.yml`)
+
+1. **Actions → implantar-prod → Run workflow**, com `itens` (`nome:Tipo`), `motivo` e `modo` (`verificar` ou `implantar`).
+2. O ambiente `prod` do GitHub exige a **aprovação** do revisor e só aceita a branch `release`.
+3. O job entra no Azure por **OIDC**, sem senha guardada: o Entra confia no token do GitHub daquele repositório e ambiente. O app não tem client secret nem certificado.
+4. `tools/implantar.py` chama a API do pipeline `pl_deploy_comex` (Dev para Prod) só para os itens pedidos, com uma **nota** que traz o motivo, o commit da `release`, quem disparou e quem aprovou.
+
+**Dois modos:** `verificar` confere login, acesso, pipeline e itens **sem implantar**; `implantar` faz o deploy.
+
+**O que a prática ensinou** (e está nos testes ou nas regras):
+- A simulação (`validateOnly`) do deploy **não funciona** nesta conta: a API respondeu `InvalidOptions`. Por isso o modo seguro é `verificar`.
+- Papel dado só a um **grupo** não valia para a entidade de serviço: ela precisou do papel direto (Admin no pipeline, Contributor nos workspaces).
+- A credencial federada usa o formato **imutável** do subject do GitHub (com os IDs numéricos do dono e do repositório), que evita que um repositório recriado com o mesmo nome herde o acesso.
+- O endereço de acompanhamento que a API devolve pode apontar para outro host; o script acompanha pelo ID da operação, e o token só viaja para `api.fabric.microsoft.com`.
+- Quem dispara e quem aprova hoje é a **mesma pessoa** (projeto solo). A aprovação é um portão de confirmação, não uma segunda revisão.
+- **Itens NÃO implantados:** `wh_comex`, `dbtj_comex`, `vl_comex` (um por ambiente, fora do Git), `lh_comex` (nasce vazio ao ligar ao Git).
+
+---
+
+## 9. Como criar um ambiente novo
+
+1. **Criar o workspace** na capacidade do Fabric.
+2. **Ligar ao Git** (dev e feature) ou **receber pelo pipeline de implantação** (prod).
+3. **Ativar o conjunto de valores** da Variable Library correspondente ao ambiente (`feature`, `dev` ou `prd`).
+4. **Rodar o pipeline** `pl_comex_carga` com parâmetros do período desejado.
+5. **Rodar o dbt build** no job do ambiente.
+6. **Conferir a qualidade** com os 12 testes (`dbt test` no job).
+
+---
+
+## 10. Segurança e boas práticas
+
+- Repositório público: **sem senhas, tokens, connection strings ou nomes de sistemas reais**.
+- Privilégio mínimo: poucos administradores; cada acesso com dono e motivo.
+- Conexão à API Comex Stat sem autenticação (pública).
+- Toda implantação em produção tem nota e registro no `docs/registro.md` (repositório privado).
+- **Exceção aprovada em 25/11/2026** para este repositório: arquivos em `fabric/` podem conter IDs de workspace, itens, conexões e endpoint SQL do Warehouse. Segredos, tokens, tenant ID, e-mails pessoais e dados reais de cliente **continuam proibidos**.
+
+---
+
+## 11. Estrutura do repositório
+
+<p align="center">
+  <img src="docs/img/estrutura-repositorio.svg" alt="Estrutura do repositório: .github, ci, fabric, macros, models, seeds, tests, tools, docs" width="100%">
+</p>
 
 ```
 comex-agro-fabric-dbt/
@@ -156,8 +260,11 @@ comex-agro-fabric-dbt/
 ├── ci/                      # profiles.yml dummy para dbt parse
 ├── fabric/                  # Definições de itens Fabric (exportadas pela API)
 │   ├── DataPipeline/
+│   │   └── pl_comex_carga/
 │   ├── VariableLibrary/
-│   └── ...
+│   │   └── vl_comex/
+│   └── Lakehouse/
+│       └── lh_comex/
 ├── macros/                  # Macros dbt customizadas
 ├── models/
 │   ├── fontes.yml           # Sources (bronze)
@@ -171,46 +278,34 @@ comex-agro-fabric-dbt/
 │   ├── implantar.py         # Deploy via API
 │   └── test_*.py            # Testes das ferramentas
 ├── dbt_project.yml
-└── README.md
+├── README.md
+└── README.en.md
 ```
 
 ---
 
-## Decisões arquiteturais-chave
-
-| Decisão | Alternativa | Por que escolhemos |
-|---------|-------------|-------------------|
-| **Um dbt job/WH por ambiente (fora do Git)** | dbt job no Git, pareado entre estágios | Integração Git do Fabric não remapeia IDs lógicos; dbt job não suporta identidade de serviço |
-| **Variable Library fora do deploy** | Incluir no deployment pipeline | VL não tem par; levaria valores do dev para o prd |
-| **Carga guiada por tabela de controle** | Hardcode de meses no pipeline | Nova tabela = linha nova, sem mudar código |
-| **Fato incremental delete+insert** | Merge / append-only | Reprocessamento seguro; merge não remove linhas apagadas na fonte |
-| **OIDC GitHub Actions (sem segredo)** | Service principal com secret | Segurança; secret expira, OIDC usa token de curta duração |
-
-> Detalhes em [`docs/playbook-fabric.md`](../docs/playbook-fabric.md) e [`docs/registro.md`](../docs/registro.md) (repositório privado).
-
----
-
-## Métricas de execução (capacidade de teste FT1, Brazil South)
+## 12. Métricas de execução (capacidade de teste FT1, Brazil South)
 
 | Etapa | Duração | Linhas processadas |
-|-------|---------|-------------------|
-| Carga histórica (58 meses) | ~1h45 | 13 tabelas fonte → 4 camadas |
-| dbt build (gold) | ~3 min 30s | 2.36M linhas no fato |
+|---|---|---|
+| Carga histórica (58 meses, jan/2022–out/2026) | ~1h45 | 13 tabelas fonte → 4 camadas |
+| dbt build (gold completo) | ~3 min 30s | 2.36M linhas no fato, 50 nós |
 | Testes (12) | < 30s | — |
 
-> Consumo medido no **Fabric Capacity Metrics app** (CU, throttling).
+> Consumo medido no **Fabric Capacity Metrics app** (CU consumption, throttling, query duration).
 
 ---
 
-## Referências oficiais (Microsoft Learn)
+## Documentação oficial
 
 - [Integração Git do Fabric](https://learn.microsoft.com/fabric/cicd/git-integration/intro-to-git-integration)
 - [Pipelines de implantação](https://learn.microsoft.com/fabric/cicd/deployment-pipelines/intro-to-deployment-pipelines)
+- [Regras de implantação](https://learn.microsoft.com/fabric/cicd/deployment-pipelines/create-rules)
+- [Variable Libraries](https://learn.microsoft.com/fabric/cicd/variable-library/variable-library-overview)
 - [Deploy Stage Content (API)](https://learn.microsoft.com/rest/api/fabric/core/deployment-pipelines/deploy-stage-content)
-- [Federação de identidade para GitHub Actions](https://learn.microsoft.com/entra/workload-id/workload-identity-federation-create-trust)
-- [Variable Library](https://learn.microsoft.com/fabric/cicd/variable-library/variable-library-cicd)
+- [Federação de identidade para GitHub Actions](https://learn.microsoft.com/entra/workload-id/workload-identity-federation-create-trust) e [subjects imutáveis](https://learn.microsoft.com/entra/workload-id/workload-identities-github-immutable-subjects)
 - [dbt job no Fabric](https://learn.microsoft.com/fabric/data-factory/dbt-job-overview)
-- [Direct Lake](https://learn.microsoft.com/fabric/fundamentals/direct-lake-overview)
+- [Arquitetura medalhão](https://learn.microsoft.com/fabric/onelake/onelake-medallion-lakehouse-architecture)
 - [API Comex Stat](https://api-comexstat.mdic.gov.br/)
 
 ---
