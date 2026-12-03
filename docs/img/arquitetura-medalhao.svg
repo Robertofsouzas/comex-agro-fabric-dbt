@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="100%" role="img" aria-labelledby="t d">
   <title id="t">Arquitetura medalhão do projeto comex-agro-fabric-dbt</title>
-  <desc id="d">Fluxo da API Comex Stat até o modelo estrela no Warehouse, passando por Lakehouse Bronze, Warehouse Silver/Gold, com dbt job e promoção por Git e pipeline de implantação.</desc>
+  <desc id="d">Fluxo da API Comex Stat ate o modelo estrela no Warehouse, passando por Lakehouse Bronze, Warehouse Silver/Gold, com dbt job e promocão por Git e pipeline de implantacão.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1620"/><stop offset="1" stop-color="#0f2230"/></linearGradient>
     <linearGradient id="gBronze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8955a"/><stop offset="1" stop-color="#b9632d"/></linearGradient>
@@ -37,17 +37,17 @@
   <circle cx="1180" cy="60" r="150" fill="none" stroke="#14303f" stroke-width="1"/>
   <circle cx="1180" cy="60" r="100" fill="none" stroke="#14303f" stroke-width="1"/>
 
-  <!-- Cabeçalho -->
+  <!-- Cabecalho -->
   <text class="eyebrow" x="40" y="46">ARQUITETURA DE DADOS · LAKEHOUSE NO MICROSOFT FABRIC</text>
   <text class="title" x="40" y="90">Arquitetura Medalhão</text>
-  <text class="sub" x="40" y="116">Da API Comex Stat ao modelo estrela: cada camada eleva a qualidade, ambientes promovidos por Git e pipeline de implantação.</text>
+  <text class="sub" x="40" y="116">Da API Comex Stat ao modelo estrela: cada camada eleva a qualidade, ambientes promovidos por Git e pipeline de implantacão.</text>
   <rect x="1020" y="34" width="220" height="34" rx="17" fill="#0f2a3a" stroke="#1f5a73"/>
   <circle class="pulse" cx="1042" cy="51" r="5" fill="#3ddc97"/>
-  <text x="1056" y="55" font-size="12" font-weight="700" letter-spacing=".12em" fill="#bfe9f7">DADOS PÚBLICOS (MDIC)</text>
+  <text x="1056" y="55" font-size="12" font-weight="700" letter-spacing=".12em" fill="#bfe9f7">DADOS PUBLICOS (MDIC)</text>
 
-  <!-- Rótulos de coluna -->
+  <!-- Rotulos de coluna -->
   <text class="col" x="40" y="168">01 · ORIGEM</text>
-  <text class="col" x="270" y="168">02 · NÚCLEO MEDALHÃO</text>
+  <text class="col" x="270" y="168">02 · NUCLEO MEDALHÃO</text>
   <text class="col" x="1050" y="168">03 · CONSUMO</text>
 
   <!-- Origem -->
@@ -56,7 +56,7 @@
     <rect x="40" y="184" width="4" height="76" rx="2" fill="#4cc9f0"/>
     <text class="cardt" x="60" y="215">API Comex Stat</text>
     <text class="cards" x="60" y="236">REST JSON · MDIC/Secex</text>
-    <text class="cards" x="60" y="252">Capítulos 01–24 (SH)</text>
+    <text class="cards" x="60" y="252">Capitulos 01–24 (SH)</text>
     <rect x="40" y="272" width="180" height="76" rx="12" fill="#112b3b" stroke="#1f5a73"/>
     <rect x="40" y="272" width="4" height="76" rx="2" fill="#4cc9f0"/>
     <text class="cardt" x="60" y="303">Pipeline pl_comex_carga</text>
@@ -66,7 +66,7 @@
     <rect x="40" y="360" width="4" height="76" rx="2" fill="#7b61ff"/>
     <text class="cardt" x="60" y="391">Seed capitulos_agro</text>
     <text class="cards" x="60" y="412">Tabela dbo.capitulos_agro</text>
-    <text class="cards" x="60" y="428">Lista de capítulos no pipeline</text>
+    <text class="cards" x="60" y="428">Lista de capitulos no pipeline</text>
   </g>
   <path class="flow" d="M222 310 H262" stroke="#4cc9f0" stroke-width="2.4" fill="none" marker-end="url(#arCy)"/>
 
@@ -112,8 +112,8 @@
   <text class="lead" x="810" y="278">Modelo estrela transformado por dbt.</text>
   <g>
     <rect x="808" y="292" width="184" height="30" rx="8" fill="#1b303f"/><circle cx="822" cy="307" r="3.5" fill="#f6cd62"/><text class="pill" x="834" y="311">fct_exportacao</text>
-    <rect x="808" y="328" width="184" height="30" rx="8" fill="#1b303f"/><circle cx="822" cy="343" r="3.5" fill="#f6cd62"/><text class="pill" x="834" y="347">6 dimensões</text>
-    <rect x="808" y="364" width="184" height="30" rx="8" fill="#16302a" stroke="#2f7a5c"/><circle class="pulse" cx="822" cy="379" r="3.5" fill="#3ddc97"/><text class="pill" x="834" y="383">Em produção · dev e prod</text>
+    <rect x="808" y="328" width="184" height="30" rx="8" fill="#1b303f"/><circle cx="822" cy="343" r="3.5" fill="#f6cd62"/><text class="pill" x="834" y="347">6 dimensoes</text>
+    <rect x="808" y="364" width="184" height="30" rx="8" fill="#16302a" stroke="#2f7a5c"/><circle class="pulse" cx="822" cy="379" r="3.5" fill="#3ddc97"/><text class="pill" x="834" y="383">Em producão · dev e prod</text>
   </g>
   <text class="obj" x="810" y="422">dbt job dbtj_comex · delete+insert</text>
   <path class="flow" d="M1012 310 H1042" stroke="#f6cd62" stroke-width="2.4" fill="none" marker-end="url(#arGo)"/>
@@ -123,7 +123,7 @@
     <rect x="1050" y="184" width="190" height="112" rx="12" fill="#112b3b" stroke="#1f5a73"/>
     <rect x="1050" y="184" width="4" height="112" rx="2" fill="#f6cd62"/>
     <text class="cardt" x="1070" y="216">Modelo dbt</text>
-    <text class="cards" x="1070" y="238">1 fato + 6 dimensões</text>
+    <text class="cards" x="1070" y="238">1 fato + 6 dimensoes</text>
     <text class="cards" x="1070" y="256">Incremental por mes_id</text>
     <text class="cards" x="1070" y="280" fill="#3ddc97">entregue · feature, dev, prod</text>
     <rect x="1050" y="312" width="190" height="124" rx="12" fill="#112b3b" stroke="#1f5a73"/>
@@ -131,30 +131,30 @@
     <text class="cardt" x="1070" y="344">Consultas SQL</text>
     <text class="cards" x="1070" y="366">Endpoint SQL do WH</text>
     <text class="cards" x="1070" y="384">Direct Lake ready</text>
-    <text class="cards" x="1070" y="408" fill="#3ddc97">pronto para relatório</text>
+    <text class="cards" x="1070" y="408" fill="#3ddc97">pronto para relatorio</text>
   </g>
 
-  <!-- Base: governança -->
+  <!-- Base: governanca -->
   <g filter="url(#sh)">
     <rect x="40" y="462" width="1200" height="120" rx="14" fill="#14192f" stroke="#2c2f5a"/>
     <rect x="40" y="462" width="6" height="120" rx="3" fill="#7b61ff"/>
   </g>
-  <text class="cardt" x="68" y="494">Governança, resiliência e promoção</text>
-  <text class="cards" x="68" y="514">Uma fundação contínua para todos os ambientes: feature, dev e prod.</text>
+  <text class="cardt" x="68" y="494">Governanca, resiliencia e promocão</text>
+  <text class="cards" x="68" y="514">Uma fundacão continua para todos os ambientes: feature, dev e prod.</text>
   <g>
     <rect x="68" y="528" width="268" height="40" rx="10" fill="#1b2142" stroke="#34397a"/>
-    <text x="84" y="545" font-size="12" font-weight="700" fill="#e3e6ff">Git + Pull Request</text><text class="cards" x="84" y="560">versiona definições, nunca dados</text>
+    <text x="84" y="545" font-size="12" font-weight="700" fill="#e3e6ff">Git + Pull Request</text><text class="cards" x="84" y="560">versiona definicoes, nunca dados</text>
     <rect x="348" y="528" width="268" height="40" rx="10" fill="#1b2142" stroke="#34397a"/>
-    <text x="364" y="545" font-size="12" font-weight="700" fill="#e3e6ff">Pipeline de implantação</text><text class="cards" x="364" y="560">dev → prod, deploy seletivo com nota</text>
+    <text x="364" y="545" font-size="12" font-weight="700" fill="#e3e6ff">Pipeline de implantacão</text><text class="cards" x="364" y="560">dev → prod, deploy seletivo com nota</text>
     <rect x="628" y="528" width="268" height="40" rx="10" fill="#1b2142" stroke="#34397a"/>
     <text x="644" y="545" font-size="12" font-weight="700" fill="#e3e6ff">Variable Library</text><text class="cards" x="644" y="560">um conjunto por ambiente (feature/dev/prd)</text>
     <rect x="908" y="528" width="312" height="40" rx="10" fill="#1b2142" stroke="#34397a"/>
     <text x="924" y="545" font-size="12" font-weight="700" fill="#e3e6ff">Retry, loop Until, seed, dbt idempotente</text><text class="cards" x="924" y="560">carga resiliente e segura para repetir</text>
   </g>
 
-  <!-- Rodapé -->
+  <!-- Rodape -->
   <circle cx="44" cy="612" r="4" fill="#e8955a"/><text class="obj" x="54" y="616">BRONZE · captura sem perda</text>
-  <circle cx="264" cy="612" r="4" fill="#aebfd0"/><text class="obj" x="274" y="616">SILVER · confiança e integração</text>
-  <circle cx="514" cy="612" r="4" fill="#f6cd62"/><text class="obj" x="524" y="616">GOLD · dados acionáveis</text>
+  <circle cx="264" cy="612" r="4" fill="#aebfd0"/><text class="obj" x="274" y="616">SILVER · confianca e integracão</text>
+  <circle cx="514" cy="612" r="4" fill="#f6cd62"/><text class="obj" x="524" y="616">GOLD · dados acionaveis</text>
   <text class="obj" x="1240" y="616" text-anchor="end" letter-spacing=".18em" fill="#4cc9f0">RAW → TRUSTED → BUSINESS-READY</text>
 </svg>
