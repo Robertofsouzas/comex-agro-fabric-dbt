@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="100%" role="img" aria-labelledby="t d">
   <title id="t">CI/CD do comex-agro-fabric-dbt</title>
-  <desc id="d">O pull request passa pelo validar-pr (R1-R6 + dbt-parse); o botăo de deploy passa pela aprovaçăo do ambiente prod, login OIDC sem senha e o pipeline de implantaçăo.</desc>
+  <desc id="d">O pull request passa pelo validar-pr (R1-R6 + dbt-parse); o botao de deploy passa pela aprovacao do ambiente prod, login OIDC sem senha e o pipeline de implantacao.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1620"/><stop offset="1" stop-color="#0f2230"/></linearGradient>
     <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4cc9f0"/></marker>
@@ -10,15 +10,15 @@
   <rect width="1280" height="420" rx="18" fill="url(#bg)"/>
   <rect x=".5" y=".5" width="1279" height="419" rx="18" fill="none" stroke="#1d3a4d"/>
 
-  <text x="40" y="36" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" letter-spacing=".22em" fill="#4cc9f0" font-weight="700">AUTOMAÇĂO CI/CD · DOIS PORTŐES</text>
-  <text x="40" y="74" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="30" fill="#fff" font-weight="700">Pull Request → main → Deploy Produçăo</text>
-  <text x="40" y="98" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#8fa6b8">Nada entra na main sem check verde; nada chega ao prod sem aprovaçăo. GitHub Actions automatiza e registra o caminho.</text>
+  <text x="40" y="36" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" letter-spacing=".22em" fill="#4cc9f0" font-weight="700">AUTOMACAO CI/CD · DOIS PORTŐES</text>
+  <text x="40" y="74" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="30" fill="#fff" font-weight="700">Pull Request → main → Deploy Producao</text>
+  <text x="40" y="98" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#8fa6b8">Nada entra na main sem check verde; nada chega ao prod sem aprovacao. GitHub Actions automatiza e registra o caminho.</text>
 
   <!-- CI (esquerda) -->
   <rect x="40" y="130" width="560" height="250" rx="16" fill="#1b2142" stroke="#7b61ff" stroke-width="1.5"/>
   <rect x="40" y="130" width="4" height="250" rx="2" fill="#7b61ff"/>
   <text x="60" y="158" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#fff" font-weight="700">CI: validar-pr.yml</text>
-  <text x="60" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Dispara em pull_request (nunca pull_request_target) · permissăo contents: read · sem segredos</text>
+  <text x="60" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Dispara em pull_request (nunca pull_request_target) · permissao contents: read · sem segredos</text>
 
   <!-- Passos CI -->
   <rect x="60" y="196" width="260" height="30" rx="8" fill="#251a4a"/><circle cx="74" cy="211" r="3.5" fill="#7b61ff"/><text x="86" y="215" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#d7e3ee">1. checkout (persist-credentials: false)</text>
@@ -31,9 +31,9 @@
   <!-- Regras R1-R6 -->
   <text x="60" y="318" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#d7e3ee">Regras do verificador (tools/validar_repo.py):</text>
   <rect x="60" y="328" width="260" height="26" rx="6" fill="#1a1f3a" stroke="#34397a"/><text x="70" y="345" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">R1: Segredos (senha, token, client secret, chave, SAS, chave privada)</text>
-  <rect x="340" y="328" width="240" height="26" rx="6" fill="#1a1f3a" stroke="#34397a"/><text x="350" y="345" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">R2: JSON válido (.json, .pbir, .pbism, .platform)</text>
+  <rect x="340" y="328" width="240" height="26" rx="6" fill="#1a1f3a" stroke="#34397a"/><text x="350" y="345" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">R2: JSON valido (.json, .pbir, .pbism, .platform)</text>
   <rect x="60" y="358" width="260" height="26" rx="6" fill="#1a1f3a" stroke="#34397a"/><text x="70" y="375" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">R3: workspaceId zerado nos pipelines</text>
-  <rect x="340" y="358" width="240" height="26" rx="6" fill="#1a1f3a" stroke="#34397a"/><text x="350" y="375" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">R4: GUID só onde permitido (exceçőes no código)</text>
+  <rect x="340" y="358" width="240" height="26" rx="6" fill="#1a1f3a" stroke="#34397a"/><text x="350" y="375" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">R4: GUID so onde permitido (excecőes no codigo)</text>
   <rect x="60" y="388" width="260" height="26" rx="6" fill="#1a1f3a" stroke="#34397a"/><text x="70" y="405" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">R5: Seeds com $(SourceDatabase) parametrizado</text>
   <rect x="340" y="388" width="240" height="26" rx="6" fill="#1a1f3a" stroke="#34397a"/><text x="350" y="405" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">R6: Medida com nome de coluna / VAR palavra reservada</text>
 
@@ -54,7 +54,7 @@
   <rect x="830" y="130" width="410" height="250" rx="16" fill="#1b2142" stroke="#f6cd62" stroke-width="1.5"/>
   <rect x="830" y="130" width="4" height="250" rx="2" fill="#f6cd62"/>
   <text x="850" y="158" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#fff" font-weight="700">CD: implantar-prod.yml</text>
-  <text x="850" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">workflow_dispatch · ambiente prod (aprovaçăo obrigatória) · branch release</text>
+  <text x="850" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">workflow_dispatch · ambiente prod (aprovacao obrigatoria) · branch release</text>
 
   <!-- Passos CD -->
   <rect x="850" y="196" width="370" height="30" rx="8" fill="#251a4a"/><circle cx="864" cy="211" r="3.5" fill="#f6cd62"/><text x="876" y="215" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#d7e3ee">1. Actions → implantar-prod → Run workflow</text>
@@ -67,12 +67,12 @@
   <rect x="850" y="376" width="175" height="30" rx="8" fill="#16302a" stroke="#3ddc97"/><circle cx="864" cy="391" r="3.5" fill="#3ddc97"/><text x="876" y="395" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#d7e3ee">modo: verificar (sem implantar)</text>
   <rect x="1045" y="376" width="175" height="30" rx="8" fill="#2e1f00" stroke="#f6cd62"/><circle cx="1059" cy="391" r="3.5" fill="#f6cd62"/><text x="1071" y="395" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#d7e3ee">modo: implantar</text>
 
-  <!-- Liçőes aprendidas -->
+  <!-- Licőes aprendidas -->
   <rect x="40" y="390" width="1200" height="20" rx="4" fill="#14192f"/>
-  <circle cx="80" cy="400" r="4" fill="#3ddc97"/><text x="90" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">validateOnly năo funciona → modo verificar é seguro</circle>
-  <circle cx="420" cy="400" r="4" fill="#e8955a"/><text x="430" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Papel só no grupo năo vale para service principal → papel direto</circle>
-  <circle cx="760" cy="400" r="4" fill="#7b61ff"/><text x="770" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Credencial federada: subject imutável (IDs numéricos GitHub)</circle>
-  <circle cx="1080" cy="400" r="4" fill="#f6cd62"/><text x="1090" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Itens NĂO implantados: WH, dbt job, VL, LH</circle>
+  <circle cx="80" cy="400" r="4" fill="#3ddc97"/><text x="90" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">validateOnly nao funciona → modo verificar e seguro</circle>
+  <circle cx="420" cy="400" r="4" fill="#e8955a"/><text x="430" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Papel so no grupo nao vale para service principal → papel direto</circle>
+  <circle cx="760" cy="400" r="4" fill="#7b61ff"/><text x="770" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Credencial federada: subject imutavel (IDs numericos GitHub)</circle>
+  <circle cx="1080" cy="400" r="4" fill="#f6cd62"/><text x="1090" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Itens NAO implantados: WH, dbt job, VL, LH</circle>
 
   <!-- Background -->
   <rect width="1280" height="420" rx="18" fill="url(#bg)"/>
