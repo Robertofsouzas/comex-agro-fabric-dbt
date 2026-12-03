@@ -22,9 +22,7 @@ O pipeline `pl_comex_carga` é **guiado por parâmetros** (`p_mes_inicial`, `p_m
 
 ## 1. Arquitetura de dados
 
-<p align="center">
-  <img src="docs/img/arquitetura-medalhao.svg" alt="Arquitetura medalhão: API Comex Stat, Data Factory (pipeline mensal), Lakehouse Bronze, Warehouse Silver/Gold, dbt job modelo estrela" width="100%">
-</p>
+![Arquitetura medalhão: API Comex Stat, Data Factory (pipeline mensal), Lakehouse Bronze, Warehouse Silver/Gold, dbt job modelo estrela](docs/img/arquitetura-medalhao.svg)
 
 O pipeline `pl_comex_carga` é guiado por parâmetros (`p_mes_inicial`, `p_mes_final`, `p_atualizar_capitulos`) e percorre mês a mês com um laço `Until`.
 
@@ -115,9 +113,7 @@ INSERT INTO gold.fct_exportacao (...) SELECT ... FROM silver_exportacao WHERE an
 
 ## 5. Orquestração: Pipeline `pl_comex_carga`
 
-<p align="center">
-  <img src="docs/img/orquestracao-pipeline.svg" alt="Fluxo detalhado do pipeline pl_comex_carga: parâmetros, loop Until mês a mês, extração API, Bronze MERGE, Silver VIEWs, Gold dbt build" width="100%">
-</p>
+![Fluxo detalhado do pipeline pl_comex_carga: parâmetros, loop Until mês a mês, extração API, Bronze MERGE, Silver VIEWs, Gold dbt build](docs/img/orquestracao-pipeline.svg)
 
 O pipeline é **guiado por parâmetros** (`p_mes_inicial`, `p_mes_final`, `p_atualizar_capitulos`) e percorre mês a mês com um laço `Until`.
 
@@ -139,9 +135,7 @@ O pipeline é **guiado por parâmetros** (`p_mes_inicial`, `p_mes_final`, `p_atu
 
 ## 6. Ambientes e fluxo de mudança
 
-<p align="center">
-  <img src="docs/img/ambientes-fluxo.svg" alt="Fluxo de mudança: feature (branch trabalho), pull request, main no GitHub, updateFromGit no dev, implantação com nota no pipeline para prod. Correções em produção voltam a nascer numa branch." width="100%">
-</p>
+![Fluxo de mudança: feature (branch trabalho), pull request, main no GitHub, updateFromGit no dev, implantação com nota no pipeline para prod. Correções em produção voltam a nascer numa branch.](docs/img/ambientes-fluxo.svg)
 
 | Workspace | Branch Git | dbt job | Warehouse | Variable Library |
 |---|---|---|---|---|
@@ -159,9 +153,7 @@ O pipeline é **guiado por parâmetros** (`p_mes_inicial`, `p_mes_final`, `p_atu
 
 ## 7. Parametrização por ambiente
 
-<p align="center">
-  <img src="docs/img/parametrizacao.svg" alt="Parametrização por ambiente: o Git guarda definições neutras; feature, dev e prod recebem cada um o seu conjunto de valores na Variable Library, os parâmetros do dbt job e os próprios dados" width="100%">
-</p>
+![Parametrização por ambiente: o Git guarda definições neutras; feature, dev e prod recebem cada um o seu conjunto de valores na Variable Library, os parâmetros do dbt job e os próprios dados](docs/img/parametrizacao.svg)
 
 O código é o mesmo nos três ambientes; o que muda é a **configuração**, que nunca fica fixa no código:
 
@@ -185,9 +177,7 @@ O código é o mesmo nos três ambientes; o que muda é a **configuração**, qu
 
 ## 8. Automação de CI/CD
 
-<p align="center">
-  <img src="docs/img/cicd-fluxo.svg" alt="CI/CD: o pull request passa pelo validar-pr e pela regra da main; o botão de deploy passa pela aprovação do ambiente prod, login OIDC sem senha e o pipeline de implantação" width="100%">
-</p>
+![CI/CD: o pull request passa pelo validar-pr e pela regra da main; o botão de deploy passa pela aprovação do ambiente prod, login OIDC sem senha e o pipeline de implantação](docs/img/cicd-fluxo.svg)
 
 A automação tem **dois portões**: nada entra na `main` sem o check verde, e nada chega ao prod sem aprovação. O Git e o pipeline de implantação (seção 6) continuam sendo o caminho; o GitHub Actions só automatiza e registra esse caminho.
 
@@ -247,9 +237,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ## 11. Estrutura do repositório
 
-<p align="center">
-  <img src="docs/img/estrutura-repositorio.svg" alt="Estrutura do repositório: .github, ci, fabric, macros, models, seeds, tests, tools, docs" width="100%">
-</p>
+![Estrutura do repositório: .github, ci, fabric, macros, models, seeds, tests, tools, docs](docs/img/estrutura-repositorio.svg)
 
 ```
 comex-agro-fabric-dbt/
