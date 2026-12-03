@@ -67,12 +67,12 @@
   <rect x="850" y="376" width="175" height="30" rx="8" fill="#16302a" stroke="#3ddc97"/><circle cx="864" cy="391" r="3.5" fill="#3ddc97"/><text x="876" y="395" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#d7e3ee">modo: verificar (sem implantar)</text>
   <rect x="1045" y="376" width="175" height="30" rx="8" fill="#2e1f00" stroke="#f6cd62"/><circle cx="1059" cy="391" r="3.5" fill="#f6cd62"/><text x="1071" y="395" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#d7e3ee">modo: implantar</text>
 
-  <!-- Licőes aprendidas -->
+  <!-- Licões aprendidas -->
   <rect x="40" y="390" width="1200" height="20" rx="4" fill="#14192f"/>
-  <circle cx="80" cy="400" r="4" fill="#3ddc97"/><text x="90" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">validateOnly nao funciona → modo verificar e seguro</circle>
-  <circle cx="420" cy="400" r="4" fill="#e8955a"/><text x="430" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Papel so no grupo nao vale para service principal → papel direto</circle>
-  <circle cx="760" cy="400" r="4" fill="#7b61ff"/><text x="770" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Credencial federada: subject imutavel (IDs numericos GitHub)</circle>
-  <circle cx="1080" cy="400" r="4" fill="#f6cd62"/><text x="1090" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Itens NAO implantados: WH, dbt job, VL, LH</circle>
+  <circle cx="80" cy="400" r="4" fill="#3ddc97"/><text x="90" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">validateOnly nao funciona -> modo verificar e seguro</text>
+  <circle cx="420" cy="400" r="4" fill="#e8955a"/><text x="430" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Papel so no grupo nao vale para service principal -> papel direto</text>
+  <circle cx="760" cy="400" r="4" fill="#7b61ff"/><text x="770" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Credencial federada: subject imutavel (IDs numericos GitHub)</text>
+  <circle cx="1080" cy="400" r="4" fill="#f6cd62"/><text x="1090" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8fa6b8">Itens NAO implantados: WH, dbt job, VL, LH</text>
 
   <!-- Background -->
   <rect width="1280" height="420" rx="18" fill="url(#bg)"/>
