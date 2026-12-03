@@ -1,0 +1,282 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="100%" role="img" aria-labelledby="t d">
+  <title id="t">Orquestração detalhada do pipeline pl_comex_carga</title>
+  <desc id="d">Fluxo completo do pipeline: parâmetros, validação, lookup de capítulos, loop Until mensal, extração API, escrita Bronze/Silver, dbt build, tabelas auxiliares, refresh endpoint.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1620"/><stop offset="1" stop-color="#0f2230"/></linearGradient>
+    <filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity=".35"/></filter>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#4cc9f0"/></marker>
+    <marker id="arOr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#e8955a"/></marker>
+    <marker id="arSi" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#aebfd0"/></marker>
+    <marker id="arGo" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#f6cd62"/></marker>
+    <marker id="arDot" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#f6cd62"/></marker>
+  </defs>
+  <style>
+    text{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+    .eyebrow{font-size:12px;letter-spacing:.22em;fill:#4cc9f0;font-weight:700}
+    .title{font-size:28px;fill:#fff;font-weight:700}
+    .sub{font-size:14px;fill:#8fa6b8}
+    .node{font-size:12px;fill:#fff;font-weight:700}
+    .nodeSub{font-size:10px;fill:#8fa6b8}
+    .edge{font-size:10px;fill:#4cc9f0}
+    .decision{font-size:12px;fill:#fff;font-weight:700}
+    .fail{font-size:12px;fill:#ff6b6b;font-weight:700}
+    .pill{font-size:11px;fill:#d7e3ee}
+    .flow{stroke-dasharray:6 6;animation:dash 1.4s linear infinite}
+    @keyframes dash{to{stroke-dashoffset:-24}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+  </style>
+
+  <rect width="1280" height="720" rx="18" fill="url(#bg)"/>
+  <rect x=".5" y=".5" width="1279" height="719" rx="18" fill="none" stroke="#1d3a4d"/>
+
+  <text class="eyebrow" x="40" y="36">ORQUESTRAÇÃO DETALHADA · PIPELINE PL_COMEX_CARGA</text>
+  <text class="title" x="40" y="70">Fluxo: Parâmetros → Loop Until → Bronze → Silver → Gold → Auxiliares</text>
+  <text class="sub" x="40" y="96">Idempotente por mês (Bronze MERGE, Gold DELETE+INSERT). Capítulos do seed, auxiliares hardcoded.</text>
+
+  <!-- Início -->
+  <g filter="url(#sh)">
+    <rect x="540" y="130" width="200" height="50" rx="25" fill="#1b2142" stroke="#7b61ff" stroke-width="2"/>
+  </g>
+  <text class="node" x="580" y="162" text-anchor="middle">Início</text>
+  <text class="nodeSub" x="580" y="178" text-anchor="middle">Pipeline disparado</text>
+
+  <path class="flow" d="M640 180 V220" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <!-- Parâmetros -->
+  <g filter="url(#sh)">
+    <rect x="490" y="230" width="300" height="80" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="540" y="254" text-anchor="middle">Parâmetros</text>
+  <text class="nodeSub" x="540" y="270" text-anchor="middle">p_mes_inicial, p_mes_final, p_atualizar_capitulos</text>
+  <text class="nodeSub" x="540" y="286" text-anchor="middle">(defaults: 3m atrás / mês anterior / false)</text>
+
+  <path class="flow" d="M640 310 V340" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <!-- Validação período -->
+  <g filter="url(#sh)">
+    <rect x="540" y="350" width="200" height="50" rx="25" fill="#251a4a" stroke="#7b61ff" stroke-width="2"/>
+  </g>
+  <text class="decision" x="580" y="382" text-anchor="middle">Período válido?</text>
+
+  <path d="M440 375 H380" stroke="#ff6b6b" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <g filter="url(#sh)">
+    <rect x="180" y="340" width="200" height="50" rx="12" fill="#2e1414" stroke="#ff6b6b"/>
+  </g>
+  <text class="fail" x="200" y="368" text-anchor="middle">Falha: período inválido</text>
+  <text class="nodeSub" x="200" y="384" text-anchor="middle">Encerra pipeline</text>
+
+  <path class="flow" d="M640 375 H700" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <!-- Capitulos (condicional) -->
+  <g filter="url(#sh)">
+    <rect x="720" y="340" width="280" height="60" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="760" y="368" text-anchor="middle">Se p_atualizar_capitulos</text>
+  <text class="nodeSub" x="760" y="386" text-anchor="middle">dbt build capitulos_agro</text>
+
+  <path class="flow" d="M860 400 H920" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <!-- Lookup capítulos -->
+  <g filter="url(#sh)">
+    <rect x="940" y="340" width="280" height="60" rx="12" fill="#13222e" stroke="#e8955a" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="980" y="368" text-anchor="middle">Lookup: SELECT capitulo</text>
+  <text class="nodeSub" x="980" y="386" text-anchor="middle">FROM dbo.capitulos_agro (seed)</text>
+
+  <path class="flow" d="M1080 400 H1140" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <!-- Último mês API -->
+  <g filter="url(#sh)">
+    <rect x="1160" y="340" width="280" height="60" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="1200" y="368" text-anchor="middle">Consulta API</text>
+  <text class="nodeSub" x="1200" y="386" text-anchor="middle">/dates/updated → último mês</text>
+
+  <!-- Definição de período (coluna central) -->
+  <path class="flow" d="M640 430 V460" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <g filter="url(#sh)">
+    <rect x="490" y="470" width="300" height="80" rx="12" fill="#13222e" stroke="#e8955a" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="540" y="494" text-anchor="middle">Define Período</text>
+  <text class="nodeSub" x="540" y="510" text-anchor="middle">v_fim = p_mes_final OU último publicado</text>
+  <text class="nodeSub" x="540" y="526" text-anchor="middle">v_ini = p_mes_inicial OU 2m antes do fim</text>
+
+  <path class="flow" d="M640 550 V580" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <g filter="url(#sh)">
+    <rect x="490" y="590" width="300" height="50" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="540" y="618" text-anchor="middle">v_n = qtd meses | v_i = 0</text>
+
+  <!-- Loop Until -->
+  <path class="flow" d="M640 640 V670" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <g filter="url(#sh)">
+    <rect x="490" y="680" width="300" height="50" rx="25" fill="#251a4a" stroke="#7b61ff" stroke-width="2"/>
+  </g>
+  <text class="decision" x="580" y="712" text-anchor="middle">Until: v_i < v_n E sem erro?</text>
+
+  <path d="M340 705 H280" stroke="#ff6b6b" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <g filter="url(#sh)">
+    <rect x="80" y="670" width="200" height="50" rx="12" fill="#2e1414" stroke="#ff6b6b"/>
+  </g>
+  <text class="fail" x="100" y="698" text-anchor="middle">Falha: carga incompleta</text>
+
+  <path class="flow" d="M640 705 H700" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <!-- Processa mês -->
+  <g filter="url(#sh)">
+    <rect x="720" y="680" width="280" height="50" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="760" y="708" text-anchor="middle">v_mes = v_ini + v_i meses</text>
+
+  <path class="flow" d="M860 705 H920" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <g filter="url(#sh)">
+    <rect x="940" y="680" width="280" height="50" rx="12" fill="#13222e" stroke="#e8955a" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="980" y="708" text-anchor="middle">POST API Comex Stat</text>
+  <text class="nodeSub" x="980" y="724" text-anchor="middle">Mês + capítulos (paginado)</text>
+
+  <path class="flow" d="M1080 705 H1140" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <g filter="url(#sh)">
+    <rect x="1160" y="680" width="280" height="50" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="1200" y="708" text-anchor="middle">Guarda JSON bruto</text>
+  <text class="nodeSub" x="1200" y="724" text-anchor="middle">Files/raw/AAAA/MM/</text>
+
+  <!-- Bronze MERGE -->
+  <path class="flow" d="M800 760 V790" stroke="#e8955a" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
+
+  <g filter="url(#sh)">
+    <rect x="660" y="800" width="280" height="60" rx="12" fill="#13222e" stroke="#e8955a" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="700" y="828" text-anchor="middle">Copy JSON → dbo.bronze_exportacao</text>
+  <text class="nodeSub" x="700" y="846" text-anchor="middle">MERGE idempotente (chave composta)</text>
+
+  <path class="flow" d="M800 860 V890" stroke="#e8955a" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
+
+  <g filter="url(#sh)">
+    <rect x="660" y="900" width="280" height="50" rx="25" fill="#251a4a" stroke="#7b61ff" stroke-width="2"/>
+  </g>
+  <text class="decision" x="700" y="932" text-anchor="middle">Linhas > 0?</text>
+
+  <path d="M520 925 H460" stroke="#ff6b6b" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <g filter="url(#sh)">
+    <rect x="260" y="890" width="200" height="50" rx="12" fill="#2e1414" stroke="#ff6b6b"/>
+  </g>
+  <text class="fail" x="280" y="918" text-anchor="middle">Falha: mês vazio</text>
+
+  <path class="flow" d="M800 925 H860" stroke="#e8955a" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
+
+  <g filter="url(#sh)">
+    <rect x="880" y="900" width="280" height="50" rx="12" fill="#13222e" stroke="#e8955a" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="920" y="928" text-anchor="middle">POST API: total do mês</text>
+
+  <path class="flow" d="M1020 925 H1080" stroke="#e8955a" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
+
+  <g filter="url(#sh)">
+    <rect x="1100" y="900" width="280" height="50" rx="12" fill="#13222e" stroke="#e8955a" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="1140" y="928" text-anchor="middle">Guarda total em Files/raw</text>
+
+  <path class="flow" d="M1240 925 H1300" stroke="#e8955a" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
+
+  <g filter="url(#sh)">
+    <rect x="1320" y="900" width="280" height="50" rx="12" fill="#13222e" stroke="#e8955a" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="1360" y="928" text-anchor="middle">Copy → dbo.bronze_totais</text>
+
+  <!-- Wait e incrementa -->
+  <path class="flow" d="M800 980 V1010" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <g filter="url(#sh)">
+    <rect x="660" y="1020" width="280" height="50" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="700" y="1048" text-anchor="middle">Wait 10s</text>
+
+  <path class="flow" d="M800 1070 V1100" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <g filter="url(#sh)">
+    <rect x="660" y="1110" width="280" height="50" rx="12" fill="#13222e" stroke="#4cc9f0" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="700" y="1138" text-anchor="middle">v_i = v_i + 1</text>
+
+  <path class="flow" d="M800 1160 V1190" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <!-- Volta ao Until (seta curva) -->
+  <path d="M700 1190 Q 700 900 580 680" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <!-- Fim do loop (direita do Until) -->
+  <path class="flow" d="M800 705 H860" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <g filter="url(#sh)">
+    <rect x="880" y="680" width="280" height="50" rx="25" fill="#251a4a" stroke="#7b61ff" stroke-width="2"/>
+  </g>
+  <text class="decision" x="920" y="712" text-anchor="middle">v_i < v_n?</text>
+
+  <path d="M1020 705 H1080" stroke="#ff6b6b" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <g filter="url(#sh)">
+    <rect x="1100" y="680" width="200" height="50" rx="12" fill="#2e1414" stroke="#ff6b6b"/>
+  </g>
+  <text class="fail" x="1120" y="708" text-anchor="middle">Falha: carga incompleta</text>
+
+  <path class="flow" d="M920 740 V770" stroke="#e8955a" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
+
+  <!-- Auxiliares -->
+  <g filter="url(#sh)">
+    <rect x="760" y="780" width="280" height="50" rx="12" fill="#13222e" stroke="#f6cd62" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="800" y="808" text-anchor="middle">ForEach p_auxiliares</text>
+  <text class="nodeSub" x="800" y="826" text-anchor="middle">4 tabelas: País, UF, Via, URF</text>
+
+  <path class="flow" d="M800 830 V860" stroke="#f6cd62" stroke-width="2" fill="none" marker-end="url(#arGo)"/>
+
+  <g filter="url(#sh)">
+    <rect x="660" y="870" width="280" height="50" rx="12" fill="#13222e" stroke="#f6cd62" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="700" y="898" text-anchor="middle">Refresh SQL Endpoint lh_comex</text>
+
+  <path class="flow" d="M800 920 V950" stroke="#f6cd62" stroke-width="2" fill="none" marker-end="url(#arGo)"/>
+
+  <g filter="url(#sh)">
+    <rect x="660" y="960" width="280" height="50" rx="25" fill="#251a4a" stroke="#7b61ff" stroke-width="2"/>
+  </g>
+  <text class="decision" x="700" y="992" text-anchor="middle">Falhas no endpoint?</text>
+
+  <path d="M520 975 H460" stroke="#ff6b6b" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+  <g filter="url(#sh)">
+    <rect x="260" y="940" width="200" height="50" rx="12" fill="#2e1414" stroke="#ff6b6b"/>
+  </g>
+  <text class="fail" x="280" y="968" text-anchor="middle">Falha endpoint</text>
+
+  <path class="flow" d="M800 975 H860" stroke="#f6cd62" stroke-width="2" fill="none" marker-end="url(#arGo)"/>
+
+  <g filter="url(#sh)">
+    <rect x="880" y="960" width="280" height="50" rx="12" fill="#16302a" stroke="#2f7a5c" stroke-width="1.5"/>
+  </g>
+  <text class="node" x="920" y="988" text-anchor="middle">dbt build projeto completo</text>
+  <text class="nodeSub" x="920" y="1006" text-anchor="middle">Silver VIEWs + Gold DELETE+INSERT</text>
+
+  <path class="flow" d="M920 1020 V1050" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
+
+  <g filter="url(#sh)">
+    <rect x="760" y="1060" width="280" height="50" rx="25" fill="#16302a" stroke="#3ddc97" stroke-width="2"/>
+  </g>
+  <text class="node" x="800" y="1088" text-anchor="middle">Fim</text>
+  <text class="nodeSub" x="800" y="1104" text-anchor="middle">Pipeline concluído ✓</text>
+
+  <!-- Legenda -->
+  <g filter="url(#sh)">
+    <rect x="40" y="700" width="1200" height="20" rx="4" fill="#14192f"/>
+  </g>
+  <circle cx="80" cy="710" r="4" fill="#4cc9f0"/><text class="obj" x="90" y="714">Fluxo principal</text>
+  <circle cx="260" cy="710" r="4" fill="#e8955a"/><text class="obj" x="270" y="714">Bronze (MERGE)</text>
+  <circle cx="460" cy="710" r="4" fill="#f6cd62"/><text class="obj" x="470" y="714">Auxiliares / dbt</text>
+  <circle cx="660" cy="710" r="4" fill="#ff6b6b"/><text class="obj" x="670" y="714">Falhas / Abort</text>
+  <circle cx="860" cy="710" r="4" fill="#7b61ff"/><text class="obj" x="870" y="714">Decisões / Validações</text>
+  <circle cx="1060" cy="710" r="4" fill="#3ddc97"/><text class="obj" x="1070" y="714">Sucesso / Fim</text>
+</svg>

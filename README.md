@@ -22,14 +22,9 @@ O pipeline `pl_comex_carga` é **guiado por parâmetros** (`p_mes_inicial`, `p_m
 
 ## 1. Arquitetura de dados
 
-```mermaid
-flowchart LR
-    API[API Comex Stat] --> DF[Data Factory<br/>Pipeline pl_comex_carga]
-    DF --> LH[Lakehouse lh_comex<br/>Bronze: JSON → Delta]
-    LH --> WH[Warehouse wh_comex<br/>Silver: Views limpas]
-    WH --> DBT[dbt job dbtj_comex<br/>Gold: Modelo estrela]
-    DBT --> WH
-```
+<p align="center">
+  <img src="docs/img/arquitetura-medalhao.svg" alt="Arquitetura medalhão: API Comex Stat, Data Factory (pipeline mensal), Lakehouse Bronze, Warehouse Silver/Gold, dbt job modelo estrela" width="100%">
+</p>
 
 O pipeline `pl_comex_carga` é guiado por parâmetros (`p_mes_inicial`, `p_mes_final`, `p_atualizar_capitulos`) e percorre mês a mês com um laço `Until`.
 
@@ -120,40 +115,9 @@ INSERT INTO gold.fct_exportacao (...) SELECT ... FROM silver_exportacao WHERE an
 
 ## 5. Orquestração: Pipeline `pl_comex_carga`
 
-```mermaid
-flowchart TD
-    Start[Início] --> Params[Parâmetros:\np_mes_inicial, p_mes_final,\np_atualizar_capitulos]
-    Params --> Valid{Período válido?}
-    Valid -->|Não| Fail[Falha: período inválido]
-    Valid -->|Sim| Capitulos[Se p_atualizar_capitulos:\ndbt build capitulos_agro]
-    Capitulos --> Lista[Lookup: SELECT capitulo\nFROM dbo.capitulos_agro]
-    Lista --> UltimoMes[Consulta API:\núltimo mês publicado]
-    UltimoMes --> DefFim[define v_fim =\np_mes_final OU último publicado]
-    DefFim --> DefIni[define v_ini =\np_mes_inicial OU 2m antes do fim]
-    DefIni --> DefTotal[define v_n = qtd meses]
-    DefTotal --> Zero[zera v_i = 0]
-    Zero --> Loop{Until: v_i < v_n\nE sem erro}
-    Loop -->|Sim| Mes[define v_mes =\nv_ini + v_i meses]
-    Mes --> Extrai[POST API Comex Stat:\nmês + capítulos]
-    Extrai --> SalvaJson[Guarda JSON bruto\nem Files/raw/AAAA/MM/]
-    SalvaJson --> Bronze[Copy JSON → dbo.bronze_exportacao\nMERGE idempotente]
-    Bronze --> Vazio{Linhas > 0?}
-    Vazio -->|Não| FailMes[Falha: mês vazio]
-    Vazio -->|Sim| TotalApi[POST API: total do mês]
-    TotalApi --> TotalJson[Guarda total\nem Files/raw/AAAA/MM/]
-    TotalJson --> TotalBronze[Copy → dbo.bronze_totais]
-    TotalBronze --> Pausa[Wait 10s]
-    Pausa --> Avanca[v_i = v_i + 1]
-    Avanca --> Loop
-    Loop -->|Não| Incompleto{v_i < v_n?}
-    Incompleto -->|Sim| FailIncompleto[Falha: carga incompleta]
-    Incompleto -->|Não| Aux[ForEach p_auxiliares:\n4 tabelas auxiliares]
-    Aux --> Endpoint[Refresh SQL Endpoint lh_comex]
-    Endpoint --> FalhaEnd{Falhas no endpoint?}
-    FalhaEnd -->|Sim| FailEndpoint
-    FalhaEnd -->|Não| DBT[dbt build projeto completo]
-    DBT --> Fim[Fim]
-```
+<p align="center">
+  <img src="docs/img/orquestracao-pipeline.svg" alt="Fluxo detalhado do pipeline pl_comex_carga: parâmetros, loop Until mês a mês, extração API, Bronze MERGE, Silver VIEWs, Gold dbt build" width="100%">
+</p>
 
 O pipeline é **guiado por parâmetros** (`p_mes_inicial`, `p_mes_final`, `p_atualizar_capitulos`) e percorre mês a mês com um laço `Until`.
 
@@ -175,15 +139,9 @@ O pipeline é **guiado por parâmetros** (`p_mes_inicial`, `p_mes_final`, `p_atu
 
 ## 6. Ambientes e fluxo de mudança
 
-```mermaid
-flowchart LR
-    Feature[ws_comex_feature<br/>branch trabalho] --> PR[Pull Request]
-    PR --> Main[GitHub main]
-    Main --> Dev[ws_comex_dev<br/>updateFromGit]
-    Dev --> Deploy[Pipeline implantação<br/>pl_deploy_comex]
-    Deploy --> Prod[ws_comex_prd<br/>sem Git]
-    Prod -.-> Fix[Correção nasce em branch] -.-> PR
-```
+<p align="center">
+  <img src="docs/img/ambientes-fluxo.svg" alt="Fluxo de mudança: feature (branch trabalho), pull request, main no GitHub, updateFromGit no dev, implantação com nota no pipeline para prod. Correções em produção voltam a nascer numa branch." width="100%">
+</p>
 
 | Workspace | Branch Git | dbt job | Warehouse | Variable Library |
 |---|---|---|---|---|
@@ -201,14 +159,9 @@ flowchart LR
 
 ## 7. Parametrização por ambiente
 
-```mermaid
-flowchart LR
-    Git[Git: definições neutras] --> VL[Variable Library vl_comex<br/>conjuntos: feature, dev, prd]
-    Git --> DBT[dbt job: um por ambiente<br/>lê main/release/trabalho]
-    Git --> Dados[Dados: cada ambiente<br/>roda próprio pipeline + dbt]
-    VL --> Pipeline[Pipeline usa vl_comex.*]
-    DBT --> Perfil[profiles.yml aponta<br/>para wh_comex do ambiente]
-```
+<p align="center">
+  <img src="docs/img/parametrizacao.svg" alt="Parametrização por ambiente: o Git guarda definições neutras; feature, dev e prod recebem cada um o seu conjunto de valores na Variable Library, os parâmetros do dbt job e os próprios dados" width="100%">
+</p>
 
 O código é o mesmo nos três ambientes; o que muda é a **configuração**, que nunca fica fixa no código:
 
@@ -232,19 +185,9 @@ O código é o mesmo nos três ambientes; o que muda é a **configuração**, qu
 
 ## 8. Automação de CI/CD
 
-```mermaid
-flowchart LR
-    PR[Pull Request] --> CI[validar-pr.yml<br/>R1-R6 + dbt-parse]
-    CI --> Green{Check verde?}
-    Green -->|Sim| Main[main branch]
-    Green -->|Não| Fix[Corrige e repete]
-    Main --> Release[release branch]
-    Release --> CD[implantar-prod.yml<br/>workflow_dispatch]
-    CD --> Approve[Aprovação manual<br/>ambiente prod]
-    Approve --> OIDC[Login OIDC<br/>sem segredo]
-    OIDC --> Deploy[tools/implantar.py<br/>Deploy Stage Content API]
-    Deploy --> Prod[ws_comex_prd<br/>pipeline pl_deploy_comex]
-```
+<p align="center">
+  <img src="docs/img/cicd-fluxo.svg" alt="CI/CD: o pull request passa pelo validar-pr e pela regra da main; o botão de deploy passa pela aprovação do ambiente prod, login OIDC sem senha e o pipeline de implantação" width="100%">
+</p>
 
 A automação tem **dois portões**: nada entra na `main` sem o check verde, e nada chega ao prod sem aprovação. O Git e o pipeline de implantação (seção 6) continuam sendo o caminho; o GitHub Actions só automatiza e registra esse caminho.
 
@@ -304,25 +247,9 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ## 11. Estrutura do repositório
 
-```mermaid
-flowchart TD
-    Root[comex-agro-fabric-dbt] --> GH[.github/workflows<br/>CI + CD]
-    Root --> CI_DIR[ci/<br/>profiles.yml dummy]
-    Root --> Fabric[fabric/<br/>itens Fabric]
-    Fabric --> DP[DataPipeline/pl_comex_carga]
-    Fabric --> VL[VariableLibrary/vl_comex]
-    Fabric --> LH[Lakehouse/lh_comex]
-    Root --> Macros[macros/<br/>dbt custom]
-    Root --> Models[models/]
-    Models --> Fontes[fontes.yml]
-    Models --> Silver[silver/ + _silver.yml]
-    Models --> Gold[gold/ + _gold.yml]
-    Root --> Seeds[seeds/<br/>capitulos_agro.csv]
-    Root --> Tests[tests/<br/>12 testes]
-    Root --> Tools[tools/<br/>validar, implantar, tests]
-    Root --> DBT[dbt_project.yml]
-    Root --> Readmes[README.md + .en.md]
-```
+<p align="center">
+  <img src="docs/img/estrutura-repositorio.svg" alt="Estrutura do repositório: .github, ci, fabric, macros, models, seeds, tests, tools, docs" width="100%">
+</p>
 
 ```
 comex-agro-fabric-dbt/
