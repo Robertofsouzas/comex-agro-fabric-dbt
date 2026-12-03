@@ -79,7 +79,7 @@
   <path d="M640 640 V670" stroke="#4cc9f0" stroke-width="2" fill="none" marker-end="url(#ar)"/>
 
   <rect x="490" y="680" width="300" height="50" rx="25" fill="#251a4a" stroke="#7b61ff" stroke-width="2"/>
-  <text x="580" y="712" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Until: v_i < v_n E sem erro?</text>
+  <text x="580" y="712" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#fff" font-weight="700" text-anchor="middle">Until: v_i &lt; v_n E sem erro?</text>
 
   <path d="M340 705 H280" stroke="#ff6b6b" stroke-width="2" fill="none" marker-end="url(#ar)"/>
   <rect x="80" y="670" width="200" height="50" rx="12" fill="#2e1414" stroke="#ff6b6b"/>
