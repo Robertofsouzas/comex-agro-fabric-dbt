@@ -1,85 +1,106 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="100%" role="img" aria-labelledby="t d">
-  <title id="t">Parametrização por ambiente do comex-agro-fabric-dbt</title>
-  <desc id="d">O Git guarda definições neutras; feature, dev e prod recebem cada um o seu conjunto de valores na Variable Library, os parâmetros do dbt job e os próprios dados.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 700" width="100%" role="img" aria-labelledby="t d">
+  <title id="t">Git neutro e configuração por ambiente</title>
+  <desc id="d">Parametrização por ambiente: Git guarda definições neutras, cada ambiente tem seu conjunto de valores.</desc>
   <defs>
-    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    <marker id="arB" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    <marker id="arO" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#f97316"/></marker>
+    <marker id="arP" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#8b5cf6"/></marker>
+    <marker id="arG" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#eab308"/></marker>
+    <marker id="arR" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+    <marker id="arGr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#22c55e"/></marker>
   </defs>
-
-  <!-- Fundo branco -->
-  <rect width="1280" height="420" rx="18" fill="#ffffff"/>
-  <rect x=".5" y=".5" width="1279" height="419" rx="18" fill="none" stroke="#e5e7eb"/>
-
-  <text x="40" y="36" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" letter-spacing=".22em" fill="#2563eb" font-weight="700">PARAMETRIZAÇÃO POR AMBIENTE · UMA CONFIGURAÇÃO</text>
-  <text x="40" y="74" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="30" fill="#111827" font-weight="700">Git neutro · Configuração por ambiente</text>
-  <text x="40" y="98" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#4b5563">O código é o mesmo nos três ambientes; o que muda é a configuração, que nunca fica fixa no código.</text>
-
-  <!-- Git (centro) -->
-  <rect x="500" y="130" width="280" height="250" rx="16" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
-  <rect x="500" y="130" width="4" height="250" rx="2" fill="#8b5cf6"/>
-  <text x="520" y="158" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">GIT (main / release / trabalho)</text>
-  <text x="520" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Definições neutras</text>
-  <rect x="520" y="200" width="240" height="30" rx="8" fill="#ede9fe"/><circle cx="534" cy="215" r="3.5" fill="#8b5cf6"/><text x="546" y="219" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Pipeline pl_comex_carga</text>
-  <rect x="520" y="236" width="240" height="30" rx="8" fill="#ede9fe"/><circle cx="534" cy="251" r="3.5" fill="#8b5cf6"/><text x="546" y="255" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Lakehouse lh_comex</text>
-  <rect x="520" y="272" width="240" height="30" rx="8" fill="#ede9fe"/><circle cx="534" cy="287" r="3.5" fill="#8b5cf6"/><text x="546" y="291" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Modelos dbt (silver + gold)</text>
-  <rect x="520" y="308" width="240" height="30" rx="8" fill="#ede9fe"/><circle cx="534" cy="323" r="3.5" fill="#8b5cf6"/><text x="546" y="327" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Seed capitulos_agro</text>
-  <rect x="520" y="344" width="240" height="30" rx="8" fill="#ede9fe"/><circle cx="534" cy="359" r="3.5" fill="#8b5cf6"/><text x="546" y="363" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Testes (12 singulares)</text>
-
-  <!-- Setas para os 3 ambientes -->
-  <path d="M500 255 Q 300 180 150 180" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <path d="M780 255 Q 900 180 1050 180" stroke="#eab308" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <path d="M640 360 Q 640 420 640 420" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Feature (esquerda) -->
-  <rect x="40" y="130" width="220" height="280" rx="16" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
-  <rect x="40" y="130" width="4" height="280" rx="2" fill="#0ea5e9"/>
-  <text x="60" y="158" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">FEATURE</text>
-  <text x="60" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">ws_comex_feature</text>
-  <rect x="60" y="196" width="180" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="211" r="3.5" fill="#0ea5e9"/><text x="86" y="215" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">VL: conjunto feature</text>
-  <rect x="60" y="232" width="180" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="247" r="3.5" fill="#f97316"/><text x="86" y="251" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">wh_id (feature)</text>
-  <rect x="60" y="268" width="180" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="283" r="3.5" fill="#f97316"/><text x="86" y="287" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">wh_endpoint (feature)</text>
-  <rect x="60" y="304" width="180" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="319" r="3.5" fill="#f97316"/><text x="86" y="323" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">dbtj_id (feature)</text>
-  <rect x="60" y="340" width="180" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="355" r="3.5" fill="#f97316"/><text x="86" y="359" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">lh_endpoint_id</text>
-  <rect x="60" y="376" width="180" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="391" r="3.5" fill="#f97316"/><text x="86" y="395" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">carga_id</text>
-
-  <!-- Dev (centro-baixo) -->
-  <rect x="420" y="390" width="440" height="120" rx="16" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
-  <rect x="420" y="390" width="4" height="120" rx="2" fill="#0ea5e9"/>
-  <text x="440" y="418" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">DEV</text>
-  <text x="440" y="440" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">ws_comex_dev · branch main</text>
-  <rect x="440" y="446" width="200" height="30" rx="8" fill="#f0f9ff"/><circle cx="454" cy="461" r="3.5" fill="#0ea5e9"/><text x="466" y="465" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">VL: conjunto dev</text>
-  <rect x="660" y="446" width="200" height="30" rx="8" fill="#f0f9ff"/><circle cx="674" cy="461" r="3.5" fill="#8b5cf6"/><text x="686" y="465" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">dbt job → main (GitHub)</text>
-  <rect x="440" y="482" width="200" height="30" rx="8" fill="#f0f9ff"/><circle cx="454" cy="497" r="3.5" fill="#0ea5e9"/><text x="466" y="501" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Pipeline → dev</text>
-  <rect x="660" y="482" width="200" height="30" rx="8" fill="#f0f9ff"/><circle cx="674" cy="497" r="3.5" fill="#8b5cf6"/><text x="686" y="501" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Dados: roda próprio pipeline</text>
-
-  <!-- Prod (direita) -->
-  <rect x="1020" y="130" width="220" height="280" rx="16" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
-  <rect x="1020" y="130" width="4" height="280" rx="2" fill="#eab308"/>
-  <text x="1040" y="158" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">PROD</text>
-  <text x="1040" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">ws_comex_prd · sem Git</text>
-  <rect x="1040" y="196" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="211" r="3.5" fill="#eab308"/><text x="1066" y="215" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">VL: conjunto prd</text>
-  <rect x="1040" y="232" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="247" r="3.5" fill="#f97316"/><text x="1066" y="251" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">wh_id (prd)</text>
-  <rect x="1040" y="268" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="283" r="3.5" fill="#f97316"/><text x="1066" y="287" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">wh_endpoint (prd)</text>
-  <rect x="1040" y="304" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="319" r="3.5" fill="#f97316"/><text x="1066" y="323" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">dbtj_id (prd)</text>
-  <rect x="1040" y="340" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="355" r="3.5" fill="#f97316"/><text x="1066" y="359" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">lh_endpoint_id</text>
-  <rect x="1040" y="376" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="391" r="3.5" fill="#f97316"/><text x="1066" y="395" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">carga_id</text>
-
-  <!-- Legenda inferior -->
-  <rect x="40" y="390" width="360" height="120" rx="14" fill="#f8fafc" stroke="#cbd5e1"/>
-  <rect x="40" y="390" width="6" height="120" rx="3" fill="#8b5cf6"/>
-  <text x="68" y="422" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Variable Library vl_comex</text>
-  <text x="68" y="444" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">5 variáveis · 3 conjuntos</text>
-  <rect x="68" y="456" width="150" height="28" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="76" y="473" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#5b21b6" font-weight="700">wh_id</text><text x="150" y="473" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Guid do WH</text>
-  <rect x="68" y="488" width="150" height="28" rx="6" fill="#eff6ff" stroke="#60a5fa"/><text x="76" y="505" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#1e40af" font-weight="700">wh_endpoint</text><text x="150" y="505" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Endpoint SQL</text>
-  <rect x="240" y="456" width="150" height="28" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="248" y="473" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#5b21b6" font-weight="700">dbtj_id</text><text x="330" y="473" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Guid do dbt job</text>
-  <rect x="240" y="488" width="150" height="28" rx="6" fill="#eff6ff" stroke="#60a5fa"/><text x="248" y="505" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#1e40af" font-weight="700">lh_endpoint_id</text><text x="330" y="505" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Endpoint LH</text>
-
-  <text x="68" y="388" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8b5cf6">Padrão inválido de propósito: falha se não configurado</text>
-  <circle cx="84" cy="410" r="4" fill="#8b5cf6"/><text x="94" y="414" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Git: definições neutras</text>
-  <circle cx="300" cy="410" r="4" fill="#2563eb"/><text x="310" y="414" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">VL: um conjunto por ambiente</text>
-  <circle cx="580" cy="410" r="4" fill="#f97316"/><text x="590" y="414" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">dbt job: um por ambiente</text>
-  <circle cx="880" cy="410" r="4" fill="#eab308"/><text x="890" y="414" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Dados: cada ambiente roda o seu</text>
-
-  <!-- Fundo branco -->
-  <rect width="1280" height="420" rx="18" fill="#ffffff"/>
-  <rect x=".5" y=".5" width="1279" height="419" rx="18" fill="none" stroke="#e5e7eb"/>
+  <style>
+    text{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,"DejaVu Sans",sans-serif}
+    .eyebrow{font-size:12px;letter-spacing:.22em;fill:#2563eb;font-weight:700}
+    .title{font-size:32px;fill:#111827;font-weight:700}
+    .sub{font-size:14px;fill:#4b5563}
+    .cardt{font-size:15px;fill:#111827;font-weight:700}
+    .cards{font-size:11.5px;fill:#4b5563}
+    .body{font-size:12px;fill:#374151}
+  </style>
+  <rect width="1440" height="700" rx="18" fill="#ffffff"/>
+  <rect x=".5" y=".5" width="1439" height="699" rx="18" fill="none" stroke="#e5e7eb"/>
+  <text class="eyebrow" x="40" y="46">PARAMETRIZAÇÃO POR AMBIENTE · UMA CONFIGURAÇÃO</text>
+  <text class="title" x="40" y="88">Git neutro · Configuração por ambiente</text>
+  <text class="sub" x="40" y="114">O código é o mesmo nos três ambientes; o que muda é a configuração, que nunca fica fixa no código.</text>
+  <rect x="40" y="150" width="340" height="280" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <rect x="40" y="150" width="4" height="280" rx="2" fill="#0ea5e9"/>
+  <text x="60" y="182" font-size="14" fill="#111827" font-weight="700">FEATURE</text>
+  <text x="60" y="204" font-size="11.5" fill="#4b5563">ws_comex_feature</text>
+  <circle cx="64" cy="238" r="3.5" fill="#0ea5e9"/>
+  <text x="74" y="242" font-size="12" fill="#111827">VL: conjunto feature</text>
+  <circle cx="64" cy="267" r="3.5" fill="#0ea5e9"/>
+  <text x="74" y="271" font-size="12" fill="#111827">wh_id (feature)</text>
+  <circle cx="64" cy="296" r="3.5" fill="#0ea5e9"/>
+  <text x="74" y="300" font-size="12" fill="#111827">wh_endpoint (feature)</text>
+  <circle cx="64" cy="325" r="3.5" fill="#0ea5e9"/>
+  <text x="74" y="329" font-size="12" fill="#111827">dbtj_id (feature)</text>
+  <circle cx="64" cy="354" r="3.5" fill="#0ea5e9"/>
+  <text x="74" y="358" font-size="12" fill="#111827">lh_endpoint_id</text>
+  <circle cx="64" cy="383" r="3.5" fill="#0ea5e9"/>
+  <text x="74" y="387" font-size="12" fill="#111827">carga_id</text>
+  <rect x="500" y="150" width="440" height="280" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <rect x="500" y="150" width="4" height="280" rx="2" fill="#8b5cf6"/>
+  <text x="520" y="182" font-size="14" fill="#111827" font-weight="700">GIT (main / release / trabalho)</text>
+  <text x="520" y="204" font-size="11.5" fill="#4b5563">Definições neutras</text>
+  <circle cx="524" cy="238" r="3.5" fill="#8b5cf6"/>
+  <text x="534" y="242" font-size="12" fill="#111827">Pipeline pl_comex_carga</text>
+  <circle cx="524" cy="267" r="3.5" fill="#8b5cf6"/>
+  <text x="534" y="271" font-size="12" fill="#111827">Lakehouse lh_comex</text>
+  <circle cx="524" cy="296" r="3.5" fill="#8b5cf6"/>
+  <text x="534" y="300" font-size="12" fill="#111827">Modelos dbt (silver + gold)</text>
+  <circle cx="524" cy="325" r="3.5" fill="#8b5cf6"/>
+  <text x="534" y="329" font-size="12" fill="#111827">Seed capitulos_agro</text>
+  <circle cx="524" cy="354" r="3.5" fill="#8b5cf6"/>
+  <text x="534" y="358" font-size="12" fill="#111827">Testes (12 singulares)</text>
+  <rect x="1060" y="150" width="340" height="280" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+  <rect x="1060" y="150" width="4" height="280" rx="2" fill="#eab308"/>
+  <text x="1080" y="182" font-size="14" fill="#111827" font-weight="700">PROD</text>
+  <text x="1080" y="204" font-size="11.5" fill="#4b5563">ws_comex_prd · sem Git</text>
+  <circle cx="1084" cy="238" r="3.5" fill="#eab308"/>
+  <text x="1094" y="242" font-size="12" fill="#111827">VL: conjunto prd</text>
+  <circle cx="1084" cy="267" r="3.5" fill="#eab308"/>
+  <text x="1094" y="271" font-size="12" fill="#111827">wh_id (prd)</text>
+  <circle cx="1084" cy="296" r="3.5" fill="#eab308"/>
+  <text x="1094" y="300" font-size="12" fill="#111827">wh_endpoint (prd)</text>
+  <circle cx="1084" cy="325" r="3.5" fill="#eab308"/>
+  <text x="1094" y="329" font-size="12" fill="#111827">dbtj_id (prd)</text>
+  <circle cx="1084" cy="354" r="3.5" fill="#eab308"/>
+  <text x="1094" y="358" font-size="12" fill="#111827">lh_endpoint_id</text>
+  <circle cx="1084" cy="383" r="3.5" fill="#eab308"/>
+  <text x="1094" y="387" font-size="12" fill="#111827">carga_id</text>
+  <path d="M382 290 H498" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <path d="M942 290 H1058" stroke="#eab308" stroke-width="2.2" fill="none" marker-end="url(#arG)"/>
+  <rect x="40" y="460" width="700" height="180" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="60" y="492" font-size="15" fill="#111827" font-weight="700">Variable Library vl_comex</text>
+  <text x="60" y="514" font-size="11.5" fill="#4b5563">5 variáveis · 3 conjuntos</text>
+  <text x="60" y="548" font-size="12" fill="#8b5cf6" font-weight="700">wh_id</text>
+  <text x="190" y="548" font-size="11.5" fill="#4b5563">Guid do WH</text>
+  <text x="400" y="548" font-size="12" fill="#8b5cf6" font-weight="700">wh_endpoint</text>
+  <text x="530" y="548" font-size="11.5" fill="#4b5563">Endpoint SQL</text>
+  <text x="60" y="578" font-size="12" fill="#8b5cf6" font-weight="700">dbtj_id</text>
+  <text x="190" y="578" font-size="11.5" fill="#4b5563">Guid do dbt job</text>
+  <text x="400" y="578" font-size="12" fill="#8b5cf6" font-weight="700">lh_endpoint_id</text>
+  <text x="530" y="578" font-size="11.5" fill="#4b5563">Endpoint LH</text>
+  <text x="60" y="620" font-size="11.5" fill="#8b5cf6" font-weight="700">Padrão inválido de propósito: falha se não configurado</text>
+  <rect x="780" y="460" width="620" height="180" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <rect x="780" y="460" width="4" height="180" rx="2" fill="#0ea5e9"/>
+  <text x="800" y="492" font-size="14" fill="#111827" font-weight="700">DEV</text>
+  <text x="800" y="514" font-size="11.5" fill="#4b5563">ws_comex_dev · branch main</text>
+  <circle cx="804" cy="548" r="3.5" fill="#0ea5e9"/>
+  <text x="814" y="552" font-size="12" fill="#111827">VL: conjunto dev</text>
+  <circle cx="804" cy="575" r="3.5" fill="#0ea5e9"/>
+  <text x="814" y="579" font-size="12" fill="#111827">dbt job → main (GitHub)</text>
+  <circle cx="804" cy="602" r="3.5" fill="#0ea5e9"/>
+  <text x="814" y="606" font-size="12" fill="#111827">Pipeline → dev</text>
+  <circle cx="804" cy="629" r="3.5" fill="#0ea5e9"/>
+  <text x="814" y="633" font-size="12" fill="#111827">Dados: roda próprio pipeline</text>
+  <circle cx="45.0" cy="678" r="4" fill="#8b5cf6"/>
+  <text x="55.0" y="682" font-size="11" fill="#4b5563">Git: definições neutras</text>
+  <circle cx="385.0" cy="678" r="4" fill="#2563eb"/>
+  <text x="395.0" y="682" font-size="11" fill="#4b5563">VL: um conjunto por ambiente</text>
+  <circle cx="725.0" cy="678" r="4" fill="#f97316"/>
+  <text x="735.0" y="682" font-size="11" fill="#4b5563">dbt job: um por ambiente</text>
+  <circle cx="1065.0" cy="678" r="4" fill="#eab308"/>
+  <text x="1075.0" y="682" font-size="11" fill="#4b5563">Dados: cada ambiente roda o seu</text>
 </svg>

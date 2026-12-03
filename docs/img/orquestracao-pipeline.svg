@@ -1,178 +1,146 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="100%" role="img" aria-labelledby="t d">
-  <title id="t">Orquestraçao detalhada do pipeline pl_comex_carga</title>
-  <desc id="d">Fluxo completo do pipeline: parâmetros, validaçao, lookup de capítulos, loop Until mensal, extraçao API, escrita Bronze/Silver, dbt build, tabelas auxiliares, refresh endpoint.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 2150" width="100%" role="img" aria-labelledby="t d">
+  <title id="t">Orquestração detalhada do pipeline pl_comex_carga</title>
+  <desc id="d">Fluxo completo do pipeline: parâmetros, validação, lookup de capítulos, loop Until mensal, extração API, escrita Bronze/Silver, dbt build, tabelas auxiliares, refresh endpoint.</desc>
   <defs>
-    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
-    <marker id="arOr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#f97316"/></marker>
-    <marker id="arSi" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
-    <marker id="arGo" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#eab308"/></marker>
-    <marker id="arPurple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#8b5cf6"/></marker>
+    <marker id="arB" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    <marker id="arO" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#f97316"/></marker>
+    <marker id="arP" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#8b5cf6"/></marker>
+    <marker id="arG" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#eab308"/></marker>
+    <marker id="arR" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+    <marker id="arGr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#22c55e"/></marker>
   </defs>
   <style>
-    text{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
-    .title{font-size:28px;fill:#111827;font-weight:700}
+    text{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,"DejaVu Sans",sans-serif}
+    .eyebrow{font-size:12px;letter-spacing:.22em;fill:#2563eb;font-weight:700}
+    .title{font-size:32px;fill:#111827;font-weight:700}
     .sub{font-size:14px;fill:#4b5563}
-    .node{font-size:12px;fill:#111827;font-weight:700}
-    .nodeSub{font-size:10px;fill:#4b5563}
-    .decision{font-size:12px;fill:#111827;font-weight:700}
-    .fail{font-size:12px;fill:#dc2626;font-weight:700}
-    .flow{stroke-dasharray:6 6}
+    .cardt{font-size:15px;fill:#111827;font-weight:700}
+    .cards{font-size:11.5px;fill:#4b5563}
+    .body{font-size:12px;fill:#374151}
   </style>
-
-  <!-- Fundo branco -->
-  <rect width="1280" height="720" rx="18" fill="#ffffff"/>
-  <rect x=".5" y=".5" width="1279" height="719" rx="18" fill="none" stroke="#e5e7eb"/>
-
-  <text class="title" x="40" y="36">ORQUESTRAÇAO DETALHADA · PIPELINE PL_COMEX_CARGA</text>
-  <text class="sub" x="40" y="62">Fluxo: Parâmetros → Loop Until → Bronze → Silver → Gold → Auxiliares</text>
-  <text class="sub" x="40" y="82">Idempotente por mês (Bronze MERGE, Gold DELETE+INSERT). Capítulos do seed, auxiliares hardcoded.</text>
-
-  <!-- Início -->
-  <rect x="540" y="110" width="200" height="50" rx="25" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
-  <text x="580" y="140" font-size="14" fill="#111827" font-weight="700" text-anchor="middle">Início</text>
-  <text x="580" y="156" font-size="10" fill="#4b5563" text-anchor="middle">Pipeline disparado</text>
-  <path d="M640 160 V190" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Parâmetros -->
-  <rect x="490" y="210" width="300" height="80" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
-  <text x="540" y="234" font-size="14" fill="#111827" font-weight="700" text-anchor="middle">Parâmetros</text>
-  <text x="540" y="250" font-size="10" fill="#4b5563" text-anchor="middle">p_mes_inicial, p_mes_final, p_atualizar_capitulos</text>
-  <text x="540" y="266" font-size="10" fill="#4b5563" text-anchor="middle">(defaults: 3m atrás / mês anterior / false)</text>
-  <path d="M640 290 V320" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Validação período -->
-  <rect x="540" y="330" width="200" height="50" rx="25" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
-  <text x="580" y="362" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Período válido?</text>
-  <path d="M440 355 H380" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="180" y="320" width="200" height="50" rx="12" fill="#fef2f2" stroke="#dc2626"/>
-  <text x="200" y="348" font-size="12" fill="#dc2626" font-weight="700" text-anchor="middle">Falha: período inválido</text>
-  <text x="200" y="364" font-size="10" fill="#4b5563" text-anchor="middle">Encerra pipeline</text>
-  <path d="M640 355 H700" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Capítulos (condicional) -->
-  <rect x="720" y="320" width="280" height="60" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
-  <text x="760" y="348" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Se p_atualizar_capitulos</text>
-  <text x="760" y="366" font-size="10" fill="#4b5563" text-anchor="middle">dbt build capitulos_agro</text>
-  <path d="M860 380 H920" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Lookup capítulos -->
-  <rect x="940" y="320" width="280" height="60" rx="12" fill="#f0f9ff" stroke="#f97316" stroke-width="1.5"/>
-  <text x="980" y="348" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Lookup: SELECT capitulo</text>
-  <text x="980" y="366" font-size="10" fill="#4b5563" text-anchor="middle">FROM dbo.capitulos_agro (seed)</text>
-  <path d="M1080 380 H1140" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Último mês API -->
-  <rect x="1160" y="320" width="280" height="60" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
-  <text x="1200" y="348" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Consulta API</text>
-  <text x="1200" y="366" font-size="10" fill="#4b5563" text-anchor="middle">/dates/updated → último mês</text>
-
-  <!-- Definição de período (coluna central) -->
-  <path d="M640 410 V440" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="490" y="450" width="300" height="80" rx="12" fill="#f0f9ff" stroke="#f97316" stroke-width="1.5"/>
-  <text x="540" y="474" font-size="14" fill="#111827" font-weight="700" text-anchor="middle">Define Período</text>
-  <text x="540" y="490" font-size="10" fill="#4b5563" text-anchor="middle">v_fim = p_mes_final OU último publicado</text>
-  <text x="540" y="506" font-size="10" fill="#4b5563" text-anchor="middle">v_ini = p_mes_inicial OU 2m antes do fim</text>
-  <path d="M640 530 V560" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="490" y="570" width="300" height="50" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
-  <text x="540" y="598" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">v_n = qtd meses | v_i = 0</text>
-
-  <!-- Loop Until -->
-  <path d="M640 620 V650" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="490" y="660" width="300" height="50" rx="25" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
-  <text x="580" y="692" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Until: v_i &lt; v_n E sem erro?</text>
-  <path d="M340 685 H280" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="80" y="650" width="200" height="50" rx="12" fill="#fef2f2" stroke="#dc2626"/>
-  <text x="100" y="678" font-size="12" fill="#dc2626" font-weight="700" text-anchor="middle">Falha: carga incompleta</text>
-  <path d="M640 685 H700" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Processa mês -->
-  <rect x="720" y="660" width="280" height="50" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
-  <text x="760" y="688" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">v_mes = v_ini + v_i meses</text>
-  <path d="M860 685 H920" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="940" y="660" width="280" height="50" rx="12" fill="#f0f9ff" stroke="#f97316" stroke-width="1.5"/>
-  <text x="980" y="688" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">POST API Comex Stat</text>
-  <text x="980" y="704" font-size="10" fill="#4b5563" text-anchor="middle">Mês + capítulos (paginado)</text>
-  <path d="M1080 685 H1140" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="1160" y="660" width="280" height="50" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
-  <text x="1200" y="688" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Guarda JSON bruto</text>
-  <text x="1200" y="704" font-size="10" fill="#4b5563" text-anchor="middle">Files/raw/AAAA/MM/</text>
-
-  <!-- Bronze MERGE -->
-  <path d="M800 740 V770" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
-  <rect x="660" y="780" width="280" height="60" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
-  <text x="700" y="808" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Copy JSON → dbo.bronze_exportacao</text>
-  <text x="700" y="826" font-size="10" fill="#4b5563" text-anchor="middle">MERGE idempotente (chave composta)</text>
-  <path d="M800 840 V870" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
-  <rect x="660" y="880" width="280" height="50" rx="25" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
-  <text x="700" y="912" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Linhas &gt; 0?</text>
-  <path d="M520 905 H460" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="260" y="870" width="200" height="50" rx="12" fill="#fef2f2" stroke="#dc2626"/>
-  <text x="280" y="898" font-size="12" fill="#dc2626" font-weight="700" text-anchor="middle">Falha: mês vazio</text>
-  <path d="M800 905 H860" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
-  <rect x="880" y="880" width="280" height="50" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
-  <text x="920" y="908" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">POST API: total do mês</text>
-  <path d="M1020 905 H1080" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
-  <rect x="1100" y="880" width="280" height="50" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
-  <text x="1140" y="908" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Guarda total em Files/raw</text>
-  <path d="M1240 905 H1300" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
-  <rect x="1320" y="880" width="280" height="50" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
-  <text x="1360" y="908" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Copy → dbo.bronze_totais</text>
-
-  <!-- Wait e incrementa -->
-  <path d="M800 960 V990" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="660" y="1000" width="280" height="50" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
-  <text x="700" y="1028" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Wait 10s</text>
-  <path d="M800 1050 V1080" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="660" y="1090" width="280" height="50" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
-  <text x="700" y="1118" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">v_i = v_i + 1</text>
-  <path d="M800 1140 V1170" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Volta ao Until (seta curva) -->
-  <path d="M700 1170 Q 700 880 580 660" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Fim do loop (direita do Until) -->
-  <path d="M800 685 H860" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="880" y="660" width="280" height="50" rx="25" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
-  <text x="920" y="692" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">v_i &lt; v_n?</text>
-  <path d="M1020 685 H1080" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="1100" y="660" width="200" height="50" rx="12" fill="#fef2f2" stroke="#dc2626"/>
-  <text x="1120" y="688" font-size="12" fill="#dc2626" font-weight="700" text-anchor="middle">Falha: carga incompleta</text>
-  <path d="M920 720 V750" stroke="#f97316" stroke-width="2" fill="none" marker-end="url(#arOr)"/>
-
-  <!-- Auxiliares -->
-  <rect x="760" y="760" width="280" height="50" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
-  <text x="800" y="788" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">ForEach p_auxiliares</text>
-  <text x="800" y="806" font-size="10" fill="#4b5563" text-anchor="middle">4 tabelas: País, UF, Via, URF</text>
-  <path d="M800 810 V840" stroke="#eab308" stroke-width="2" fill="none" marker-end="url(#arGo)"/>
-  <rect x="660" y="850" width="280" height="50" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
-  <text x="700" y="878" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Refresh SQL Endpoint lh_comex</text>
-  <path d="M800 900 V930" stroke="#eab308" stroke-width="2" fill="none" marker-end="url(#arGo)"/>
-  <rect x="660" y="940" width="280" height="50" rx="25" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
-  <text x="700" y="972" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">Falhas no endpoint?</text>
-  <path d="M520 955 H460" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <rect x="260" y="920" width="200" height="50" rx="12" fill="#fef2f2" stroke="#dc2626"/>
-  <text x="280" y="948" font-size="12" fill="#dc2626" font-weight="700" text-anchor="middle">Falha endpoint</text>
-  <path d="M800 955 H860" stroke="#eab308" stroke-width="2" fill="none" marker-end="url(#arGo)"/>
-  <rect x="880" y="940" width="280" height="50" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
-  <text x="920" y="968" font-size="12" fill="#111827" font-weight="700" text-anchor="middle">dbt build projeto completo</text>
-  <text x="920" y="986" font-size="10" fill="#4b5563" text-anchor="middle">Silver VIEWs + Gold DELETE+INSERT</text>
-  <path d="M920 1000 V1030" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Fim -->
-  <rect x="760" y="1040" width="280" height="50" rx="25" fill="#f0fdf4" stroke="#22c55e" stroke-width="2"/>
-  <text x="800" y="1068" font-size="14" fill="#111827" font-weight="700" text-anchor="middle">Fim</text>
-  <text x="800" y="1084" font-size="10" fill="#4b5563" text-anchor="middle">Pipeline concluído ✓</text>
-
-  <!-- Legenda -->
-  <rect x="40" y="700" width="1200" height="20" rx="4" fill="#f3f4f6"/>
-  <circle cx="80" cy="710" r="4" fill="#2563eb"/><text x="90" y="714" font-size="11" fill="#4b5563">Fluxo principal</text>
-  <circle cx="260" cy="710" r="4" fill="#f97316"/><text x="270" y="714" font-size="11" fill="#4b5563">Bronze (MERGE)</text>
-  <circle cx="460" cy="710" r="4" fill="#eab308"/><text x="470" y="714" font-size="11" fill="#4b5563">Auxiliares / dbt</text>
-  <circle cx="660" cy="710" r="4" fill="#dc2626"/><text x="670" y="714" font-size="11" fill="#4b5563">Falhas / Abort</text>
-  <circle cx="860" cy="710" r="4" fill="#8b5cf6"/><text x="870" y="714" font-size="11" fill="#4b5563">Decisões / Validações</text>
-  <circle cx="1060" cy="710" r="4" fill="#22c55e"/><text x="1070" y="714" font-size="11" fill="#4b5563">Sucesso / Fim</text>
-
-  <!-- Fundo branco -->
-  <rect width="1280" height="720" rx="18" fill="#ffffff"/>
-  <rect x=".5" y=".5" width="1279" height="719" rx="18" fill="none" stroke="#e5e7eb"/>
+  <rect width="1200" height="2150" rx="18" fill="#ffffff"/>
+  <rect x=".5" y=".5" width="1199" height="2149" rx="18" fill="none" stroke="#e5e7eb"/>
+  <text class="eyebrow" x="40" y="46">ORQUESTRAÇÃO DETALHADA · PIPELINE PL_COMEX_CARGA</text>
+  <text class="title" x="40" y="88">Orquestração do Pipeline pl_comex_carga</text>
+  <text class="sub" x="40" y="114">Fluxo: Parâmetros → Loop Until → Bronze → Silver → Gold → Auxiliares. Idempotente por mês (Bronze MERGE, Gold DELETE+INSERT). Capítulos do seed,</text>
+  <text class="sub" x="40" y="134">auxiliares hardcoded.</text>
+  <path d="M880 1556 H1080 V796 H880" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#arB)"/>
+  <text x="1040" y="1176" font-size="11" fill="#2563eb" text-anchor="middle">loop</text>
+  <path d="M880 796 H1000 V1632 H880" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#arB)"/>
+  <text x="990" y="886" font-size="11" fill="#2563eb" text-anchor="end">sai do loop</text>
+  <rect x="320" y="160" width="560" height="56" rx="26" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="600" y="182" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Início</text>
+  <text x="600" y="200" font-size="11" fill="#4b5563" text-anchor="middle">Pipeline disparado</text>
+  <path d="M600 216 V236" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="236" width="560" height="56" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="600" y="258" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Parâmetros</text>
+  <text x="600" y="276" font-size="11" fill="#4b5563" text-anchor="middle">p_mes_inicial, p_mes_final, p_atualizar_capitulos</text>
+  <text x="600" y="291" font-size="11" fill="#4b5563" text-anchor="middle">(defaults: 3m atrás / mês anterior / false)</text>
+  <path d="M600 292 V312" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="312" width="560" height="56" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="600" y="347" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Período válido?</text>
+  <rect x="40" y="316" width="240" height="48" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="54" y="337" font-size="12" fill="#dc2626" font-weight="700">Falha: período inválido</text>
+  <text x="54" y="354" font-size="11" fill="#4b5563">Encerra pipeline</text>
+  <path d="M320 340 H282" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#arR)"/>
+  <path d="M600 368 V388" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="388" width="560" height="56" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="600" y="410" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Se p_atualizar_capitulos</text>
+  <text x="600" y="428" font-size="11" fill="#4b5563" text-anchor="middle">dbt build capitulos_agro</text>
+  <path d="M600 444 V464" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="464" width="560" height="56" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="600" y="486" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Lookup: SELECT capitulo</text>
+  <text x="600" y="504" font-size="11" fill="#4b5563" text-anchor="middle">FROM dbo.capitulos_agro (seed)</text>
+  <path d="M600 520 V540" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="540" width="560" height="56" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="600" y="562" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Consulta API</text>
+  <text x="600" y="580" font-size="11" fill="#4b5563" text-anchor="middle">/dates/updated → último mês</text>
+  <path d="M600 596 V616" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="616" width="560" height="56" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="600" y="638" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Define Período</text>
+  <text x="600" y="656" font-size="11" fill="#4b5563" text-anchor="middle">v_fim = p_mes_final OU último publicado</text>
+  <text x="600" y="671" font-size="11" fill="#4b5563" text-anchor="middle">v_ini = p_mes_inicial OU 2m antes do fim</text>
+  <path d="M600 672 V692" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="692" width="560" height="56" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="600" y="727" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">v_n = qtd meses | v_i = 0</text>
+  <path d="M600 748 V768" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="768" width="560" height="56" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="600" y="803" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Until: v_i &lt; v_n E sem erro?</text>
+  <rect x="40" y="772" width="240" height="48" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="54" y="793" font-size="12" fill="#dc2626" font-weight="700">Falha: carga incompleta</text>
+  <path d="M320 796 H282" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#arR)"/>
+  <path d="M600 824 V844" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="844" width="560" height="56" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="600" y="879" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">v_mes = v_ini + v_i meses</text>
+  <path d="M600 900 V920" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="920" width="560" height="56" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="600" y="942" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">POST API Comex Stat</text>
+  <text x="600" y="960" font-size="11" fill="#4b5563" text-anchor="middle">Mês + capítulos (paginado)</text>
+  <path d="M600 976 V996" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="996" width="560" height="56" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="600" y="1018" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Guarda JSON bruto</text>
+  <text x="600" y="1036" font-size="11" fill="#4b5563" text-anchor="middle">Files/raw/AAAA/MM/</text>
+  <path d="M600 1052 V1072" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="1072" width="560" height="56" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="600" y="1094" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Copy JSON → dbo.bronze_exportacao</text>
+  <text x="600" y="1112" font-size="11" fill="#4b5563" text-anchor="middle">MERGE idempotente (chave composta)</text>
+  <path d="M600 1128 V1148" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="1148" width="560" height="56" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="600" y="1183" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Linhas &gt; 0?</text>
+  <rect x="40" y="1152" width="240" height="48" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="54" y="1173" font-size="12" fill="#dc2626" font-weight="700">Falha: mês vazio</text>
+  <path d="M320 1176 H282" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#arR)"/>
+  <path d="M600 1204 V1224" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="1224" width="560" height="56" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="600" y="1259" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">POST API: total do mês</text>
+  <path d="M600 1280 V1300" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="1300" width="560" height="56" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="600" y="1335" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Guarda total em Files/raw</text>
+  <path d="M600 1356 V1376" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="1376" width="560" height="56" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="600" y="1411" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Copy → dbo.bronze_totais</text>
+  <path d="M600 1432 V1452" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="1452" width="560" height="56" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="600" y="1487" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Wait 10s</text>
+  <path d="M600 1508 V1528" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="1528" width="560" height="56" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="600" y="1563" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">v_i = v_i + 1</text>
+  <rect x="320" y="1604" width="560" height="56" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="600" y="1639" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">v_i &lt; v_n?</text>
+  <rect x="40" y="1608" width="240" height="48" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="54" y="1629" font-size="12" fill="#dc2626" font-weight="700">Falha: carga incompleta</text>
+  <path d="M320 1632 H282" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#arR)"/>
+  <path d="M600 1660 V1680" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="1680" width="560" height="56" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+  <text x="600" y="1702" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">ForEach p_auxiliares</text>
+  <text x="600" y="1720" font-size="11" fill="#4b5563" text-anchor="middle">4 tabelas: País, UF, Via, URF</text>
+  <path d="M600 1736 V1756" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="1756" width="560" height="56" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+  <text x="600" y="1791" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Refresh SQL Endpoint lh_comex</text>
+  <path d="M600 1812 V1832" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="1832" width="560" height="56" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="600" y="1867" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Falhas no endpoint?</text>
+  <rect x="40" y="1836" width="240" height="48" rx="12" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="54" y="1857" font-size="12" fill="#dc2626" font-weight="700">Falha endpoint</text>
+  <path d="M320 1860 H282" stroke="#dc2626" stroke-width="2" fill="none" marker-end="url(#arR)"/>
+  <path d="M600 1888 V1908" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="1908" width="560" height="56" rx="12" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="600" y="1930" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">dbt build projeto completo</text>
+  <text x="600" y="1948" font-size="11" fill="#4b5563" text-anchor="middle">Silver VIEWs + Gold DELETE+INSERT</text>
+  <path d="M600 1964 V1984" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
+  <rect x="320" y="1984" width="560" height="56" rx="26" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="600" y="2006" font-size="13" fill="#111827" font-weight="700" text-anchor="middle">Fim</text>
+  <text x="600" y="2024" font-size="11" fill="#4b5563" text-anchor="middle">Pipeline concluído ✓</text>
+  <circle cx="60" cy="2090" r="4" fill="#2563eb"/>
+  <text x="70" y="2094" font-size="11" fill="#4b5563">Fluxo principal</text>
+  <circle cx="460" cy="2090" r="4" fill="#f97316"/>
+  <text x="470" y="2094" font-size="11" fill="#4b5563">Bronze (MERGE)</text>
+  <circle cx="860" cy="2090" r="4" fill="#eab308"/>
+  <text x="870" y="2094" font-size="11" fill="#4b5563">Auxiliares / dbt</text>
+  <circle cx="60" cy="2120" r="4" fill="#dc2626"/>
+  <text x="70" y="2124" font-size="11" fill="#4b5563">Falhas / Abort</text>
+  <circle cx="460" cy="2120" r="4" fill="#8b5cf6"/>
+  <text x="470" y="2124" font-size="11" fill="#4b5563">Decisões / Validações</text>
+  <circle cx="860" cy="2120" r="4" fill="#22c55e"/>
+  <text x="870" y="2124" font-size="11" fill="#4b5563">Sucesso / Fim</text>
 </svg>
