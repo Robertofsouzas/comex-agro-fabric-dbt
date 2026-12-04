@@ -1,6 +1,6 @@
 # comex-agro-fabric-dbt
 
-**Português** · [English](README.en.md)
+**Português**
 
 Projeto de engenharia de dados no **Microsoft Fabric**, de ponta a ponta: da API **Comex Stat (MDIC)** até um **modelo estrela no Warehouse** transformado por **dbt**, com arquitetura **medalhão** (bronze, silver, gold), três ambientes (**feature, dev, prod**) e promoção controlada por **Git, pull request e pipeline de implantação**. Os dados são públicos (Secex/MDIC).
 
@@ -11,12 +11,12 @@ O pipeline `pl_comex_carga` é **guiado por parâmetros** (`p_mes_inicial`, `p_m
 | Etapa | Entrega | Onde está |
 |---|---|---|
 | Ingestão e camadas | Bronze (Lakehouse), Silver e **Gold** (modelo em estrela) | `fabric/`, `models/` |
-| Qualidade | 12 testes singulares (chaves, reconciliação Silver↔Gold, variação mensal, texto sem corte) | `tests/`, `models/*/_*.yml` |
-| Orquestração | Pipeline `pl_comex_carga` com laço `Until` mensal, idempotente, incremental | `fabric/DataPipeline/pl_comex_carga/` |
-| Configuração por ambiente | **Variable Library** `vl_comex` com 5 variáveis e 3 conjuntos (`feature`, `dev`, `prd`) | `fabric/VariableLibrary/vl_comex/` |
-| Transformação | **dbt job** `dbtj_comex` (um por ambiente, fora do Git) lendo `main`/`release` do GitHub | `models/`, `dbt_project.yml` |
+| Qualidade | 40 testes — 12 singulares + 28 genéricos (chaves, reconciliação Silver↔Gold, variação mensal, texto sem corte) | `tests/`, `models/*/_*.yml` |
+| Orquestração | Pipeline `pl_comex_carga` com laço `Until` mensal, idempotente, incremental | `fabric/Processing/Pipelines/pl_comex_carga.DataPipeline/` |
+| Configuração por ambiente | **Variable Library** `vl_comex` com 5 variáveis e 3 conjuntos (`feature`, `dev`, `prd`), um por ambiente, fora do Git | no Fabric (fora do Git) |
+| Transformação | **dbt job** `dbtj_comex` (um por ambiente, fora do Git) lendo `trabalho` (feature), `main` (dev) e `release` (prd) do GitHub | `models/`, `dbt_project.yml` |
 | Ambientes | feature, dev e prod com Git, PR e pipeline de implantação | veja seção 6 |
-| Automação de CI/CD | Validação automática dos PRs (R1–R6 + dbt parse) e deploy com aprovação, OIDC, sem segredo | `.github/workflows/`, `tools/` |
+| Automação de CI/CD | Validação automática dos PRs (R1–R4, R6–R10 + dbt parse); deploy com aprovação e OIDC desenhado, implementação pendente (ver §8) | `.github/workflows/`, `tools/` |
 
 ---
 
@@ -29,8 +29,8 @@ O pipeline `pl_comex_carga` é guiado por parâmetros (`p_mes_inicial`, `p_mes_f
 | Camada | O que guarda | Como é feita |
 |---|---|---|
 | **Bronze** | Dados brutos da API (JSON → Delta), particionados por `ano_mes` | `pl_comex_carga` → atividade Copy (REST → Delta) + `MERGE` idempotente por chave composta |
-| **Silver** | Views limpas: `silver_exportacao`, `silver_conferencia` | `VIEW` sobre `lh_comex.dbo.bronze_*` com `CAST`, `TRIM`, `NULLIF`, normalização de códigos |
-| **Gold** | Modelo em estrela: `fct_exportacao` + `dim_mes`, `dim_pais`, `dim_produto`, `dim_uf`, `dim_urf`, `dim_via` | dbt models incrementais `delete+insert` por `mes_id` |
+| **Silver** | Views limpas: `silver_exportacao`, `silver_conferencia` | `VIEW` sobre `lh_comex.dbo.bronze_*` com `try_cast`, junção à esquerda por nome nas tabelas auxiliares e normalização de códigos |
+| **Gold** | Modelo em estrela: `fct_exportacao` + `dim_mes`, `dim_pais`, `dim_produto`, `dim_uf`, `dim_urf`, `dim_via` | `fct_exportacao` incremental `delete+insert` por `ano_mes`; dimensões `table` (rebuild total a cada build) |
 
 Funções reutilizáveis de carga incremental ficam nos modelos dbt. O `MERGE` no Bronze garante idempotência; o `delete+insert` no Gold garante reprocessamento seguro do mês.
 
@@ -40,9 +40,9 @@ Funções reutilizáveis de carga incremental ficam nos modelos dbt. O `MERGE` n
 
 | Atributo | Detalhe |
 |---|---|
-| **Endpoint** | `https://api-comexstat.mdic.gov.br/general/data` |
-| **Parâmetros** | `year`, `month`, `flow=export`, `details=country,state,via,urf,ncm` |
-| **Paginação** | `limit=10000`, `offset` |
+| **Endpoint** | `https://api-comexstat.mdic.gov.br/general?language=pt` (POST) e `…/general/dates/updated` (GET) |
+| **Parâmetros** | Corpo JSON: `flow=export`, `monthDetail=true`, `period={from,to}`, `filters=[{filter:chapter, values:[01–24]}]`, `details=[ncm,country,state,via,urf]`, `metrics=[metricFOB,metricKG]` |
+| **Paginação** | Sem paginação — a API devolve o mês inteiro numa só resposta (verificado: detalhe soma = total, cap. 01, out/2026) |
 | **Recorte** | Capítulos 01 a 24 do Sistema Harmonizado (SH) |
 | **Publicação** | Mensal (~dia 5–10 do mês seguinte) |
 | **Rate limit** | Não documentado; `delay` entre chamadas |
@@ -59,20 +59,21 @@ Granularidade: **mês × produto × país × UF × via × URF**
 
 | Coluna | Tipo | Descrição |
 |---|---|---|
-| `mes_id` | `INT` | YYYYMM (FK `dim_mes`) |
-| `produto_id` | `INT` | FK `dim_produto` |
-| `pais_id` | `INT` | FK `dim_pais` |
-| `uf_id` | `INT` | FK `dim_uf` |
-| `via_id` | `INT` | FK `dim_via` |
-| `urf_id` | `INT` | FK `dim_urf` |
-| `valor_fob_usd` | `DECIMAL(18,2)` | Valor FOB em USD |
+| `ano_mes` | `VARCHAR(7)` | AAAA-MM (FK `dim_mes`) |
+| `co_ncm` | `VARCHAR(8)` | Código NCM (FK `dim_produto`) |
+| `co_pais` | `VARCHAR(3)` | Código do país (FK `dim_pais`) |
+| `co_uf` | `VARCHAR(2)` | Código da UF na fonte (FK `dim_uf`) |
+| `co_via` | `VARCHAR(2)` | Código da via (FK `dim_via`) |
+| `co_urf` | `VARCHAR(7)` | Código da URF (FK `dim_urf`) |
+| `valor_fob_usd` | `BIGINT` | Valor FOB em USD (inteiro; a API não devolve centavos) |
 | `peso_kg` | `BIGINT` | Peso líquido em kg |
+| `run_id` | `VARCHAR(36)` | Execução do pipeline que originou o mês |
 
-**Chave primária composta:** `(mes_id, produto_id, pais_id, uf_id, via_id, urf_id)`
+**Chave natural composta:** `(ano_mes, co_ncm, co_pais, co_uf, co_via, co_urf)` — o Warehouse não impõe chaves; quem confere são os testes.
 
-**Estratégia incremental:** `delete+insert` por `mes_id`
+**Estratégia incremental:** `delete+insert` por `ano_mes`
 ```sql
-DELETE FROM gold.fct_exportacao WHERE mes_id = @mes_atual;
+DELETE FROM gold.fct_exportacao WHERE ano_mes = @mes_atual;
 INSERT INTO gold.fct_exportacao (...) SELECT ... FROM silver_exportacao WHERE ano_mes = @mes_atual;
 ```
 > **Por que não `MERGE`?** Testes mostram que `MERGE` na Silver/Gold **não remove linhas apagadas na origem**. `DELETE+INSERT` garante idempotência total do mês.
@@ -81,25 +82,25 @@ INSERT INTO gold.fct_exportacao (...) SELECT ... FROM silver_exportacao WHERE an
 
 | Tabela | Chave | Estratégia | Atributos principais |
 |---|---|---|---|
-| `dim_mes` | `mes_id` (YYYYMM) | `delete+insert` | `ano`, `mes`, `ano_mes`, `trimestre` |
-| `dim_pais` | `pais_id` (surrogate) | `delete+insert` | `codigo_pais`, `nome_pais`, `bloco_economico` |
-| `dim_produto` | `produto_id` (surrogate) | `delete+insert` | `capitulo`, `codigo_produto`, `nome_produto` |
-| `dim_uf` | `uf_id` (surrogate) | `delete+insert` | `sigla_uf`, `nome_uf`, `regiao` |
-| `dim_urf` | `urf_id` (surrogate) | `delete+insert` | `codigo_urf`, `nome_urf`, `uf_id` (FK) |
-| `dim_via` | `via_id` (surrogate) | `delete+insert` | `codigo_via`, `nome_via` |
+| `dim_mes` | `ano_mes` (AAAA-MM) | `table` (rebuild total) | `dt_mes`, `ano`, `mes`, `trimestre` |
+| `dim_pais` | `co_pais` | `table` (rebuild total) | `no_pais` |
+| `dim_produto` | `co_ncm` | `table` (rebuild total) | `no_ncm`, `co_capitulo` |
+| `dim_uf` | `co_uf` | `table` (rebuild total) | `sg_uf`, `no_uf` |
+| `dim_urf` | `co_urf` | `table` (rebuild total) | `no_urf` |
+| `dim_via` | `co_via` | `table` (rebuild total) | `no_via` |
 
-> **Surrogate keys:** `ROW_NUMBER() OVER (ORDER BY codigo)` no dbt — estáveis enquanto códigos MDIC não mudam.
+> **Sem surrogate keys:** as chaves são os códigos naturais da fonte. O `ROW_NUMBER()` no dbt serve só para deduplicar nomes — fica o nome do mês mais recente (SCD1 implícito, sem histórico).
 
 ---
 
 ## 4. Qualidade e resiliência
 
-- **Qualidade como teste:** os 12 testes singulares foram escritos **antes** do Gold (falharam primeiro e passaram depois) e rodam em qualquer ambiente.
+- **Qualidade como teste:** os 12 testes singulares foram escritos **antes** do Gold (falharam primeiro e passaram depois) e rodam em qualquer ambiente. Ao todo são **40 testes**: 12 singulares + 28 genéricos (`models/gold/_gold.yml`).
 - **Cargas idempotentes:** rodar de novo o mesmo mês não duplica dados (Bronze `MERGE`, Gold `DELETE+INSERT`).
-- **Retry** nas atividades que dependem de rede (API, Fabric) e `batchCount` para não estourar sessões.
-- **Provas de aceite (B3):**
-  1. **Reprocessamento** — re-rodar mês já carregado: 14/14 testes passam
-  2. **Total editado** — alterar FOB manualmente no fato: 16/16 detectam divergência
+- **Retry** nas chamadas REST da API (2 tentativas com backoff). As atividades do Fabric (MERGE no Bronze, job dbt) não têm retry — a reexecução do mês é idempotente e cobre a falha.
+- **Provas de aceite (a registrar com a saída do `dbt test`):**
+  1. **Reprocessamento** — re-rodar mês já carregado sem duplicar dados (Bronze `MERGE`, Gold `DELETE+INSERT`); cobertura: 40 testes (12 singulares + 28 genéricos)
+  2. **Total editado** — alterar FOB manualmente no fato: divergência detectada por `conferencia_total_bate`
   3. **Recuperação** — restaurar backup `antes-deploy-3` no prd: dados íntegros, iguais ao dev
 
 ### Testes
@@ -119,7 +120,7 @@ O pipeline é **guiado por parâmetros** (`p_mes_inicial`, `p_mes_final`, `p_atu
 
 | Parâmetro | Tipo | Default | Descrição |
 |---|---|---|---|
-| `p_mes_inicial` | String (YYYY-MM) | 3 meses atrás | Início do período (se vazio, calcula 2 meses antes do fim) |
+| `p_mes_inicial` | String (YYYY-MM) | 3 meses no total (fim − 2 meses) | Início do período (se vazio, calcula 2 meses antes do fim) |
 | `p_mes_final` | String (YYYY-MM) | Mês anterior ao atual | Fim do período (se vazio, usa último mês publicado pela API) |
 | `p_atualizar_capitulos` | Boolean | `false` | Se `true`, roda `dbt build capitulos_agro` antes da extração |
 | `p_auxiliares` | Array | 4 tabelas hardcoded | País, UF, Via, URF — URLs e mapeamentos fixos no pipeline |
@@ -145,7 +146,7 @@ O pipeline é **guiado por parâmetros** (`p_mes_inicial`, `p_mes_final`, `p_atu
 
 - **Feature:** onde cada pessoa desenvolve, ligada a uma branch própria (`trabalho`). Nada vai direto para a `main`.
 - **Dev:** ligado à `main`. Recebe o que foi aprovado no pull request via `updateFromGit`.
-- **Prod:** **não tem Git**. Só recebe mudanças pelo **pipeline de implantação** (`pl_deploy_comex`), por deploy seletivo e com **nota** (o quê, por quê, commit, verificação).
+- **Prod:** **não tem Git**. Só recebe mudanças pelo **pipeline de implantação** — hoje manual, no portal; o pipeline `pl_deploy_comex` ainda não existe e faz parte do CD a implementar (seção 8) — por deploy seletivo e com **nota** (o quê, por quê, commit, verificação).
 - O Git guarda **definições** (pipeline, Lakehouse, modelos dbt, seeds, testes), nunca os **dados**. Cada ambiente se enche rodando o próprio pipeline.
 - Corrigiu algo em produção? A correção também nasce numa branch, passa pelo pull request e pelo dev, e só então chega ao prod.
 
@@ -179,7 +180,7 @@ O código é o mesmo nos três ambientes; o que muda é a **configuração**, qu
 
 ![CI/CD: o pull request passa pelo validar-pr e pela regra da main; o botão de deploy passa pela aprovação do ambiente prod, login OIDC sem senha e o pipeline de implantação](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/cicd-fluxo.svg)
 
-A automação tem **dois portões**: nada entra na `main` sem o check verde, e nada chega ao prod sem aprovação. O Git e o pipeline de implantação (seção 6) continuam sendo o caminho; o GitHub Actions só automatiza e registra esse caminho.
+A automação tem hoje **um portão**: nada entra na `main` sem o check verde. O segundo portão — deploy em prod com aprovação — está desenhado na seção CD abaixo e **ainda não implementado**. O Git e o pipeline de implantação (seção 6) continuam sendo o caminho; o GitHub Actions só automatiza e registra esse caminho.
 
 ### CI: validação a cada pull request (`.github/workflows/validar-pr.yml`)
 
@@ -191,16 +192,24 @@ A automação tem **dois portões**: nada entra na `main` sem o check verde, e n
 | R4 | GUID só onde é permitido (exceções justificadas no código) | Mesmo risco do R3, em qualquer arquivo |
 | R5 | Seeds com `$(SourceDatabase)` parametrizado | O nome real do banco nunca entra no repositório |
 | R6 | Medida com nome de coluna e `VAR` com palavra reservada | Dois erros de TMDL que já nos pegaram |
+| R7 | ID do tenant no repositório | O tenant identifica a conta; nunca entra no repo público |
+| R8 | Endereço SQL do Fabric no repositório | O endpoint expõe o ambiente; a conexão vai pela Variable Library |
+| R9 | `profiles.yml` fora de `ci/` | Só o perfil fictício da CI (`ci.invalid`) pode existir |
+| R10 | Item de ambiente commitado (`.Warehouse`, `.DataBuildToolJob`) | Um por ambiente, fora do Git |
 | **dbt-parse** | `dbt parse --profiles-dir ci` | Lê o projeto sem conectar no banco; mesmas versões do runtime 1.0 do dbt job no Fabric |
+
+> R5 ficou vago de propósito: era uma regra do projeto anterior.
 
 O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara em `pull_request` (nunca `pull_request_target`) e usa ações fixadas por SHA de commit. A regra da `main` (ruleset) exige pull request e o check `validar-pr` verde, e bloqueia exclusão e force push.
 
-### CD: botão de deploy (`.github/workflows/implantar-prod.yml`)
+### CD: botão de deploy — desenho documentado, implementação pendente (`.github/workflows/implantar-prod.yml`)
+
+> **Status:** o workflow `implantar-prod.yml` e o script `tools/implantar.py` **ainda não existem** neste repositório. O deploy em produção hoje é manual, pelo pipeline de implantação no portal (seção 6). Abaixo está o desenho a implementar.
 
 1. **Actions → implantar-prod → Run workflow**, com `itens` (`nome:Tipo`), `motivo` e `modo` (`verificar` ou `implantar`).
 2. O ambiente `prod` do GitHub exige a **aprovação** do revisor e só aceita a branch `release`.
 3. O job entra no Azure por **OIDC**, sem senha guardada: o Entra confia no token do GitHub daquele repositório e ambiente. O app não tem client secret nem certificado.
-4. `tools/implantar.py` chama a API do pipeline `pl_deploy_comex` (Dev para Prod) só para os itens pedidos, com uma **nota** que traz o motivo, o commit da `release`, quem disparou e quem aprovou.
+4. `tools/implantar.py` (a implementar) chamará a API do pipeline `pl_deploy_comex` (Dev para Prod) só para os itens pedidos, com uma **nota** que traz o motivo, o commit da `release`, quem disparou e quem aprovou.
 
 **Dois modos:** `verificar` confere login, acesso, pipeline e itens **sem implantar**; `implantar` faz o deploy.
 
@@ -221,7 +230,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 3. **Ativar o conjunto de valores** da Variable Library correspondente ao ambiente (`feature`, `dev` ou `prd`).
 4. **Rodar o pipeline** `pl_comex_carga` com parâmetros do período desejado.
 5. **Rodar o dbt build** no job do ambiente.
-6. **Conferir a qualidade** com os 12 testes (`dbt test` no job).
+6. **Conferir a qualidade** com os 40 testes (`dbt test` no job).
 
 ---
 
@@ -231,7 +240,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 - Privilégio mínimo: poucos administradores; cada acesso com dono e motivo.
 - Conexão à API Comex Stat sem autenticação (pública).
 - Toda implantação em produção tem nota e registro no `docs/registro.md` (repositório privado).
-- **Exceção aprovada em 25/11/2026** para este repositório: arquivos em `fabric/` podem conter IDs de workspace, itens, conexões e endpoint SQL do Warehouse. Segredos, tokens, tenant ID, e-mails pessoais e dados reais de cliente **continuam proibidos**.
+- **Exceção aprovada em 25/11/2026** para este repositório: arquivos em `fabric/` podem conter IDs de workspace, itens, conexões e endpoint SQL do Warehouse. Segredos, tokens, tenant ID, e-mails pessoais e dados reais de cliente **continuam proibidos**. Detalhes em `docs/seguranca.md`.
 
 ---
 
@@ -241,41 +250,45 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ```
 comex-agro-fabric-dbt/
-├── .github/workflows/       # CI (validar-pr.yml) + CD (implantar-prod.yml)
-├── ci/                      # profiles.yml dummy para dbt parse
+├── .github/workflows/       # CI (validar-pr.yml); CD (implantar-prod.yml) — a implementar
+├── ci/                      # profiles.yml fictício para dbt parse
 ├── fabric/                  # Definições de itens Fabric (exportadas pela API)
-│   ├── DataPipeline/
-│   │   └── pl_comex_carga/
-│   ├── VariableLibrary/
-│   │   └── vl_comex/
-│   └── Lakehouse/
-│       └── lh_comex/
+│   ├── Processing/Pipelines/
+│   │   └── pl_comex_carga.DataPipeline/
+│   ├── Storage/Bronze/
+│   │   └── lh_comex.Lakehouse/
+│   └── README.md
 ├── macros/                  # Macros dbt customizadas
 ├── models/
-│   ├── fontes.yml           # Sources (bronze)
+│   ├── fontes.yml           # Sources (6 tabelas bronze)
 │   ├── silver/              # Views limpas + _silver.yml
 │   └── gold/                # Modelo estrela + _gold.yml
 ├── seeds/
 │   └── capitulos_agro.csv   # Capítulos 01-24 (SH)
 ├── tests/                   # 12 testes singulares (error/warn)
 ├── tools/
-│   ├── validar_repo.py      # Verificador R1-R6
-│   ├── implantar.py         # Deploy via API
-│   └── test_*.py            # Testes das ferramentas
+│   ├── validar_repo.py      # Verificador R1–R4, R6–R10 (R5 vago)
+│   ├── implantar.py         # Deploy via API — a implementar
+│   └── test_validar_repo.py # Testes do verificador
+├── docs/
+│   ├── img/                 # Diagramas SVG do README
+│   └── seguranca.md         # Exceção de GUIDs e regras de segredo
 ├── dbt_project.yml
-├── README.md
-└── README.en.md
+├── LICENSE                  # MIT
+└── README.md                # (README.en.md — a traduzir)
 ```
 
 ---
 
 ## 12. Métricas de execução (capacidade de teste FT1, Brazil South)
 
-| Etapa | Duração | Linhas processadas |
-|---|---|---|
-| Carga histórica (58 meses, jan/2022–out/2026) | ~1h45 | 13 tabelas fonte → 4 camadas |
-| dbt build (gold completo) | ~3 min 30s | 2.36M linhas no fato, 50 nós |
-| Testes (12) | < 30s | — |
+| Etapa | O que está verificado |
+|---|---|
+| Carga histórica | 58 meses (jan/2022–out/2026), 6 tabelas fonte → bronze, silver, gold (15 tabelas no Warehouse) |
+| dbt build (gold completo) | 56 nós (9 models + 1 seed + 6 sources + 40 testes) |
+| Testes | 40 (12 singulares + 28 genéricos) |
+
+> Durações e linhas processadas (ex.: 2,36M linhas no fato) ainda não têm log guardado no repo — serão registradas na próxima execução.
 
 > Consumo medido no **Fabric Capacity Metrics app** (CU consumption, throttling, query duration).
 
@@ -310,4 +323,4 @@ MIT — uso livre para estudo e portfólio. **Dados da API Comex Stat são públ
 
 ---
 
-> **Nota:** Este repositório é a **versão pública** (portfólio). O desenvolvimento completo, com decisões, deploys, evidências e registro de execução, fica no repositório privado do autor.
+> **Nota:** Este repositório é a **versão pública** (portfólio). Registros de deploy, decisões e evidências de execução ficam no repositório privado do autor.
