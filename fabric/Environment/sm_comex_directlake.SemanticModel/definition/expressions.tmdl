@@ -1,0 +1,13 @@
+expression p_workspace_id = "018b610e-0a60-452a-bde2-85007cf4168e" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = "Text"]
+	lineageTag: 77a6acf1-0013-4733-8059-c2003303f81d
+
+expression p_warehouse_id = "29a8fbc7-cef5-4258-bad4-ac0a1c588734" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = "Text"]
+	lineageTag: 1b1b79d9-47aa-4566-854e-fded9bd3b154
+
+expression 'DirectLake - wh_comex' =
+		let
+			Source = AzureStorage.DataLake("https://onelake.dfs.fabric.microsoft.com/" & p_workspace_id & "/" & p_warehouse_id, [HierarchicalNavigation = true])
+		in
+			Source
+	lineageTag: c2a65c33-a969-47f3-a8ab-2ef46eb3b2a6
+

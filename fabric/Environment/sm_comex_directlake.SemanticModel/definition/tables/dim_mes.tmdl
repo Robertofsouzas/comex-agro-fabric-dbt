@@ -1,0 +1,46 @@
+table dim_mes
+	lineageTag: a271638b-ed8d-4206-86d3-3689ed19ba67
+	dataCategory: Time
+
+	column ano_mes
+		dataType: string
+		lineageTag: c3ac7ea3-2fbf-4868-8c64-c9e5a6702d47
+		summarizeBy: none
+		sourceColumn: ano_mes
+
+	column dt_mes
+		dataType: dateTime
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: 67823edc-96b5-48a2-a9b9-5841ce74bcea
+		summarizeBy: none
+		sourceColumn: dt_mes
+
+	column ano
+		dataType: int64
+		formatString: 0
+		lineageTag: eaab6c0a-eb52-415e-90f5-1ff1d690a1e0
+		summarizeBy: none
+		sourceColumn: ano
+
+	column mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 47eb5f08-6cde-4446-beb3-5f94f3f56991
+		summarizeBy: none
+		sourceColumn: mes
+
+	column trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: 83e38dab-3190-495f-908e-8b46bc0b3278
+		summarizeBy: none
+		sourceColumn: trimestre
+
+	partition dim_mes = entity
+		mode: directLake
+		source
+			entityName: dim_mes
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_comex'
+

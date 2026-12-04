@@ -1,0 +1,23 @@
+table dim_via
+	lineageTag: d6da0731-7422-4f4b-9c4d-eafe3c7e209e
+
+	column co_via
+		dataType: string
+		isKey
+		lineageTag: bcc41703-fa22-42e4-a3ad-3c1ce3dc1c6a
+		summarizeBy: none
+		sourceColumn: co_via
+
+	column no_via
+		dataType: string
+		lineageTag: 8a98270c-6a19-44eb-bb3b-fdf8afd21cea
+		summarizeBy: none
+		sourceColumn: no_via
+
+	partition dim_via = entity
+		mode: directLake
+		source
+			entityName: dim_via
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_comex'
+
