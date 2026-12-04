@@ -17,6 +17,9 @@
     .cardt{font-size:15px;fill:#111827;font-weight:700}
     .cards{font-size:11.5px;fill:#4b5563}
     .body{font-size:12px;fill:#374151}
+    .flow{stroke-dasharray:6 6;animation:dash 1.4s linear infinite}
+    @keyframes dash{to{stroke-dashoffset:-24}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
   </style>
   <rect width="1440" height="620" rx="18" fill="#ffffff"/>
   <rect x=".5" y=".5" width="1439" height="619" rx="18" fill="none" stroke="#e5e7eb"/>
@@ -56,8 +59,8 @@
   <text x="644" y="341" font-size="11" fill="#8b5cf6" font-weight="700">+ checks</text>
   <text x="636" y="379" font-size="11.5" fill="#111827" font-weight="700">Check verde →</text>
   <text x="636" y="396" font-size="11.5" fill="#111827" font-weight="700">merge</text>
-  <path d="M562 320 H618" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)" stroke-dasharray="6 6"/>
-  <path d="M762 320 H818" stroke="#eab308" stroke-width="2.2" fill="none" marker-end="url(#arG)" stroke-dasharray="6 6"/>
+  <path d="M562 320 H618" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)" class="flow"/>
+  <path d="M762 320 H818" stroke="#eab308" stroke-width="2.2" fill="none" marker-end="url(#arG)" class="flow"/>
   <rect x="820" y="150" width="580" height="340" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
   <text x="840" y="182" font-size="15" fill="#111827" font-weight="700">CD: implantar-prod.yml</text>
   <text x="840" y="206" font-size="11.5" fill="#4b5563">workflow_dispatch · ambiente prod (aprovação obrigatória) · branch release</text>

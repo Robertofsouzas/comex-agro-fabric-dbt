@@ -17,6 +17,9 @@
     .cardt{font-size:15px;fill:#111827;font-weight:700}
     .cards{font-size:11.5px;fill:#4b5563}
     .body{font-size:12px;fill:#374151}
+    .flow{stroke-dasharray:6 6;animation:dash 1.4s linear infinite}
+    @keyframes dash{to{stroke-dashoffset:-24}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
   </style>
   <rect width="1440" height="790" rx="18" fill="#ffffff"/>
   <rect x=".5" y=".5" width="1439" height="789" rx="18" fill="none" stroke="#e5e7eb"/>

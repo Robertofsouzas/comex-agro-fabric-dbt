@@ -23,7 +23,9 @@
     .lead{font-size:13px;fill:#374151}
     .pill{font-size:12px;fill:#374151}
     .obj{font-size:11px;fill:#4b5563}
-    .flow{stroke-dasharray:6 6}
+    .flow{stroke-dasharray:6 6;animation:dash 1.4s linear infinite}
+    @keyframes dash{to{stroke-dashoffset:-24}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
   </style>
 
   <!-- Fundo branco -->
@@ -60,7 +62,7 @@
   <text class="cards" x="60" y="412">Tabela dbo.capitulos_agro</text>
   <text class="cards" x="60" y="428">Lista de capitulos no pipeline</text>
 
-  <path d="M222 310 H262" stroke="#0ea5e9" stroke-width="2.4" fill="none" marker-end="url(#arCy)"/>
+  <path d="M222 310 H262" stroke="#0ea5e9" stroke-width="2.4" fill="none" class="flow" marker-end="url(#arCy)"/>
 
   <!-- Bronze (Lakehouse) -->
   <rect x="270" y="184" width="220" height="252" rx="16" fill="#fff7ed" stroke="#f97316"/>
@@ -72,7 +74,7 @@
   <rect x="288" y="328" width="184" height="30" rx="8" fill="#fed7aa"/><circle cx="302" cy="343" r="3.5" fill="#f97316"/><text class="pill" x="314" y="347">Particionado por ano_mes</text>
   <rect x="288" y="364" width="184" height="30" rx="8" fill="#fed7aa"/><circle cx="302" cy="379" r="3.5" fill="#f97316"/><text class="pill" x="314" y="383">MERGE idempotente</text>
   <text class="obj" x="290" y="422">pl_comex_carga · Copy → Delta</text>
-  <path d="M492 310 H522" stroke="#f97316" stroke-width="2.4" fill="none" marker-end="url(#arOr)"/>
+  <path d="M492 310 H522" stroke="#f97316" stroke-width="2.4" fill="none" class="flow" marker-end="url(#arOr)"/>
 
   <!-- Silver (Warehouse) -->
   <rect x="530" y="184" width="220" height="252" rx="16" fill="#eff6ff" stroke="#3b82f6"/>
@@ -84,7 +86,7 @@
   <rect x="548" y="328" width="184" height="30" rx="8" fill="#dbeafe"/><circle cx="562" cy="343" r="3.5" fill="#3b82f6"/><text class="pill" x="574" y="347">silver_conferencia</text>
   <rect x="548" y="364" width="184" height="30" rx="8" fill="#dbeafe"/><circle cx="562" cy="379" r="3.5" fill="#3b82f6"/><text class="pill" x="574" y="383">CAST · TRIM · NULLIF</text>
   <text class="obj" x="550" y="422">VIEWs sobre lh_comex.dbo.*</text>
-  <path d="M752 310 H782" stroke="#3b82f6" stroke-width="2.4" fill="none" marker-end="url(#arSi)"/>
+  <path d="M752 310 H782" stroke="#3b82f6" stroke-width="2.4" fill="none" class="flow" marker-end="url(#arSi)"/>
 
   <!-- Gold (Warehouse + dbt) -->
   <rect x="790" y="184" width="220" height="252" rx="16" fill="#fefce8" stroke="#eab308"/>
@@ -96,7 +98,7 @@
   <rect x="808" y="328" width="184" height="30" rx="8" fill="#fef9c3"/><circle cx="822" cy="343" r="3.5" fill="#eab308"/><text class="pill" x="834" y="347">6 dimensoes</text>
   <rect x="808" y="364" width="184" height="30" rx="8" fill="#fef08a" stroke="#eab308"/><circle cx="822" cy="379" r="3.5" fill="#10b981"/><text class="pill" x="834" y="383">Em producao · dev e prod</text>
   <text class="obj" x="810" y="422">dbt job dbtj_comex · delete+insert</text>
-  <path d="M1012 310 H1042" stroke="#eab308" stroke-width="2.4" fill="none" marker-end="url(#arGo)"/>
+  <path d="M1012 310 H1042" stroke="#eab308" stroke-width="2.4" fill="none" class="flow" marker-end="url(#arGo)"/>
 
   <!-- Consumo -->
   <rect x="1050" y="184" width="190" height="112" rx="12" fill="#f0f9ff" stroke="#0ea5e9"/>

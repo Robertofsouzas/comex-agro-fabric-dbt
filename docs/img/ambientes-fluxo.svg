@@ -17,6 +17,9 @@
     .cardt{font-size:15px;fill:#111827;font-weight:700}
     .cards{font-size:11.5px;fill:#4b5563}
     .body{font-size:12px;fill:#374151}
+    .flow{stroke-dasharray:6 6;animation:dash 1.4s linear infinite}
+    @keyframes dash{to{stroke-dashoffset:-24}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
   </style>
   <rect width="1440" height="540" rx="18" fill="#ffffff"/>
   <rect x=".5" y=".5" width="1439" height="539" rx="18" fill="none" stroke="#e5e7eb"/>
@@ -39,7 +42,7 @@
   <text x="74" y="363" font-size="12" fill="#111827">feature)</text>
   <text x="60" y="222" font-size="11.5" fill="#4b5563">branch: trabalho</text>
   <text x="325" y="252" font-size="11" fill="#111827" text-anchor="middle">Pull Request</text>
-  <path d="M282 270 H368" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)" stroke-dasharray="6 6"/>
+  <path d="M282 270 H368" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)" class="flow"/>
   <rect x="370" y="185" width="140" height="180" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
   <text x="386" y="215" font-size="14" fill="#111827" font-weight="700">GITHUB</text>
   <text x="386" y="239" font-size="11.5" fill="#111827" font-weight="700">Pull Request</text>
@@ -49,7 +52,7 @@
   <text x="386" y="316" font-size="11" fill="#4b5563">obrigatória</text>
   <rect x="386" y="342" width="108" height="28" rx="8" fill="#ffffff" stroke="#8b5cf6" stroke-width="1.5"/>
   <text x="440" y="361" font-size="11.5" fill="#8b5cf6" font-weight="700" text-anchor="middle">Merge → main</text>
-  <path d="M512 270 H598" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)" stroke-dasharray="6 6"/>
+  <path d="M512 270 H598" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)" class="flow"/>
   <rect x="600" y="150" width="240" height="250" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
   <rect x="600" y="150" width="4" height="250" rx="2" fill="#0ea5e9"/>
   <text x="620" y="182" font-size="14" fill="#111827" font-weight="700">DEV</text>
@@ -64,7 +67,7 @@
   <text x="634" y="329" font-size="12" fill="#111827">VL vl_comex (conjunto dev)</text>
   <text x="620" y="222" font-size="11.5" fill="#0ea5e9">branch: main</text>
   <text x="885" y="252" font-size="11" fill="#111827" text-anchor="middle">Deploy seletivo</text>
-  <path d="M842 270 H928" stroke="#f97316" stroke-width="2.2" fill="none" marker-end="url(#arO)" stroke-dasharray="6 6"/>
+  <path d="M842 270 H928" stroke="#f97316" stroke-width="2.2" fill="none" marker-end="url(#arO)" class="flow"/>
   <rect x="930" y="185" width="150" height="180" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
   <text x="946" y="215" font-size="14" fill="#111827" font-weight="700">IMPLANTAR</text>
   <text x="946" y="239" font-size="11.5" fill="#111827" font-weight="700">pl_deploy_comex</text>
@@ -73,7 +76,7 @@
   <text x="946" y="300" font-size="11" fill="#4b5563">pl_comex_carga</text>
   <rect x="946" y="326" width="118" height="28" rx="8" fill="#ffffff" stroke="#22c55e" stroke-width="1.5"/>
   <text x="1005" y="345" font-size="11.5" fill="#166534" font-weight="700" text-anchor="middle">Aprovação + Nota</text>
-  <path d="M1082 270 H1118" stroke="#f97316" stroke-width="2.2" fill="none" marker-end="url(#arO)" stroke-dasharray="6 6"/>
+  <path d="M1082 270 H1118" stroke="#f97316" stroke-width="2.2" fill="none" marker-end="url(#arO)" class="flow"/>
   <rect x="1120" y="150" width="280" height="250" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
   <rect x="1120" y="150" width="4" height="250" rx="2" fill="#eab308"/>
   <text x="1140" y="182" font-size="14" fill="#111827" font-weight="700">PROD</text>
@@ -87,7 +90,7 @@
   <circle cx="1144" cy="325" r="3.5" fill="#eab308"/>
   <text x="1154" y="329" font-size="12" fill="#111827">VL vl_comex (conjunto prd)</text>
   <text x="1140" y="222" font-size="11.5" fill="#854d0e">sem Git</text>
-  <path d="M1260 402 V452 H160 V402" stroke="#8b5cf6" stroke-width="2" fill="none" stroke-dasharray="6 6" marker-end="url(#arP)"/>
+  <path d="M1260 402 V452 H160 V402" stroke="#8b5cf6" stroke-width="2" fill="none" class="flow" marker-end="url(#arP)"/>
   <text x="710" y="446" font-size="12" fill="#8b5cf6" font-weight="700" text-anchor="middle">Correção nasce em branch → PR → Dev → Prod</text>
   <circle cx="45.0" cy="508" r="4" fill="#2563eb"/>
   <text x="55.0" y="512" font-size="11" fill="#4b5563">Feature → dev via PR + Git</text>

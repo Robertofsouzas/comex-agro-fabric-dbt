@@ -17,6 +17,9 @@
     .cardt{font-size:15px;fill:#111827;font-weight:700}
     .cards{font-size:11.5px;fill:#4b5563}
     .body{font-size:12px;fill:#374151}
+    .flow{stroke-dasharray:6 6;animation:dash 1.4s linear infinite}
+    @keyframes dash{to{stroke-dashoffset:-24}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
   </style>
   <rect width="1440" height="700" rx="18" fill="#ffffff"/>
   <rect x=".5" y=".5" width="1439" height="699" rx="18" fill="none" stroke="#e5e7eb"/>
@@ -69,8 +72,8 @@
   <text x="1094" y="358" font-size="12" fill="#111827">lh_endpoint_id</text>
   <circle cx="1084" cy="383" r="3.5" fill="#eab308"/>
   <text x="1094" y="387" font-size="12" fill="#111827">carga_id</text>
-  <path d="M382 290 H498" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)"/>
-  <path d="M942 290 H1058" stroke="#eab308" stroke-width="2.2" fill="none" marker-end="url(#arG)"/>
+  <path d="M382 290 H498" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)" class="flow"/>
+  <path d="M942 290 H1058" stroke="#eab308" stroke-width="2.2" fill="none" marker-end="url(#arG)" class="flow"/>
   <rect x="40" y="460" width="700" height="180" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
   <text x="60" y="492" font-size="15" fill="#111827" font-weight="700">Variable Library vl_comex</text>
   <text x="60" y="514" font-size="11.5" fill="#4b5563">5 variáveis · 3 conjuntos</text>
