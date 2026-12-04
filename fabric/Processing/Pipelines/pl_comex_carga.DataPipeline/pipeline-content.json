@@ -1,6 +1,5 @@
 {
   "properties": {
-    "description": "Carrega mês a mês as exportações do agro do Comex Stat para o bronze, guardando o JSON original; depois carrega as tabelas auxiliares, atualiza o endpoint SQL e roda o dbt. Para no primeiro erro ou mês vazio. Fonte: Secex/MDIC.",
     "activities": [
       {
         "type": "IfCondition",
@@ -20,7 +19,8 @@
               "description": "Encerra com erro quando o período pedido é inválido.",
               "dependsOn": []
             }
-          ]
+          ],
+          "ifFalseActivities": []
         },
         "name": "se_periodo_invalido",
         "description": "Confere o período pedido antes de qualquer cópia: os dois meses vazios ou os dois preenchidos como AAAA-MM, com o inicial menor ou igual ao final.",
@@ -62,7 +62,8 @@
               "description": "Roda o dbt job deste workspace (indicado pela vl_comex) com build só de capitulos_agro: carrega a lista de capítulos antes da consulta.",
               "dependsOn": []
             }
-          ]
+          ],
+          "ifFalseActivities": []
         },
         "name": "se_atualizar_capitulos",
         "description": "Só quando p_atualizar_capitulos é verdadeiro (obrigatório na primeira execução de cada ambiente), recarrega a lista de capítulos pelo dbt.",
@@ -126,6 +127,7 @@
             "type": "RestSource",
             "requestMethod": "GET",
             "httpRequestTimeout": "00:01:40",
+            "requestInterval": "00.00:00:00.010",
             "datasetSettings": {
               "type": "RestResource",
               "typeProperties": {
@@ -134,7 +136,8 @@
               "schema": [],
               "externalReferences": {
                 "connection": "21dd4d79-9c60-4f9e-8e64-d32483aa9d4e"
-              }
+              },
+              "annotations": []
             }
           },
           "sink": {
@@ -166,9 +169,11 @@
                     "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
                     "workspaceId": "00000000-0000-0000-0000-000000000000",
                     "rootFolder": "Files"
-                  }
+                  },
+                  "annotations": []
                 }
-              }
+              },
+              "annotations": []
             }
           },
           "enableStaging": false
@@ -226,15 +231,18 @@
                   "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
                   "workspaceId": "00000000-0000-0000-0000-000000000000",
                   "rootFolder": "Files"
-                }
+                },
+                "annotations": []
               }
-            }
+            },
+            "annotations": []
           },
           "firstRowOnly": true
         },
         "policy": {
           "timeout": "0.00:10:00",
-          "retry": 0
+          "retry": 0,
+          "retryIntervalInSeconds": 30
         },
         "name": "ultimo_mes",
         "description": "Lê o arquivo com o último mês publicado pela API.",
@@ -256,6 +264,10 @@
             "type": "Expression"
           }
         },
+        "policy": {
+          "secureInput": false,
+          "secureOutput": false
+        },
         "name": "define_final",
         "description": "Mês final: o pedido em p_mes_final ou o último publicado.",
         "dependsOn": [
@@ -275,6 +287,10 @@
             "value": "@if(empty(pipeline().parameters.p_mes_inicial),formatDateTime(addToTime(concat(variables('v_fim'),'-01'),-2,'Month'),'yyyy-MM'),pipeline().parameters.p_mes_inicial)",
             "type": "Expression"
           }
+        },
+        "policy": {
+          "secureInput": false,
+          "secureOutput": false
         },
         "name": "define_inicial",
         "description": "Mês inicial: o pedido em p_mes_inicial ou dois meses antes do final (3 meses ao todo).",
@@ -296,6 +312,10 @@
             "type": "Expression"
           }
         },
+        "policy": {
+          "secureInput": false,
+          "secureOutput": false
+        },
         "name": "define_total",
         "description": "Quantidade de meses do período.",
         "dependsOn": [
@@ -315,6 +335,10 @@
             "value": "@string(0)",
             "type": "Expression"
           }
+        },
+        "policy": {
+          "secureInput": false,
+          "secureOutput": false
         },
         "name": "zerar_contador",
         "description": "Começa o contador de meses concluídos em zero.",
@@ -345,6 +369,10 @@
                   "type": "Expression"
                 }
               },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
               "name": "define_mes",
               "description": "Calcula o mês desta volta a partir do mês inicial e do contador.",
               "dependsOn": []
@@ -356,13 +384,14 @@
                   "type": "RestSource",
                   "requestMethod": "POST",
                   "requestBody": {
-                    "type": "Expression",
-                    "value": "@concat('{\"flow\":\"export\",\"monthDetail\":true,\"period\":{\"from\":\"',variables('v_mes'),'\",\"to\":\"',variables('v_mes'),'\"},\"filters\":[{\"filter\":\"chapter\",\"values\":',activity('lista_capitulos').output.firstRow.capitulos,'}],\"details\":[\"ncm\",\"country\",\"state\",\"via\",\"urf\"],\"metrics\":[\"metricFOB\",\"metricKG\"]}')"
+                    "value": "@concat('{\"flow\":\"export\",\"monthDetail\":true,\"period\":{\"from\":\"',variables('v_mes'),'\",\"to\":\"',variables('v_mes'),'\"},\"filters\":[{\"filter\":\"chapter\",\"values\":',activity('lista_capitulos').output.firstRow.capitulos,'}],\"details\":[\"ncm\",\"country\",\"state\",\"via\",\"urf\"],\"metrics\":[\"metricFOB\",\"metricKG\"]}')",
+                    "type": "Expression"
                   },
                   "additionalHeaders": {
                     "Content-Type": "application/json"
                   },
                   "httpRequestTimeout": "00:01:40",
+                  "requestInterval": "00.00:00:00.010",
                   "datasetSettings": {
                     "type": "RestResource",
                     "typeProperties": {
@@ -371,7 +400,8 @@
                     "schema": [],
                     "externalReferences": {
                       "connection": "21dd4d79-9c60-4f9e-8e64-d32483aa9d4e"
-                    }
+                    },
+                    "annotations": []
                   }
                 },
                 "sink": {
@@ -388,12 +418,12 @@
                       "location": {
                         "type": "LakehouseLocation",
                         "folderPath": {
-                          "type": "Expression",
-                          "value": "@concat('raw/',substring(variables('v_mes'),0,4),'/',substring(variables('v_mes'),5,2))"
+                          "value": "@concat('raw/',substring(variables('v_mes'),0,4),'/',substring(variables('v_mes'),5,2))",
+                          "type": "Expression"
                         },
                         "fileName": {
-                          "type": "Expression",
-                          "value": "@concat(pipeline().RunId,'_detalhe.json')"
+                          "value": "@concat(pipeline().RunId,'_detalhe.json')",
+                          "type": "Expression"
                         }
                       }
                     },
@@ -406,9 +436,11 @@
                           "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
                           "workspaceId": "00000000-0000-0000-0000-000000000000",
                           "rootFolder": "Files"
-                        }
+                        },
+                        "annotations": []
                       }
-                    }
+                    },
+                    "annotations": []
                   }
                 },
                 "enableStaging": false
@@ -443,22 +475,22 @@
                     {
                       "name": "run_id",
                       "value": {
-                        "type": "Expression",
-                        "value": "@pipeline().RunId"
+                        "value": "@pipeline().RunId",
+                        "type": "Expression"
                       }
                     },
                     {
                       "name": "ref_mes",
                       "value": {
-                        "type": "Expression",
-                        "value": "@variables('v_mes')"
+                        "value": "@variables('v_mes')",
+                        "type": "Expression"
                       }
                     },
                     {
                       "name": "carga_em",
                       "value": {
-                        "type": "Expression",
-                        "value": "@utcNow()"
+                        "value": "@utcNow()",
+                        "type": "Expression"
                       }
                     }
                   ],
@@ -473,12 +505,12 @@
                       "location": {
                         "type": "LakehouseLocation",
                         "folderPath": {
-                          "type": "Expression",
-                          "value": "@concat('raw/',substring(variables('v_mes'),0,4),'/',substring(variables('v_mes'),5,2))"
+                          "value": "@concat('raw/',substring(variables('v_mes'),0,4),'/',substring(variables('v_mes'),5,2))",
+                          "type": "Expression"
                         },
                         "fileName": {
-                          "type": "Expression",
-                          "value": "@concat(pipeline().RunId,'_detalhe.json')"
+                          "value": "@concat(pipeline().RunId,'_detalhe.json')",
+                          "type": "Expression"
                         }
                       }
                     },
@@ -491,14 +523,17 @@
                           "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
                           "workspaceId": "00000000-0000-0000-0000-000000000000",
                           "rootFolder": "Files"
-                        }
+                        },
+                        "annotations": []
                       }
-                    }
+                    },
+                    "annotations": []
                   }
                 },
                 "sink": {
                   "type": "LakehouseTableSink",
                   "tableActionOption": "Append",
+                  "enableTimestampNtz": false,
                   "datasetSettings": {
                     "type": "LakehouseTable",
                     "typeProperties": {
@@ -514,14 +549,15 @@
                           "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
                           "workspaceId": "00000000-0000-0000-0000-000000000000",
                           "rootFolder": "Tables"
-                        }
+                        },
+                        "annotations": []
                       }
-                    }
+                    },
+                    "annotations": []
                   }
                 },
                 "translator": {
                   "type": "TabularTranslator",
-                  "collectionReference": "$['data']['list']",
                   "mappings": [
                     {
                       "source": {
@@ -640,7 +676,8 @@
                         "type": "String"
                       }
                     }
-                  ]
+                  ],
+                  "collectionReference": "$['data']['list']"
                 },
                 "enableStaging": false
               },
@@ -681,7 +718,8 @@
                     "description": "Encerra o mês com erro quando a cópia do detalhe não grava nenhuma linha.",
                     "dependsOn": []
                   }
-                ]
+                ],
+                "ifFalseActivities": []
               },
               "name": "se_vazio",
               "description": "Confere se a cópia do detalhe gravou linhas; sem linhas, o mês não recebe total.",
@@ -701,13 +739,14 @@
                   "type": "RestSource",
                   "requestMethod": "POST",
                   "requestBody": {
-                    "type": "Expression",
-                    "value": "@concat('{\"flow\":\"export\",\"monthDetail\":true,\"period\":{\"from\":\"',variables('v_mes'),'\",\"to\":\"',variables('v_mes'),'\"},\"filters\":[{\"filter\":\"chapter\",\"values\":',activity('lista_capitulos').output.firstRow.capitulos,'}],\"details\":[],\"metrics\":[\"metricFOB\",\"metricKG\"]}')"
+                    "value": "@concat('{\"flow\":\"export\",\"monthDetail\":true,\"period\":{\"from\":\"',variables('v_mes'),'\",\"to\":\"',variables('v_mes'),'\"},\"filters\":[{\"filter\":\"chapter\",\"values\":',activity('lista_capitulos').output.firstRow.capitulos,'}],\"details\":[],\"metrics\":[\"metricFOB\",\"metricKG\"]}')",
+                    "type": "Expression"
                   },
                   "additionalHeaders": {
                     "Content-Type": "application/json"
                   },
                   "httpRequestTimeout": "00:01:40",
+                  "requestInterval": "00.00:00:00.010",
                   "datasetSettings": {
                     "type": "RestResource",
                     "typeProperties": {
@@ -716,7 +755,8 @@
                     "schema": [],
                     "externalReferences": {
                       "connection": "21dd4d79-9c60-4f9e-8e64-d32483aa9d4e"
-                    }
+                    },
+                    "annotations": []
                   }
                 },
                 "sink": {
@@ -733,12 +773,12 @@
                       "location": {
                         "type": "LakehouseLocation",
                         "folderPath": {
-                          "type": "Expression",
-                          "value": "@concat('raw/',substring(variables('v_mes'),0,4),'/',substring(variables('v_mes'),5,2))"
+                          "value": "@concat('raw/',substring(variables('v_mes'),0,4),'/',substring(variables('v_mes'),5,2))",
+                          "type": "Expression"
                         },
                         "fileName": {
-                          "type": "Expression",
-                          "value": "@concat(pipeline().RunId,'_total.json')"
+                          "value": "@concat(pipeline().RunId,'_total.json')",
+                          "type": "Expression"
                         }
                       }
                     },
@@ -751,9 +791,11 @@
                           "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
                           "workspaceId": "00000000-0000-0000-0000-000000000000",
                           "rootFolder": "Files"
-                        }
+                        },
+                        "annotations": []
                       }
-                    }
+                    },
+                    "annotations": []
                   }
                 },
                 "enableStaging": false
@@ -788,22 +830,22 @@
                     {
                       "name": "run_id",
                       "value": {
-                        "type": "Expression",
-                        "value": "@pipeline().RunId"
+                        "value": "@pipeline().RunId",
+                        "type": "Expression"
                       }
                     },
                     {
                       "name": "ref_mes",
                       "value": {
-                        "type": "Expression",
-                        "value": "@variables('v_mes')"
+                        "value": "@variables('v_mes')",
+                        "type": "Expression"
                       }
                     },
                     {
                       "name": "carga_em",
                       "value": {
-                        "type": "Expression",
-                        "value": "@utcNow()"
+                        "value": "@utcNow()",
+                        "type": "Expression"
                       }
                     }
                   ],
@@ -818,12 +860,12 @@
                       "location": {
                         "type": "LakehouseLocation",
                         "folderPath": {
-                          "type": "Expression",
-                          "value": "@concat('raw/',substring(variables('v_mes'),0,4),'/',substring(variables('v_mes'),5,2))"
+                          "value": "@concat('raw/',substring(variables('v_mes'),0,4),'/',substring(variables('v_mes'),5,2))",
+                          "type": "Expression"
                         },
                         "fileName": {
-                          "type": "Expression",
-                          "value": "@concat(pipeline().RunId,'_total.json')"
+                          "value": "@concat(pipeline().RunId,'_total.json')",
+                          "type": "Expression"
                         }
                       }
                     },
@@ -836,14 +878,17 @@
                           "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
                           "workspaceId": "00000000-0000-0000-0000-000000000000",
                           "rootFolder": "Files"
-                        }
+                        },
+                        "annotations": []
                       }
-                    }
+                    },
+                    "annotations": []
                   }
                 },
                 "sink": {
                   "type": "LakehouseTableSink",
                   "tableActionOption": "Append",
+                  "enableTimestampNtz": false,
                   "datasetSettings": {
                     "type": "LakehouseTable",
                     "typeProperties": {
@@ -859,14 +904,15 @@
                           "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
                           "workspaceId": "00000000-0000-0000-0000-000000000000",
                           "rootFolder": "Tables"
-                        }
+                        },
+                        "annotations": []
                       }
-                    }
+                    },
+                    "annotations": []
                   }
                 },
                 "translator": {
                   "type": "TabularTranslator",
-                  "collectionReference": "$['data']['list']",
                   "mappings": [
                     {
                       "source": {
@@ -931,7 +977,8 @@
                         "type": "String"
                       }
                     }
-                  ]
+                  ],
+                  "collectionReference": "$['data']['list']"
                 },
                 "enableStaging": false
               },
@@ -976,6 +1023,10 @@
                   "type": "Expression"
                 }
               },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
               "name": "prox",
               "description": "Calcula o próximo valor do contador (a variável não pode ler a si mesma).",
               "dependsOn": [
@@ -996,6 +1047,10 @@
                   "type": "Expression"
                 }
               },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
+              },
               "name": "avancar",
               "description": "Marca o mês como concluído, avançando o contador.",
               "dependsOn": [
@@ -1012,6 +1067,10 @@
               "typeProperties": {
                 "variableName": "v_erro",
                 "value": true
+              },
+              "policy": {
+                "secureInput": false,
+                "secureOutput": false
               },
               "name": "marcar_erro",
               "description": "Levanta a bandeira de erro quando algo do mês falha ou é pulado, para o laço parar.",
@@ -1059,7 +1118,8 @@
               "description": "Encerra o pipeline com erro quando a carga parou antes de concluir o período.",
               "dependsOn": []
             }
-          ]
+          ],
+          "ifFalseActivities": []
         },
         "name": "se_incompleto",
         "description": "Depois do laço, confere se todos os meses pedidos foram concluídos.",
@@ -1088,6 +1148,7 @@
                   "type": "RestSource",
                   "requestMethod": "GET",
                   "httpRequestTimeout": "00:01:40",
+                  "requestInterval": "00.00:00:00.010",
                   "datasetSettings": {
                     "type": "RestResource",
                     "typeProperties": {
@@ -1099,7 +1160,8 @@
                     "schema": [],
                     "externalReferences": {
                       "connection": "21dd4d79-9c60-4f9e-8e64-d32483aa9d4e"
-                    }
+                    },
+                    "annotations": []
                   }
                 },
                 "sink": {
@@ -1131,9 +1193,11 @@
                           "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
                           "workspaceId": "00000000-0000-0000-0000-000000000000",
                           "rootFolder": "Files"
-                        }
+                        },
+                        "annotations": []
                       }
-                    }
+                    },
+                    "annotations": []
                   }
                 },
                 "enableStaging": false
@@ -1161,15 +1225,15 @@
                     {
                       "name": "run_id",
                       "value": {
-                        "type": "Expression",
-                        "value": "@pipeline().RunId"
+                        "value": "@pipeline().RunId",
+                        "type": "Expression"
                       }
                     },
                     {
                       "name": "carga_em",
                       "value": {
-                        "type": "Expression",
-                        "value": "@utcNow()"
+                        "value": "@utcNow()",
+                        "type": "Expression"
                       }
                     }
                   ],
@@ -1199,14 +1263,17 @@
                           "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
                           "workspaceId": "00000000-0000-0000-0000-000000000000",
                           "rootFolder": "Files"
-                        }
+                        },
+                        "annotations": []
                       }
-                    }
+                    },
+                    "annotations": []
                   }
                 },
                 "sink": {
                   "type": "LakehouseTableSink",
                   "tableActionOption": "Append",
+                  "enableTimestampNtz": false,
                   "datasetSettings": {
                     "type": "LakehouseTable",
                     "typeProperties": {
@@ -1225,9 +1292,11 @@
                           "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
                           "workspaceId": "00000000-0000-0000-0000-000000000000",
                           "rootFolder": "Tables"
-                        }
+                        },
+                        "annotations": []
                       }
-                    }
+                    },
+                    "annotations": []
                   }
                 },
                 "translator": {
@@ -1273,7 +1342,8 @@
                     "description": "Encerra com erro quando a API devolve uma tabela auxiliar vazia.",
                     "dependsOn": []
                   }
-                ]
+                ],
+                "ifFalseActivities": []
               },
               "name": "se_aux_vazia",
               "description": "Confere se a tabela auxiliar recebeu linhas.",
@@ -1377,7 +1447,8 @@
               "description": "Encerra com erro quando a atualização do endpoint falha em alguma tabela.",
               "dependsOn": []
             }
-          ]
+          ],
+          "ifFalseActivities": []
         },
         "name": "se_endpoint_falhou",
         "description": "Se alguma tabela falhou na atualização do endpoint, para antes do dbt. NotRun não é erro.",
@@ -1428,11 +1499,11 @@
     "parameters": {
       "p_mes_inicial": {
         "type": "string",
-        "defaultValue": ""
+        "defaultValue": "2022-01"
       },
       "p_mes_final": {
         "type": "string",
-        "defaultValue": ""
+        "defaultValue": "2025-12"
       },
       "p_atualizar_capitulos": {
         "type": "bool",
