@@ -1,0 +1,23 @@
+table dim_urf
+	lineageTag: 899f473a-af03-4b20-9128-39efa4171255
+
+	column co_urf
+		dataType: string
+		isKey
+		lineageTag: 38b37aa4-d632-45e0-89b6-1645cef40383
+		summarizeBy: none
+		sourceColumn: co_urf
+
+	column no_urf
+		dataType: string
+		lineageTag: cc81ab2c-aef9-4c4f-8dd7-09b6bbce07cc
+		summarizeBy: none
+		sourceColumn: no_urf
+
+	partition dim_urf = entity
+		mode: directLake
+		source
+			entityName: dim_urf
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_comex'
+

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/variables/1.0.0/schema.json",
+  "variables": [
+    {
+      "name": "wh_id",
+      "note": "ID do wh_comex do ambiente; usado pela consulta da lista de capítulos.",
+      "type": "Guid",
+      "value": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "name": "wh_endpoint",
+      "note": "Endereço SQL do wh_comex do ambiente; fica só se a consulta precisar dele (a provar).",
+      "type": "String",
+      "value": "definir.invalid"
+    },
+    {
+      "name": "dbtj_id",
+      "note": "ID do dbtj_comex do ambiente; usado pelas atividades dbt job.",
+      "type": "Guid",
+      "value": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "name": "lh_endpoint_id",
+      "note": "ID do endpoint SQL do lh_comex do ambiente; usado pela atualização do endpoint.",
+      "type": "Guid",
+      "value": "00000000-0000-0000-0000-000000000000"
+    }
+  ]
+}

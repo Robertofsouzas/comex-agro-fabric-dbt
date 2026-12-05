@@ -1,0 +1,120 @@
+table fct_exportacao
+	lineageTag: 777de8e3-d15f-4fc8-af26-534cd6bf8ad3
+
+	/// Soma do valor FOB em dólares das exportações no período.
+	measure 'Valor FOB' = SUM(fct_exportacao[valor_fob_usd])
+		formatString: "US$"#,0.00
+		displayFolder: 1 Valor
+		lineageTag: 90ca287d-e404-4274-99f9-850a9be53bed
+
+	/// Soma do peso líquido em quilogramas das exportações no período.
+	measure 'Peso Total (kg)' = SUM(fct_exportacao[peso_kg])
+		formatString: #,0
+		displayFolder: 1 Valor
+		lineageTag: 7eb370d3-4e2e-440f-bdc4-d2baafa9f5cb
+
+	/// Valor FOB dividido pelo peso total: preço médio por quilograma.
+	measure 'Preço Médio US$/kg' = DIVIDE([Valor FOB], [Peso Total (kg)])
+		formatString: "US$"#,0.00
+		displayFolder: 1 Valor
+		lineageTag: 08ac0ab7-15d5-4904-894b-02c930129b7c
+
+	/// Quantidade de países de destino distintos no período.
+	measure 'Nº de Países' = DISTINCTCOUNT(fct_exportacao[co_pais])
+		formatString: #,0
+		displayFolder: 1 Valor
+		lineageTag: 0cbfb47a-826f-44fd-a2a2-61e9d5230ef9
+
+	/// Quantidade de produtos (NCM) distintos no período.
+	measure 'Nº de Produtos' = DISTINCTCOUNT(fct_exportacao[co_ncm])
+		formatString: #,0
+		displayFolder: 1 Valor
+		lineageTag: 90889cf8-3b20-40b2-aa54-fa2fef7a8240
+
+	/// Valor FOB no mesmo período do ano anterior.
+	measure 'Valor FOB Ano Anterior' = CALCULATE([Valor FOB], SAMEPERIODLASTYEAR(dim_mes[dt_mes]))
+		formatString: "US$"#,0.00
+		displayFolder: 2 Comparação
+		lineageTag: 771ac95e-d3ec-4d59-ba64-a423b8e31073
+
+	/// Variação percentual do valor FOB em relação ao mesmo período do ano anterior.
+	measure 'Variação YoY' = DIVIDE([Valor FOB] - [Valor FOB Ano Anterior], [Valor FOB Ano Anterior])
+		formatString: 0.0%
+		displayFolder: 2 Comparação
+		lineageTag: 12c6bd7e-60a7-45b0-b8fa-d6a575d31550
+
+	/// Último mês com carga (AAAA-MM). Mostrar no contexto do filtro.
+	measure 'Dados até' = CALCULATE(MAX(fct_exportacao[ano_mes]), ALL(dim_mes))
+		displayFolder: 3 Contexto
+		lineageTag: 22b792bb-6d5a-46e7-b87e-87aeafe363c4
+
+	column ano_mes
+		dataType: string
+		isHidden
+		lineageTag: 222282c9-fa22-4873-9614-4f9f5af3503b
+		summarizeBy: none
+		sourceColumn: ano_mes
+
+	column co_ncm
+		dataType: string
+		isHidden
+		lineageTag: fd6e0ad0-41bc-4848-a44d-6bb4dfebd6a6
+		summarizeBy: none
+		sourceColumn: co_ncm
+
+	column co_pais
+		dataType: string
+		isHidden
+		lineageTag: 0ac89ced-70e9-49d1-b190-92a3ea2f0d0c
+		summarizeBy: none
+		sourceColumn: co_pais
+
+	column co_uf
+		dataType: string
+		isHidden
+		lineageTag: d7bba56b-a544-4d6c-b653-d179730315ca
+		summarizeBy: none
+		sourceColumn: co_uf
+
+	column co_via
+		dataType: string
+		isHidden
+		lineageTag: 74465510-22af-4e07-9701-c68b2e272815
+		summarizeBy: none
+		sourceColumn: co_via
+
+	column co_urf
+		dataType: string
+		isHidden
+		lineageTag: 860d470f-4a88-4827-9af9-8e9cf4a7e8a7
+		summarizeBy: none
+		sourceColumn: co_urf
+
+	column valor_fob_usd
+		dataType: int64
+		formatString: #,0
+		lineageTag: 53e8f96d-c149-42f5-b3da-af2c30da1c24
+		summarizeBy: none
+		sourceColumn: valor_fob_usd
+
+	column peso_kg
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6aaa3584-e3bd-4ac0-8ce6-7f1478965c52
+		summarizeBy: none
+		sourceColumn: peso_kg
+
+	column run_id
+		dataType: string
+		isHidden
+		lineageTag: 23ebe77c-b995-4b79-9d79-7075ac992843
+		summarizeBy: none
+		sourceColumn: run_id
+
+	partition fct_exportacao = entity
+		mode: directLake
+		source
+			entityName: fct_exportacao
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_comex'
+
