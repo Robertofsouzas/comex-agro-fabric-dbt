@@ -3,9 +3,9 @@
   "name": "titulo",
   "position": {
     "x": 56,
-    "y": 30,
+    "y": 24,
     "width": 992,
-    "height": 60,
+    "height": 72,
     "z": 2,
     "tabOrder": 0
   },
@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Origem e via de escoamento definem o custo logístico de cada embarque",
+                    "value": "Origem e logística das exportações",
                     "textStyle": {
                       "fontSize": "15pt",
                       "color": "#FFFFFF",
@@ -43,7 +43,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Compare UF, via e URF por valor FOB — a concentração mostra onde está o gargalo",
+                    "value": "Valor FOB por UF, via de transporte e URF",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#B7E4C7"

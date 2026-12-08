@@ -3,9 +3,9 @@
   "name": "titulo",
   "position": {
     "x": 56,
-    "y": 30,
+    "y": 24,
     "width": 992,
-    "height": 60,
+    "height": 72,
     "z": 2,
     "tabOrder": 0
   },
@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Poucos países de destino concentram o valor exportado — diversificar é reduzir risco",
+                    "value": "Países de destino das exportações",
                     "textStyle": {
                       "fontSize": "15pt",
                       "color": "#FFFFFF",
@@ -43,7 +43,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "240 países de destino · veja o Top 10 por valor FOB e a tabela ao lado",
+                    "value": "240 países de destino · Top 10 por valor FOB",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#B7E4C7"

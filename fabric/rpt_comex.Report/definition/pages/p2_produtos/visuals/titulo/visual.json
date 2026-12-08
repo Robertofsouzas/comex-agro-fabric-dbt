@@ -3,9 +3,9 @@
   "name": "titulo",
   "position": {
     "x": 56,
-    "y": 30,
+    "y": 24,
     "width": 992,
-    "height": 60,
+    "height": 72,
     "z": 2,
     "tabOrder": 0
   },
@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "O valor exportado está concentrado em poucos capítulos e produtos — conhecer essa pauta é priorizar mercados",
+                    "value": "Produtos exportados por capítulo e NCM",
                     "textStyle": {
                       "fontSize": "15pt",
                       "color": "#FFFFFF",
@@ -43,7 +43,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "1.250 produtos no período · veja o Top 10 por valor FOB e os capítulos de maior valor",
+                    "value": "1.250 produtos no período · Top 10 por valor FOB",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#B7E4C7"

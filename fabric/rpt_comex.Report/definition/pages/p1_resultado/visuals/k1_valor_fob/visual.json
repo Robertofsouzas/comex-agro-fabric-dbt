@@ -5,7 +5,7 @@
     "x": 32,
     "y": 120,
     "width": 292,
-    "height": 96,
+    "height": 80,
     "z": 2,
     "tabOrder": 0
   },
@@ -65,7 +65,7 @@
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "1D"
+                  "Value": "1000000000D"
                 }
               }
             },
@@ -80,6 +80,13 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
+                }
+              }
+            },
+            "labelPrecision": {
+              "expr": {
+                "Literal": {
+                  "Value": "1L"
                 }
               }
             }

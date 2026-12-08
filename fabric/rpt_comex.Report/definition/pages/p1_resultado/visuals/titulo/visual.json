@@ -3,9 +3,9 @@
   "name": "titulo",
   "position": {
     "x": 56,
-    "y": 30,
+    "y": 24,
     "width": 992,
-    "height": 60,
+    "height": 72,
     "z": 2,
     "tabOrder": 0
   },
@@ -31,7 +31,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "Exportações do agro crescem em 2026, puxadas por volume — preço médio estável",
+                    "value": "Resultado das exportações do agro",
                     "textStyle": {
                       "fontSize": "15pt",
                       "color": "#FFFFFF",
@@ -43,7 +43,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "FOB total US$ 691,5 bi · 2026 cresce 5% vs jan–out/2025 · comece pelo FOB mensal e pela variação por ano",
+                    "value": "FOB total US$ 691,5 bi · 2026 +5% vs jan–out/2025 · preço médio US$ 0,62/kg · 240 países",
                     "textStyle": {
                       "fontSize": "10pt",
                       "color": "#B7E4C7"
