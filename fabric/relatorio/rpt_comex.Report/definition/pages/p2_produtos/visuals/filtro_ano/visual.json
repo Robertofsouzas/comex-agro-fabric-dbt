@@ -41,7 +41,7 @@
             "style": {
               "expr": {
                 "Literal": {
-                  "Value": "'Cards'L"
+                  "Value": "'Cards'"
                 }
               }
             },
@@ -75,7 +75,7 @@
             "tileShape": {
               "expr": {
                 "Literal": {
-                  "Value": "'rectangleRoundedByPixel'L"
+                  "Value": "'rectangleRoundedByPixel'"
                 }
               }
             },
@@ -89,7 +89,7 @@
             "rectangleRoundedCurveCustomStyle": {
               "expr": {
                 "Literal": {
-                  "Value": "falseL"
+                  "Value": "false"
                 }
               }
             }
@@ -105,7 +105,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "trueL"
+                  "Value": "true"
                 }
               }
             }
@@ -118,7 +118,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'L"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -127,7 +127,7 @@
             "transparency": {
               "expr": {
                 "Literal": {
-                  "Value": "92DL"
+                  "Value": "92D"
                 }
               }
             }
@@ -143,7 +143,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'L"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -152,7 +152,7 @@
             "transparency": {
               "expr": {
                 "Literal": {
-                  "Value": "84DL"
+                  "Value": "84D"
                 }
               }
             }
@@ -166,7 +166,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "trueL"
+                  "Value": "true"
                 }
               }
             },
@@ -175,7 +175,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#E9C46A'L"
+                      "Value": "'#E9C46A'"
                     }
                   }
                 }
@@ -184,7 +184,7 @@
             "transparency": {
               "expr": {
                 "Literal": {
-                  "Value": "0DL"
+                  "Value": "0D"
                 }
               }
             }
@@ -202,7 +202,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#B7E4C7'L"
+                      "Value": "'#B7E4C7'"
                     }
                   }
                 }
@@ -211,21 +211,21 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10DL"
+                  "Value": "10D"
                 }
               }
             },
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'L"
+                  "Value": "'Segoe UI'"
                 }
               }
             },
             "horizontalAlignment": {
               "expr": {
                 "Literal": {
-                  "Value": "'center'L"
+                  "Value": "'center'"
                 }
               }
             }
@@ -241,7 +241,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1B4332'L"
+                      "Value": "'#1B4332'"
                     }
                   }
                 }
@@ -250,7 +250,7 @@
             "bold": {
               "expr": {
                 "Literal": {
-                  "Value": "trueL"
+                  "Value": "true"
                 }
               }
             }
@@ -266,7 +266,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "trueL"
+                  "Value": "true"
                 }
               }
             },
@@ -275,7 +275,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#52796F'L"
+                      "Value": "'#52796F'"
                     }
                   }
                 }
@@ -293,7 +293,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "falseL"
+                  "Value": "false"
                 }
               }
             }
@@ -306,7 +306,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "falseL"
+                  "Value": "false"
                 }
               }
             }
@@ -322,7 +322,7 @@
             "paddingSelection": {
               "expr": {
                 "Literal": {
-                  "Value": "'Narrow'L"
+                  "Value": "'Narrow'"
                 }
               }
             }
@@ -413,7 +413,7 @@
             "width": {
               "expr": {
                 "Literal": {
-                  "Value": "5DL"
+                  "Value": "5D"
                 }
               }
             }
@@ -431,14 +431,14 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "trueL"
+                  "Value": "true"
                 }
               }
             },
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'ANO'L"
+                  "Value": "'ANO'"
                 }
               }
             },
@@ -447,7 +447,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'L"
+                      "Value": "'#FFFFFF'"
                     }
                   }
                 }
@@ -456,28 +456,28 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "9DL"
+                  "Value": "9D"
                 }
               }
             },
             "fontFamily": {
               "expr": {
                 "Literal": {
-                  "Value": "'Segoe UI'L"
+                  "Value": "'Segoe UI'"
                 }
               }
             },
             "bold": {
               "expr": {
                 "Literal": {
-                  "Value": "trueL"
+                  "Value": "true"
                 }
               }
             },
             "alignment": {
               "expr": {
                 "Literal": {
-                  "Value": "'left'L"
+                  "Value": "'left'"
                 }
               }
             },
@@ -486,7 +486,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#1B4332'L"
+                      "Value": "'#1B4332'"
                     }
                   }
                 }
@@ -501,7 +501,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "falseL"
+                  "Value": "false"
                 }
               }
             }
@@ -514,7 +514,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "falseL"
+                  "Value": "false"
                 }
               }
             }
@@ -527,7 +527,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "falseL"
+                  "Value": "false"
                 }
               }
             }
@@ -540,7 +540,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "falseL"
+                  "Value": "false"
                 }
               }
             }
