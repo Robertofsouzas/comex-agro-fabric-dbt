@@ -19,11 +19,34 @@
               {
                 "textRuns": [
                   {
+                    "value": "PAÍSES · DESTINOS DAS EXPORTAÇÕES",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#E9C46A",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
                     "value": "Poucos países de destino concentram o valor exportado — diversificar é reduzir risco",
                     "textStyle": {
                       "fontSize": "15pt",
                       "color": "#FFFFFF",
                       "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "240 países de destino · veja o Top 10 por valor FOB e a tabela ao lado",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#B7E4C7"
                     }
                   }
                 ]

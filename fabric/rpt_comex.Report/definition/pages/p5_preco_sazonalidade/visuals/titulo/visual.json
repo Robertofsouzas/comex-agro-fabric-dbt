@@ -19,11 +19,34 @@
               {
                 "textRuns": [
                   {
+                    "value": "PREÇO E SAZONALIDADE · PREÇO MÉDIO POR MÊS",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#E9C46A",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
                     "value": "O preço médio por kg varia ao longo do ano — acompanhe mês a mês para vender na melhor janela",
                     "textStyle": {
                       "fontSize": "15pt",
                       "color": "#FFFFFF",
                       "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Preço médio US$ 0,62/kg no período · use a sazonalidade para embarcar fora do pico",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#B7E4C7"
                     }
                   }
                 ]

@@ -19,11 +19,34 @@
               {
                 "textRuns": [
                   {
+                    "value": "RESULTADO · FOB, PESO, PREÇO MÉDIO E DESTINOS",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#E9C46A",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
                     "value": "Exportações do agro crescem em 2026, puxadas por volume — preço médio estável",
                     "textStyle": {
                       "fontSize": "15pt",
                       "color": "#FFFFFF",
                       "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "FOB total US$ 691,5 bi · 2026 cresce 5% vs jan–out/2025 · comece pelo FOB mensal e pela variação por ano",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#B7E4C7"
                     }
                   }
                 ]

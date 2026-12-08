@@ -19,11 +19,34 @@
               {
                 "textRuns": [
                   {
+                    "value": "PRODUTOS · CAPÍTULOS NCM E PRODUTOS",
+                    "textStyle": {
+                      "fontSize": "9pt",
+                      "color": "#E9C46A",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
                     "value": "O valor exportado está concentrado em poucos capítulos e produtos — conhecer essa pauta é priorizar mercados",
                     "textStyle": {
                       "fontSize": "15pt",
                       "color": "#FFFFFF",
                       "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "1.250 produtos no período · veja o Top 10 por valor FOB e os capítulos de maior valor",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#B7E4C7"
                     }
                   }
                 ]
