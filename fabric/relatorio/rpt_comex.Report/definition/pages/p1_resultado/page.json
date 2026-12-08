@@ -75,35 +75,35 @@
                     [
                       {
                         "Literal": {
-                          "Value": "2022"
+                          "Value": "2022L"
                         }
                       }
                     ],
                     [
                       {
                         "Literal": {
-                          "Value": "2023"
+                          "Value": "2023L"
                         }
                       }
                     ],
                     [
                       {
                         "Literal": {
-                          "Value": "2024"
+                          "Value": "2024L"
                         }
                       }
                     ],
                     [
                       {
                         "Literal": {
-                          "Value": "2025"
+                          "Value": "2025L"
                         }
                       }
                     ],
                     [
                       {
                         "Literal": {
-                          "Value": "2026"
+                          "Value": "2026L"
                         }
                       }
                     ]
