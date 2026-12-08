@@ -1,0 +1,39 @@
+{
+  "background": "#F7FAF7",
+  "dataColors": [
+    "#2D6A4F",
+    "#40916C",
+    "#74C69D",
+    "#1B4332",
+    "#95D5B2",
+    "#E9C46A",
+    "#B7E4C7",
+    "#D8F3DC"
+  ],
+  "foreground": "#1E2A22",
+  "name": "tema_comex",
+  "tableAccent": "#2D6A4F",
+  "textClasses": {
+    "label": {
+      "color": "#52796F",
+      "fontFace": "Segoe UI",
+      "fontSize": 10
+    },
+    "title": {
+      "color": "#1B4332",
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "*": [
+          {
+            "fontFamily": "Segoe UI"
+          }
+        ]
+      }
+    }
+  }
+}
