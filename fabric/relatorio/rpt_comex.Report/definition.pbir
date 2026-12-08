@@ -3,7 +3,7 @@
   "version": "4.0",
   "datasetReference": {
     "byPath": {
-      "path": "../Environment/sm_comex_directlake.SemanticModel"
+      "path": "../../Environment/sm_comex_directlake.SemanticModel"
     }
   }
 }
