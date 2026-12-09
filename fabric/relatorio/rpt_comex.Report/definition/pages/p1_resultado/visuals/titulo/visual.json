@@ -39,6 +39,18 @@
                     }
                   }
                 ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Em 2026, o agronegócio acumula US$ 691,5 bilhões em exportações, com crescimento de 5% frente a jan–out/2025.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#B7E4C7",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
               }
             ]
           }
