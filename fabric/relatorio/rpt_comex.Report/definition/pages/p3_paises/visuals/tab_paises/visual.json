@@ -38,13 +38,12 @@
                       "Entity": "fct_exportacao"
                     }
                   },
-                  "Property": "Valor FOB"
+                  "Property": "Valor FOB (Bi)"
                 }
               },
-              "queryRef": "fct_exportacao.Valor FOB",
-              "nativeQueryRef": "Valor FOB",
-              "displayName": "Valor FOB (US$ Bi)",
-              "format": "\"US$\"#,0,,,\" Bi\""
+              "queryRef": "fct_exportacao.Valor FOB (Bi)",
+              "nativeQueryRef": "Valor FOB (Bi)",
+              "displayName": "Valor FOB (US$ Bi)"
             }
           ]
         }
@@ -59,7 +58,7 @@
                     "Entity": "fct_exportacao"
                   }
                 },
-                "Property": "Valor FOB"
+                "Property": "Valor FOB (Bi)"
               }
             },
             "direction": "Descending"

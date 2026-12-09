@@ -48,6 +48,12 @@ table fct_exportacao
 		displayFolder: 3 Contexto
 		lineageTag: 22b792bb-6d5a-46e7-b87e-87aeafe363c4
 
+	/// Valor FOB em bilhões de dólares, arredondado (para tabelas: número curto).
+	measure 'Valor FOB (Bi)' = DIVIDE([Valor FOB], 1000000000)
+		formatString: "US$"#,0
+		displayFolder: 1 Valor
+		lineageTag: 5703be37-65c2-4444-8c30-ca327fa328b7
+
 	column ano_mes
 		dataType: string
 		isHidden
