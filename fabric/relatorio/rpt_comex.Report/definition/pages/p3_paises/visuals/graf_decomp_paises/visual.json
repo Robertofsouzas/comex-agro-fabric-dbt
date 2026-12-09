@@ -61,7 +61,7 @@
                     "Entity": "fct_exportacao"
                   }
                 },
-                "Property": "Variação FOB YoY (Bi) Abs"
+                "Property": "Variação FOB YoY (Bi)"
               }
             },
             "direction": "Descending"
@@ -130,13 +130,6 @@
               }
             },
             "gridlineShow": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "show": {
               "expr": {
                 "Literal": {
                   "Value": "false"
@@ -240,7 +233,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Decomposição da variação YoY por país (US$ Bi)'"
+                  "Value": "'Variação YoY por país (US$ Bi)'"
                 }
               }
             },
