@@ -121,6 +121,11 @@ table fct_exportacao
 		displayFolder: 3 Contexto
 		lineageTag: ec6b702b-6cdc-4491-b4fb-0d6b4eb25bde
 
+	/// Subtítulo dinâmico do cabeçalho p1: acompanha o ano do filtro. Todos os anos → total (US$ 691,5 bi) + YoY de 2026; ano filtrado → FOB do ano + YoY vs ano anterior (2022 sem ano anterior; 2026 parcial jan–out).
+	measure 'Texto Subtítulo P1' = VAR anoSel = SELECTEDVALUE(dim_mes[ano]) VAR anoRef = IF(ISBLANK(anoSel), MAX(dim_mes[ano]), anoSel) VAR ate = [Dados até] VAR anoDados = VALUE(LEFT(ate, 4)) VAR mesDados = VALUE(RIGHT(ate, 2)) VAR mesAbrev = SWITCH(mesDados, 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", 12, "dez") VAR parcial = anoRef = anoDados && mesDados < 12 VAR vsTexto = IF(parcial, "jan–" & mesAbrev & "/" & FORMAT(anoDados - 1, "0"), FORMAT(anoRef - 1, "0")) VAR vFOB = [Valor FOB] VAR fobFmt = FORMAT(DIVIDE(vFOB, 1000000000), "#,0.0") VAR vAtual = CALCULATE([Valor FOB], dim_mes[ano] = anoRef) VAR vAnt = CALCULATE([Valor FOB Ano Anterior], dim_mes[ano] = anoRef) VAR yoy = DIVIDE(vAtual - vAnt, vAnt) VAR pctFmt = FORMAT(ABS(yoy), "0%") VAR direcao = IF(yoy >= 0, "crescimento", "queda") RETURN IF(ISBLANK(anoSel), "Em " & anoRef & ", o agronegócio acumula US$ " & fobFmt & " bilhões em exportações, com " & direcao & " de " & pctFmt & " frente a " & vsTexto & ".", IF(ISBLANK(yoy), "Em " & anoRef & ", o agronegócio exportou US$ " & fobFmt & " bilhões.", IF(parcial, "Em " & anoRef & ", o agronegócio acumula US$ " & fobFmt & " bilhões em exportações (jan–" & mesAbrev & "), com " & direcao & " de " & pctFmt & " frente a " & vsTexto & ".", "Em " & anoRef & ", o agronegócio exportou US$ " & fobFmt & " bilhões, com " & direcao & " de " & pctFmt & " frente a " & vsTexto & ".")))
+		displayFolder: 3 Contexto
+		lineageTag: 3dcea5cc-2735-42a7-89dc-739b8f1ef8b5
+
 	column ano_mes
 		dataType: string
 		isHidden
