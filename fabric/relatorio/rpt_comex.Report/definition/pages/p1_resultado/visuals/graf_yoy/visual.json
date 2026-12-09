@@ -210,6 +210,9 @@
       ],
       "lineLabels": [
         {
+          "properties": {}
+        },
+        {
           "properties": {
             "show": {
               "expr": {
@@ -224,11 +227,7 @@
                   "Value": "9D"
                 }
               }
-            }
-          }
-        },
-        {
-          "properties": {
+            },
             "color": {
               "solid": {
                 "color": {
