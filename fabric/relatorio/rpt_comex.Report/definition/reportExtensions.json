@@ -18,12 +18,12 @@
         {
           "name": "Cor Destaque Produto",
           "dataType": "Text",
-          "expression": "VAR vMax = MAXX(ALLSELECTED(dim_produto[no_ncm]), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
+          "expression": "VAR vMax = MAXX(ALLSELECTED(dim_produto[no_ncm_curto]), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
         },
         {
           "name": "Cor Destaque País",
           "dataType": "Text",
-          "expression": "VAR vMax = MAXX(ALLSELECTED(dim_pais[no_pais]), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
+          "expression": "VAR vMax = MAXX(ALLSELECTED(dim_pais[no_pais_curto]), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
         },
         {
           "name": "Cor Destaque UF",
@@ -38,7 +38,7 @@
         {
           "name": "Cor Destaque URF",
           "dataType": "Text",
-          "expression": "VAR vMax = MAXX(ALLSELECTED(dim_urf[no_urf]), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
+          "expression": "VAR vMax = MAXX(ALLSELECTED(dim_urf[no_urf_curto]), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
         },
         {
           "name": "Cor YoY",

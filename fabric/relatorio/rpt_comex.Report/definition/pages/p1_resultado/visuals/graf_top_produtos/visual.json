@@ -23,11 +23,11 @@
                       "Entity": "dim_produto"
                     }
                   },
-                  "Property": "no_ncm"
+                  "Property": "no_ncm_curto"
                 }
               },
-              "queryRef": "dim_produto.no_ncm",
-              "nativeQueryRef": "no_ncm",
+              "queryRef": "dim_produto.no_ncm_curto",
+              "nativeQueryRef": "no_ncm_curto",
               "active": true
             }
           ]
@@ -381,7 +381,7 @@
                 "Entity": "dim_produto"
               }
             },
-            "Property": "no_ncm"
+            "Property": "no_ncm_curto"
           }
         },
         "type": "TopN",
@@ -414,7 +414,7 @@
                               "Source": "d"
                             }
                           },
-                          "Property": "no_ncm"
+                          "Property": "no_ncm_curto"
                         },
                         "Name": "field"
                       }
@@ -458,7 +458,7 @@
                             "Source": "d"
                           }
                         },
-                        "Property": "no_ncm"
+                        "Property": "no_ncm_curto"
                       }
                     }
                   ],

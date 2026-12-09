@@ -23,11 +23,11 @@
                       "Entity": "dim_pais"
                     }
                   },
-                  "Property": "no_pais"
+                  "Property": "no_pais_curto"
                 }
               },
-              "queryRef": "dim_pais.no_pais",
-              "nativeQueryRef": "no_pais",
+              "queryRef": "dim_pais.no_pais_curto",
+              "nativeQueryRef": "no_pais_curto",
               "active": true
             }
           ]
@@ -381,7 +381,7 @@
                 "Entity": "dim_pais"
               }
             },
-            "Property": "no_pais"
+            "Property": "no_pais_curto"
           }
         },
         "type": "TopN",
@@ -414,7 +414,7 @@
                               "Source": "d"
                             }
                           },
-                          "Property": "no_pais"
+                          "Property": "no_pais_curto"
                         },
                         "Name": "field"
                       }
@@ -458,7 +458,7 @@
                             "Source": "d"
                           }
                         },
-                        "Property": "no_pais"
+                        "Property": "no_pais_curto"
                       }
                     }
                   ],

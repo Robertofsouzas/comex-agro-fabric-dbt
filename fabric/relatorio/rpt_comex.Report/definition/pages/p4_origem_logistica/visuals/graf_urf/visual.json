@@ -23,11 +23,11 @@
                       "Entity": "dim_urf"
                     }
                   },
-                  "Property": "no_urf"
+                  "Property": "no_urf_curto"
                 }
               },
-              "queryRef": "dim_urf.no_urf",
-              "nativeQueryRef": "no_urf",
+              "queryRef": "dim_urf.no_urf_curto",
+              "nativeQueryRef": "no_urf_curto",
               "active": true
             }
           ]

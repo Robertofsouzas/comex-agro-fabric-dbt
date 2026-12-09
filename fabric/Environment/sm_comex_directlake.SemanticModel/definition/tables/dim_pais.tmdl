@@ -14,6 +14,12 @@ table dim_pais
 		summarizeBy: none
 		sourceColumn: no_pais
 
+	column no_pais_curto
+		dataType: string
+		lineageTag: 25a88995-504f-4abb-b51d-b7fdce47792e
+		summarizeBy: none
+		sourceColumn: no_pais_curto
+
 	partition dim_pais = entity
 		mode: directLake
 		source
