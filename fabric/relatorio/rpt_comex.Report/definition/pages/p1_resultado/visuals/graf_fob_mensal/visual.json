@@ -10,7 +10,7 @@
     "tabOrder": 0
   },
   "visual": {
-    "visualType": "columnChart",
+    "visualType": "lineClusteredColumnComboChart",
     "query": {
       "queryState": {
         "Category": {
@@ -33,6 +33,24 @@
           ]
         },
         "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_exportacao"
+                    }
+                  },
+                  "Property": "FOB Melhor Mês"
+                }
+              },
+              "queryRef": "fct_exportacao.FOB Melhor Mês",
+              "nativeQueryRef": "FOB Melhor Mês"
+            }
+          ]
+        },
+        "Y2": {
           "projections": [
             {
               "field": {
@@ -154,36 +172,31 @@
       ],
       "dataPoint": [
         {
-          "properties": {}
-        },
-        {
           "properties": {
             "fill": {
               "solid": {
                 "color": {
                   "expr": {
-                    "Measure": {
-                      "Expression": {
-                        "SourceRef": {
-                          "Schema": "extension",
-                          "Entity": "fct_exportacao"
-                        }
-                      },
-                      "Property": "Cor Destaque Mês"
+                    "Literal": {
+                      "Value": "'#D8F3DC'"
                     }
                   }
                 }
               }
             }
-          },
-          "selector": {
-            "data": [
-              {
-                "dataViewWildcard": {
-                  "matchingOption": 1
+          }
+        }
+      ],
+      "secondaryValueAxis": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
-            ]
+            }
           }
         }
       ]

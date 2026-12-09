@@ -64,6 +64,12 @@ table fct_exportacao
 		displayFolder: 3 Contexto
 		lineageTag: 44e8415c-3c4b-4050-995b-7d4b06fd165c
 
+	/// FOB do melhor mês do ano selecionado (só ele tem valor; os demais meses ficam em branco). Usado como coluna de destaque no gráfico mensal (combo linha + coluna).
+	measure 'FOB Melhor Mês' = VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano])) VAR vMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel), [Valor FOB]) RETURN IF([Valor FOB] = vMax, [Valor FOB])
+		formatString: "US$"#,0.00
+		displayFolder: 1 Valor
+		lineageTag: 12700c7a-17f2-4b12-846b-8e96c7407287
+
 	column ano_mes
 		dataType: string
 		isHidden

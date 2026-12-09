@@ -39,11 +39,6 @@
           "name": "Cor Destaque URF",
           "dataType": "Text",
           "expression": "VAR vMax = MAXX(ALLSELECTED(dim_urf[no_urf]), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
-        },
-        {
-          "name": "Cor Destaque Mês",
-          "dataType": "Text",
-          "expression": "VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano]))\nVAR vMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
         }
       ]
     }
