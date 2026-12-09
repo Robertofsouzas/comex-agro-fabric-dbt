@@ -87,6 +87,40 @@ table fct_exportacao
 		displayFolder: 2 Comparação
 		lineageTag: ef617f27-2d70-4939-8d31-615669d376a5
 
+	/// Peso total no mesmo período do ano anterior.
+	measure 'Peso Ano Anterior' = CALCULATE([Peso Total (kg)], SAMEPERIODLASTYEAR(dim_mes[dt_mes]))
+		formatString: #,0
+		displayFolder: 2 Comparação
+		lineageTag: 6bdf57a8-bc21-456f-8479-550c8fd104ec
+
+	/// Variação percentual do peso total em relação ao mesmo período do ano anterior.
+	measure 'Variação YoY Peso' = DIVIDE([Peso Total (kg)] - [Peso Ano Anterior], [Peso Ano Anterior])
+		formatString: 0.0%
+		displayFolder: 2 Comparação
+		lineageTag: 9529c38a-04af-47cc-af97-323415554e3c
+
+	/// Preço médio no mesmo período do ano anterior.
+	measure 'Preço Médio Ano Anterior' = CALCULATE([Preço Médio US$/kg], SAMEPERIODLASTYEAR(dim_mes[dt_mes]))
+		formatString: "US$"#,0.00
+		displayFolder: 2 Comparação
+		lineageTag: 5b953acb-6411-4556-9f7e-3ee46f3f3421
+
+	/// Variação percentual do preço médio em relação ao mesmo período do ano anterior.
+	measure 'Variação YoY Preço Médio' = DIVIDE([Preço Médio US$/kg] - [Preço Médio Ano Anterior], [Preço Médio Ano Anterior])
+		formatString: 0.0%
+		displayFolder: 2 Comparação
+		lineageTag: 6f6f3f78-920d-4a0e-aead-a3cc2b9ce252
+
+	/// Variação YoY do peso dinâmica: acompanha o ano do filtro (2024 → "▼ -4% em 2024 vs 2023").
+	measure 'Texto YoY Peso' = VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano])) VAR yoy = CALCULATE([Variação YoY Peso], dim_mes[ano] = anoSel) VAR ate = [Dados até] VAR anoDados = VALUE(LEFT(ate, 4)) VAR mesDados = VALUE(RIGHT(ate, 2)) VAR mesAbrev = SWITCH(mesDados, 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", 12, "dez") VAR vsTexto = IF(anoSel = anoDados && mesDados < 12, "jan–" & mesAbrev & "/" & FORMAT(anoDados - 1, "0"), FORMAT(anoSel - 1, "0")) VAR seta = IF(yoy >= 0, "▲ ", "▼ ") RETURN IF(ISBLANK(yoy), "Sem dados do ano anterior para " & anoSel, seta & FORMAT(yoy, "+0%;-0%") & " em " & anoSel & " vs " & vsTexto)
+		displayFolder: 3 Contexto
+		lineageTag: b8bf3734-07ee-4efb-89c0-e733b9377a29
+
+	/// Variação YoY do preço médio dinâmica: acompanha o ano do filtro (2024 → "▼ -1% em 2024 vs 2023").
+	measure 'Texto YoY Preço Médio' = VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano])) VAR yoy = CALCULATE([Variação YoY Preço Médio], dim_mes[ano] = anoSel) VAR ate = [Dados até] VAR anoDados = VALUE(LEFT(ate, 4)) VAR mesDados = VALUE(RIGHT(ate, 2)) VAR mesAbrev = SWITCH(mesDados, 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", 12, "dez") VAR vsTexto = IF(anoSel = anoDados && mesDados < 12, "jan–" & mesAbrev & "/" & FORMAT(anoDados - 1, "0"), FORMAT(anoSel - 1, "0")) VAR seta = IF(yoy >= 0, "▲ ", "▼ ") RETURN IF(ISBLANK(yoy), "Sem dados do ano anterior para " & anoSel, seta & FORMAT(yoy, "+0%;-0%") & " em " & anoSel & " vs " & vsTexto)
+		displayFolder: 3 Contexto
+		lineageTag: ec6b702b-6cdc-4491-b4fb-0d6b4eb25bde
+
 	column ano_mes
 		dataType: string
 		isHidden

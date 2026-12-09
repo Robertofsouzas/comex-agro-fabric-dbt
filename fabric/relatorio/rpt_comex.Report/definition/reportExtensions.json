@@ -49,6 +49,16 @@
           "name": "Cor Variação",
           "dataType": "Text",
           "expression": "IF([Variação FOB YoY (Bi)] < 0, \"#C0392B\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor YoY Peso",
+          "dataType": "Text",
+          "expression": "VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano]))\nVAR yoy = CALCULATE([Variação YoY Peso], dim_mes[ano] = anoSel)\nRETURN IF(yoy < 0, \"#C0392B\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor YoY Preço Médio",
+          "dataType": "Text",
+          "expression": "VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano]))\nVAR yoy = CALCULATE([Variação YoY Preço Médio], dim_mes[ano] = anoSel)\nRETURN IF(yoy < 0, \"#C0392B\", \"#2D6A4F\")"
         }
       ]
     }
