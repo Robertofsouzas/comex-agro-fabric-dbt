@@ -10,7 +10,7 @@
     "tabOrder": 0
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "barChart",
     "query": {
       "queryState": {
         "Category": {
@@ -23,11 +23,11 @@
                       "Entity": "dim_mes"
                     }
                   },
-                  "Property": "dt_mes"
+                  "Property": "ano"
                 }
               },
-              "queryRef": "dim_mes.dt_mes",
-              "nativeQueryRef": "dt_mes",
+              "queryRef": "dim_mes.ano",
+              "nativeQueryRef": "ano",
               "active": true
             }
           ]
@@ -61,7 +61,7 @@
                     "Entity": "dim_mes"
                   }
                 },
-                "Property": "dt_mes"
+                "Property": "ano"
               }
             },
             "direction": "Ascending"
@@ -135,6 +135,13 @@
                   "Value": "false"
                 }
               }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "'false'"
+                }
+              }
             }
           }
         }
@@ -146,6 +153,72 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dataPoint": [
+        {
+          "properties": {}
+        },
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Schema": "extension",
+                          "Entity": "fct_exportacao"
+                        }
+                      },
+                      "Property": "Cor Destaque Preço"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "'true'"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1B4332'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }
@@ -167,7 +240,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Preço médio (US$/kg) por mês'"
+                  "Value": "'Preço médio (US$/kg) por ano'"
                 }
               }
             },
