@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "VariableLibrary",
+    "displayName": "vl_comex",
+    "description": "Valores por ambiente que o pipeline consulta para achar o Warehouse, o dbt job e o endpoint SQL do próprio workspace. Cada ambiente ativa o seu conjunto; o padrão é inválido de propósito."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7124893c-2ca3-b1cf-46f8-f0f5ecba2d1f"
+  }
+}

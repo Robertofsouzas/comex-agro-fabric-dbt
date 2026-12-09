@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Warehouse",
+    "displayName": "wh_comex",
+    "description": "Camadas silver e gold, montadas pelo dbt em T-SQL: silver limpa e confere os totais; gold traz o modelo estrela para análise. Diferencia maiúsculas de minúsculas."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1c588734-ac0a-bad4-4258-cef529a8fbc7"
+  }
+}

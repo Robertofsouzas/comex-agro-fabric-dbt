@@ -1,0 +1,24 @@
+relationship 9fc65993-1e74-4a68-b9a2-c4bb7172708d
+	fromColumn: fct_exportacao.ano_mes
+	toColumn: dim_mes.ano_mes
+
+relationship 2e45445b-5ad0-478f-884a-875aa6c5f629
+	fromColumn: fct_exportacao.co_ncm
+	toColumn: dim_produto.co_ncm
+
+relationship abb0bc20-895b-4bee-a869-c469acd86eb8
+	fromColumn: fct_exportacao.co_pais
+	toColumn: dim_pais.co_pais
+
+relationship 1742087c-44c8-400f-906c-7d8abe072f56
+	fromColumn: fct_exportacao.co_uf
+	toColumn: dim_uf.co_uf
+
+relationship 4efb1250-17d0-409b-8c64-4090c3eb52fd
+	fromColumn: fct_exportacao.co_via
+	toColumn: dim_via.co_via
+
+relationship c5a81c9c-8b06-49b9-bc3b-4746fc8ddc87
+	fromColumn: fct_exportacao.co_urf
+	toColumn: dim_urf.co_urf
+

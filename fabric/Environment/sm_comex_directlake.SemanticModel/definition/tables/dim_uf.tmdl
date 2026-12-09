@@ -1,0 +1,29 @@
+table dim_uf
+	lineageTag: ac83fe94-4651-4ab8-852b-432e061e2deb
+
+	column co_uf
+		dataType: string
+		isKey
+		lineageTag: 02e692f8-d3e5-49bf-b942-5cee554a1dad
+		summarizeBy: none
+		sourceColumn: co_uf
+
+	column sg_uf
+		dataType: string
+		lineageTag: a6bb3b0a-c621-43b0-a878-7483d3d4f36a
+		summarizeBy: none
+		sourceColumn: sg_uf
+
+	column no_uf
+		dataType: string
+		lineageTag: be236618-b8a7-40ee-bded-4bac026c2a4b
+		summarizeBy: none
+		sourceColumn: no_uf
+
+	partition dim_uf = entity
+		mode: directLake
+		source
+			entityName: dim_uf
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_comex'
+
