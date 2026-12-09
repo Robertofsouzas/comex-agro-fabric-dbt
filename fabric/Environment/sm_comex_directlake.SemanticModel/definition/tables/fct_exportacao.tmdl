@@ -59,6 +59,11 @@ table fct_exportacao
 		displayFolder: 3 Contexto
 		lineageTag: 7040a65f-3802-4494-93b4-6b5b3ee4a10d
 
+	/// Melhor mês do ano selecionado (legenda do gráfico mensal): "Melhor mês: mai/2025 · US$ 14,2 Bi".
+	measure 'Texto Melhor Mês' = VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano])) VAR vMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel), [Valor FOB]) VAR mesMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel && [Valor FOB] = vMax), dim_mes[dt_mes]) VAR mesNum = MONTH(mesMax) VAR mesAbrev = SWITCH(mesNum, 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", 12, "dez") RETURN "Melhor mês: " & mesAbrev & "/" & YEAR(mesMax) & " · US$ " & FORMAT(DIVIDE(vMax, 1000000000), "#,0.0") & " Bi"
+		displayFolder: 3 Contexto
+		lineageTag: 44e8415c-3c4b-4050-995b-7d4b06fd165c
+
 	column ano_mes
 		dataType: string
 		isHidden
