@@ -44,6 +44,11 @@
           "name": "Cor YoY",
           "dataType": "Text",
           "expression": "VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano]))\nVAR yoy = CALCULATE([Variação YoY], dim_mes[ano] = anoSel)\nRETURN IF(yoy < 0, \"#C0392B\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor Variação",
+          "dataType": "Text",
+          "expression": "IF([Variação FOB YoY (Bi)] < 0, \"#C0392B\", \"#2D6A4F\")"
         }
       ]
     }

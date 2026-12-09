@@ -75,6 +75,18 @@ table fct_exportacao
 		displayFolder: 3 Contexto
 		lineageTag: dcb2301d-77ea-4de4-bfea-6702b2c480a7
 
+	/// Variação do valor FOB em bilhões vs o mesmo período do ano anterior, para o ano selecionado (dinâmico: acompanha o filtro de ano). Usado na decomposição (Top 10 produtos/países que mais mudaram). Retorna em branco para 2022 (sem ano anterior).
+	measure 'Variação FOB YoY (Bi)' = VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano])) VAR vAtual = CALCULATE([Valor FOB], dim_mes[ano] = anoSel) VAR vAnt = CALCULATE([Valor FOB Ano Anterior], dim_mes[ano] = anoSel) RETURN IF(ISBLANK(vAnt), BLANK(), DIVIDE(vAtual - vAnt, 1000000000))
+		formatString: "US$"#,0.0
+		displayFolder: 2 Comparação
+		lineageTag: 6c7170eb-77be-474e-aac1-544544615a3e
+
+	/// Módulo da variação YoY em bilhões (para ordenar o Top 10 da decomposição pelo maior impacto, positivo ou negativo).
+	measure 'Variação FOB YoY (Bi) Abs' = ABS([Variação FOB YoY (Bi)])
+		formatString: "US$"#,0.0
+		displayFolder: 2 Comparação
+		lineageTag: ef617f27-2d70-4939-8d31-615669d376a5
+
 	column ano_mes
 		dataType: string
 		isHidden

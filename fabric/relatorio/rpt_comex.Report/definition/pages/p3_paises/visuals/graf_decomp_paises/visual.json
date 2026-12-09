@@ -1,6 +1,6 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.13.0/schema.json",
-  "name": "tab_paises",
+  "name": "graf_decomp_paises",
   "position": {
     "x": 784,
     "y": 120,
@@ -10,10 +10,10 @@
     "tabOrder": 0
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "barChart",
     "query": {
       "queryState": {
-        "Values": {
+        "Category": {
           "projections": [
             {
               "field": {
@@ -28,8 +28,12 @@
               },
               "queryRef": "dim_pais.no_pais",
               "nativeQueryRef": "no_pais",
-              "displayName": "País"
-            },
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
             {
               "field": {
                 "Measure": {
@@ -38,13 +42,11 @@
                       "Entity": "fct_exportacao"
                     }
                   },
-                  "Property": "Valor FOB (Bi)"
+                  "Property": "Variação FOB YoY (Bi)"
                 }
               },
-              "queryRef": "fct_exportacao.Valor FOB (Bi)",
-              "nativeQueryRef": "Valor FOB (Bi)",
-              "displayName": "Valor FOB (US$ Bi)",
-              "format": "\"US$\"#,0\" Bi\""
+              "queryRef": "fct_exportacao.Variação FOB YoY (Bi)",
+              "nativeQueryRef": "Variação FOB YoY (Bi)"
             }
           ]
         }
@@ -59,7 +61,7 @@
                     "Entity": "fct_exportacao"
                   }
                 },
-                "Property": "Valor FOB (Bi)"
+                "Property": "Variação FOB YoY (Bi) Abs"
               }
             },
             "direction": "Descending"
@@ -68,10 +70,10 @@
       }
     },
     "objects": {
-      "columnHeaders": [
+      "categoryAxis": [
         {
           "properties": {
-            "fontColor": {
+            "labelColor": {
               "solid": {
                 "color": {
                   "expr": {
@@ -82,12 +84,32 @@
                 }
               }
             },
-            "backColor": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "labelColor": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#52796F'"
                     }
                   }
                 }
@@ -96,77 +118,63 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
+                }
+              }
+            },
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "gridlineShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }
           }
         }
       ],
-      "values": [
+      "legend": [
         {
           "properties": {
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1E2A22'"
-                    }
-                  }
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             },
-            "backColor": {
+            "color": {
               "solid": {
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#FFFFFF'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontColorPrimary": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1E2A22'"
-                    }
-                  }
-                }
-              }
-            },
-            "backColorPrimary": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontColorSecondary": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1E2A22'"
-                    }
-                  }
-                }
-              }
-            },
-            "backColorSecondary": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#FFFFFF'"
+                      "Value": "'#1B4332'"
                     }
                   }
                 }
@@ -175,48 +183,45 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "10D"
+                  "Value": "9D"
                 }
               }
             }
           }
         }
       ],
-      "grid": [
+      "dataPoint": [
+        {
+          "properties": {}
+        },
         {
           "properties": {
-            "gridVertical": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "gridHorizontal": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "outlineColor": {
+            "fill": {
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#D8F3DC'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Schema": "extension",
+                          "Entity": "fct_exportacao"
+                        }
+                      },
+                      "Property": "Cor Variação"
                     }
                   }
                 }
               }
-            },
-            "rowPadding": {
-              "expr": {
-                "Literal": {
-                  "Value": "4D"
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
                 }
               }
-            }
+            ]
           }
         }
       ]
@@ -235,7 +240,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top 10 países por valor FOB'"
+                  "Value": "'Decomposição da variação YoY por país (US$ Bi)'"
                 }
               }
             },
@@ -368,7 +373,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "f8e4ba43-d7c7-4a79-9c27-830b5e343604",
+        "name": "38c01de4-1fdd-4015-9d30-329f53333767",
         "field": {
           "Column": {
             "Expression": {
@@ -424,7 +429,7 @@
                                 "Source": "f"
                               }
                             },
-                            "Property": "Valor FOB"
+                            "Property": "Variação FOB YoY (Bi) Abs"
                           }
                         }
                       }
