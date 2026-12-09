@@ -30,5 +30,12 @@
         }
       }
     ]
-  }
+  },
+  "visualInteractions": [
+    {
+      "source": "filtro_ano",
+      "target": "graf_yoy",
+      "type": "NoFilter"
+    }
+  ]
 }

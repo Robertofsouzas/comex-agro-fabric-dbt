@@ -41,8 +41,14 @@
               "solid": {
                 "color": {
                   "expr": {
-                    "Literal": {
-                      "Value": "'#2D6A4F'"
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Schema": "extension",
+                          "Entity": "fct_exportacao"
+                        }
+                      },
+                      "Property": "Cor YoY"
                     }
                   }
                 }
