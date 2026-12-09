@@ -60,15 +60,20 @@ table fct_exportacao
 		lineageTag: 7040a65f-3802-4494-93b4-6b5b3ee4a10d
 
 	/// Melhor mês do ano selecionado (legenda do gráfico mensal): "Melhor mês: mai/2025 · US$ 14,2 Bi".
-	measure 'Texto Melhor Mês' = VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano])) VAR vMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel), [Valor FOB]) VAR mesMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel && [Valor FOB] = vMax), dim_mes[dt_mes]) VAR mesNum = MONTH(mesMax) VAR mesAbrev = SWITCH(mesNum, 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", 12, "dez") RETURN "Melhor mês: " & mesAbrev & "/" & YEAR(mesMax) & " · US$ " & FORMAT(DIVIDE(vMax, 1000000000), "#,0.0") & " Bi"
+	measure 'Texto Melhor Mês' = VAR anoSel = SELECTEDVALUE(dim_mes[ano]) VAR vFobAnoMax = MAXX(ALL(dim_mes[ano]), [Valor FOB]) VAR anoMelhor = MAXX(FILTER(ALL(dim_mes[ano]), [Valor FOB] = vFobAnoMax), dim_mes[ano]) VAR vMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel), [Valor FOB]) VAR mesMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel && [Valor FOB] = vMax), dim_mes[dt_mes]) VAR mesNum = MONTH(mesMax) VAR mesAbrev = SWITCH(mesNum, 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", 12, "dez") RETURN IF(ISBLANK(anoSel), "Melhor ano: " & anoMelhor & " · US$ " & FORMAT(DIVIDE(vFobAnoMax, 1000000000), "#,0.0") & " Bi", "Melhor mês: " & mesAbrev & "/" & anoSel & " · US$ " & FORMAT(DIVIDE(vMax, 1000000000), "#,0.0") & " Bi")
 		displayFolder: 3 Contexto
 		lineageTag: 44e8415c-3c4b-4050-995b-7d4b06fd165c
 
 	/// FOB do melhor mês do ano selecionado (só ele tem valor; os demais meses ficam em branco). Usado como coluna de destaque no gráfico mensal (combo linha + coluna).
-	measure 'FOB Melhor Mês' = VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano])) VAR vMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel), [Valor FOB]) RETURN IF([Valor FOB] = vMax, [Valor FOB])
+	measure 'FOB Melhor Mês' = VAR anoSel = SELECTEDVALUE(dim_mes[ano]) VAR vMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel), [Valor FOB]) RETURN IF(NOT ISBLANK(anoSel) && [Valor FOB] = vMax, [Valor FOB])
 		formatString: "US$"#,0.00
 		displayFolder: 1 Valor
 		lineageTag: 12700c7a-17f2-4b12-846b-8e96c7407287
+
+	/// Título dinâmico do gráfico mensal: com ano filtrado mostra o melhor mês; sem filtro, o melhor ano.
+	measure 'Título Mensal' = VAR anoSel = SELECTEDVALUE(dim_mes[ano]) VAR vFobAnoMax = MAXX(ALL(dim_mes[ano]), [Valor FOB]) VAR anoMelhor = MAXX(FILTER(ALL(dim_mes[ano]), [Valor FOB] = vFobAnoMax), dim_mes[ano]) VAR vMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel), [Valor FOB]) VAR mesMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel && [Valor FOB] = vMax), dim_mes[dt_mes]) VAR mesNum = MONTH(mesMax) VAR mesAbrev = SWITCH(mesNum, 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", 12, "dez") RETURN IF(ISBLANK(anoSel), "Valor FOB por mês (US$) · Melhor ano: " & anoMelhor, "Valor FOB por mês (US$) · Melhor mês: " & mesAbrev & "/" & anoSel)
+		displayFolder: 3 Contexto
+		lineageTag: dcb2301d-77ea-4de4-bfea-6702b2c480a7
 
 	column ano_mes
 		dataType: string

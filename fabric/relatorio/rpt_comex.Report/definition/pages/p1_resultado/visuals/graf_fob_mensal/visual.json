@@ -214,8 +214,13 @@
             },
             "text": {
               "expr": {
-                "Literal": {
-                  "Value": "'Valor FOB por mês (US$)'"
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_exportacao"
+                    }
+                  },
+                  "Property": "Título Mensal"
                 }
               }
             },
