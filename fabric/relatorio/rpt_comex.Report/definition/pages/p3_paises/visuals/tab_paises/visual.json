@@ -44,7 +44,7 @@
               "queryRef": "fct_exportacao.Valor FOB",
               "nativeQueryRef": "Valor FOB",
               "displayName": "Valor FOB (US$ Bi)",
-              "format": "\"US$\"#,0.0,,,\" Bi\""
+              "format": "\"US$\"#,0,,,\" Bi\""
             }
           ]
         }
