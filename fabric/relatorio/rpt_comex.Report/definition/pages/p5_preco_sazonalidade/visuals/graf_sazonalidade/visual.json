@@ -49,6 +49,25 @@
               "nativeQueryRef": "Valor FOB"
             }
           ]
+        },
+        "Legend": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_mes"
+                    }
+                  },
+                  "Property": "ano"
+                }
+              },
+              "queryRef": "dim_mes.ano",
+              "nativeQueryRef": "ano",
+              "active": true
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -135,13 +154,6 @@
                   "Value": "false"
                 }
               }
-            },
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
             }
           }
         }
@@ -152,7 +164,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "'true'"
                 }
               }
             }
@@ -165,25 +177,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1B4332'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "9D"
+                  "Value": "'false'"
                 }
               }
             }

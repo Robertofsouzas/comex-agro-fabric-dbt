@@ -10,7 +10,7 @@
     "tabOrder": 0
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "lineClusteredColumnComboChart",
     "query": {
       "queryState": {
         "Category": {
@@ -33,6 +33,24 @@
           ]
         },
         "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fct_exportacao"
+                    }
+                  },
+                  "Property": "Preço Melhor Ano"
+                }
+              },
+              "queryRef": "fct_exportacao.Preço Melhor Ano",
+              "nativeQueryRef": "Preço Melhor Ano"
+            }
+          ]
+        },
+        "Y2": {
           "projections": [
             {
               "field": {
@@ -146,6 +164,36 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#D9D9D9'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "secondaryValueAxis": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "'false'"
                 }
               }
             }

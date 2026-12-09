@@ -126,6 +126,12 @@ table fct_exportacao
 		displayFolder: 3 Contexto
 		lineageTag: 3dcea5cc-2735-42a7-89dc-739b8f1ef8b5
 
+	/// Preço médio só nos meses do ano de maior preço médio anual (2022, US$ 0,68/kg); em branco nos demais meses. Coluna de destaque do gráfico de preço (p5).
+	measure 'Preço Melhor Ano' = VAR vPrecoMax = MAXX(ALL(dim_mes[ano]), [Preço Médio US$/kg]) VAR anoMelhor = MAXX(FILTER(ALL(dim_mes[ano]), [Preço Médio US$/kg] = vPrecoMax), dim_mes[ano]) RETURN IF(SELECTEDVALUE(dim_mes[ano]) = anoMelhor, [Preço Médio US$/kg])
+		formatString: "US$"#,0.00
+		displayFolder: 1 Valor
+		lineageTag: ffc6fc20-de4f-4fcb-a5ba-d8335b10e34c
+
 	column ano_mes
 		dataType: string
 		isHidden
