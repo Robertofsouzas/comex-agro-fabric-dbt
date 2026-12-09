@@ -233,7 +233,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Decomposição da variação YoY por produto (US$ Bi)'"
+                  "Value": "'Variação YoY por produto (US$ Bi)'"
                 }
               }
             },
