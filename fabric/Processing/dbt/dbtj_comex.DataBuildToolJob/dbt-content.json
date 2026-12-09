@@ -1,7 +1,7 @@
 {
   "project": {
     "projectType": "GitHub",
-    "branch": "trabalho",
+    "branch": "main",
     "folderPath": "",
     "externalReferences": {
       "connection": "f7f55453-a338-456b-9ee1-386c6d852604"
@@ -15,9 +15,9 @@
       "properties": {
         "type": "DataWarehouse",
         "typeProperties": {
-          "workspaceId": "018b610e-0a60-452a-bde2-85007cf4168e",
-          "artifactId": "29a8fbc7-cef5-4258-bad4-ac0a1c588734",
-          "endPoint": "bymztxakk5putfoa6y5ch7ea3y-bzqywalabivelppcquahz5awry.datawarehouse.fabric.microsoft.com"
+          "workspaceId": "ee319dda-f965-48ed-9e48-254766fbba15",
+          "artifactId": "a5062a91-c226-4084-8f81-04b0bb55b0c4",
+          "endPoint": "bymztxakk5putfoa6y5ch7ea3y-3kotd3tf7hwurhsievdwn652cu.datawarehouse.fabric.microsoft.com"
         }
       }
     }

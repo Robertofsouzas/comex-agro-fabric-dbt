@@ -1,87 +1,107 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 520" width="100%" role="img" aria-labelledby="t d">
-  <title id="t">Estrutura do repositório comex-agro-fabric-dbt</title>
-  <desc id="d">Estrutura por domínios: .github (CI/CD), ci (profiles dummy), fabric (itens Fabric), macros, models (silver/gold), seeds, tests, tools, dbt_project.yml, READMEs.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 790" width="100%" role="img" aria-labelledby="t d">
+  <title id="t">Arquitetura de pastas do repositório</title>
+  <desc id="d">Estrutura do repositório comex-agro-fabric-dbt por domínio Fabric.</desc>
   <defs>
-    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    <marker id="arB" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    <marker id="arO" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#f97316"/></marker>
+    <marker id="arP" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#8b5cf6"/></marker>
+    <marker id="arG" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#eab308"/></marker>
+    <marker id="arR" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+    <marker id="arGr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#22c55e"/></marker>
   </defs>
-
-  <!-- Fundo branco -->
-  <rect width="1280" height="520" rx="18" fill="#ffffff"/>
-  <rect x=".5" y=".5" width="1279" height="519" rx="18" fill="none" stroke="#e5e7eb"/>
-
-  <text x="40" y="36" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" letter-spacing=".22em" fill="#2563eb" font-weight="700">ESTRUTURA DO REPOSITÓRIO · DOMÍNIOS FABRIC</text>
-  <text x="40" y="74" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="30" fill="#111827" font-weight="700">Arquitetura de pastas</text>
-  <text x="40" y="98" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#4b5563">Organização alinhada aos tipos de item do Fabric: Processing, Storage, Visualization, Environment, mais apoio.</text>
-
-  <!-- Raiz -->
-  <rect x="520" y="120" width="240" height="60" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="2"/>
-  <text x="540" y="154" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">comex-agro-fabric-dbt</text>
-  <text x="540" y="172" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Raiz do repositório público (portfólio)</text>
-
-  <!-- Setas para 6 domínios -->
-  <path d="M520 180 Q 300 200 150 200" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <path d="M520 180 Q 300 260 150 260" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <path d="M520 180 Q 300 320 150 320" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <path d="M760 180 Q 900 200 1100 200" stroke="#eab308" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <path d="M760 180 Q 900 260 1100 260" stroke="#eab308" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-  <path d="M760 180 Q 900 320 1100 320" stroke="#eab308" stroke-width="2" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Domínio 1: .github (CI/CD) -->
-  <rect x="40" y="150" width="250" height="220" rx="16" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
-  <text x="60" y="184" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">.github/workflows/</text>
-  <text x="60" y="202" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Automação CI/CD</text>
-  <rect x="60" y="212" width="210" height="24" rx="6" fill="#ede9fe"/><circle cx="74" cy="224" r="3" fill="#8b5cf6"/><text x="82" y="228" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">validar-pr.yml</text><text x="190" y="228" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">CI: R1–R6 + dbt-parse</text>
-  <rect x="60" y="240" width="210" height="24" rx="6" fill="#ede9fe"/><circle cx="74" cy="252" r="3" fill="#8b5cf6"/><text x="82" y="256" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">implantar-prod.yml</text><text x="190" y="256" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">CD: OIDC + Deploy API</text>
-
-  <!-- Domínio 2: ci/ -->
-  <rect x="40" y="380" width="250" height="120" rx="16" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
-  <text x="60" y="414" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">ci/</text>
-  <text x="60" y="432" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Perfil dbt dummy</text>
-  <rect x="60" y="442" width="210" height="24" rx="6" fill="#ede9fe"/><circle cx="74" cy="454" r="3" fill="#8b5cf6"/><text x="82" y="458" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">profiles.yml</text><text x="190" y="458" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">dbt parse sem banco</text>
-
-  <!-- Domínio 3: fabric/ (itens Fabric) -->
-  <rect x="40" y="210" width="250" height="160" rx="16" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
-  <text x="60" y="244" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">fabric/</text>
-  <text x="60" y="262" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Itens Fabric (exportados pela API)</text>
-  <rect x="60" y="272" width="210" height="24" rx="6" fill="#f0f9ff"/><circle cx="74" cy="284" r="3" fill="#0ea5e9"/><text x="82" y="288" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">Processing/Pipelines/pl_comex_carga/</text>
-  <rect x="60" y="300" width="210" height="24" rx="6" fill="#f0f9ff"/><circle cx="74" cy="312" r="3" fill="#0ea5e9"/><text x="82" y="316" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">VariableLibrary/vl_comex/</text>
-  <rect x="60" y="328" width="210" height="24" rx="6" fill="#f0f9ff"/><circle cx="74" cy="340" r="3" fill="#0ea5e9"/><text x="82" y="344" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">Storage/Lakehouses/lh_comex/</text>
-
-  <!-- Domínio 4: models/ -->
-  <rect x="450" y="350" width="380" height="250" rx="16" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
-  <text x="470" y="384" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">models/</text>
-  <text x="470" y="402" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Camadas Silver + Gold (dbt)</text>
-  <rect x="470" y="412" width="340" height="24" rx="6" fill="#fefce8"/><circle cx="484" cy="424" r="3" fill="#eab308"/><text x="492" y="428" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">fontes.yml</text><text x="660" y="428" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Sources (Bronze)</text>
-  <rect x="470" y="440" width="340" height="24" rx="6" fill="#fefce8"/><circle cx="484" cy="452" r="3" fill="#eab308"/><text x="492" y="456" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">silver/ + _silver.yml</text><text x="660" y="456" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Views limpas + testes</text>
-  <rect x="470" y="468" width="340" height="24" rx="6" fill="#fefce8"/><circle cx="484" cy="480" r="3" fill="#eab308"/><text x="492" y="484" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">gold/ + _gold.yml</text><text x="660" y="484" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Modelo estrela + testes</text>
-  <rect x="470" y="496" width="340" height="24" rx="6" fill="#fefce8"/><circle cx="484" cy="508" r="3" fill="#eab308"/><text x="492" y="512" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">dbt_project.yml</text><text x="660" y="512" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Configuração do projeto</text>
-
-  <!-- Domínio 5: seeds + tests -->
-  <rect x="850" y="150" width="390" height="200" rx="16" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
-  <text x="870" y="184" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">seeds/ · tests/</text>
-  <text x="870" y="202" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Dados estáticos + Qualidade</text>
-  <rect x="870" y="212" width="350" height="24" rx="6" fill="#fefce8"/><circle cx="884" cy="224" r="3" fill="#eab308"/><text x="892" y="228" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">seeds/capitulos_agro.csv</text><text x="1100" y="228" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Capítulos 01-24 (SH)</text>
-  <rect x="870" y="240" width="350" height="24" rx="6" fill="#fefce8"/><circle cx="884" cy="252" r="3" fill="#eab308"/><text x="892" y="256" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">tests/ (12 singulares)</text><text x="1100" y="256" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Silver 8 + Gold 4</text>
-  <rect x="870" y="268" width="350" height="24" rx="6" fill="#fefce8"/><circle cx="884" cy="280" r="3" fill="#eab308"/><text x="892" y="284" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">tests/_testes.yml</text><text x="1100" y="284" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Configuração severidade</text>
-
-  <!-- Domínio 6: tools/ -->
-  <rect x="850" y="370" width="390" height="130" rx="16" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
-  <text x="870" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">tools/</text>
-  <text x="870" y="422" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Automação e validação</text>
-  <rect x="870" y="432" width="350" height="24" rx="6" fill="#ede9fe"/><circle cx="884" cy="444" r="3" fill="#8b5cf6"/><text x="892" y="448" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">validar_repo.py</text><text x="1100" y="448" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Verificador R1–R6</text>
-  <rect x="870" y="460" width="350" height="24" rx="6" fill="#ede9fe"/><circle cx="884" cy="472" r="3" fill="#8b5cf6"/><text x="892" y="476" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">implantar.py</text><text x="1100" y="476" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Deploy via API REST</text>
-  <rect x="870" y="488" width="350" height="24" rx="6" fill="#ede9fe"/><circle cx="884" cy="500" r="3" fill="#8b5cf6"/><text x="892" y="504" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#2563eb" font-weight="700">test_*.py</text><text x="1100" y="504" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Testes unitários das ferramentas</text>
-
-  <!-- Arquivos raiz -->
-  <rect x="40" y="510" width="1200" height="20" rx="4" fill="#f3f4f6"/>
-  <circle cx="80" cy="520" r="4" fill="#8b5cf6"/><text x="90" y="524" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">.github → CI/CD</text>
-  <circle cx="280" cy="520" r="4" fill="#2563eb"/><text x="290" y="524" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">fabric → Itens do Fabric</text>
-  <circle cx="480" cy="520" r="4" fill="#eab308"/><text x="490" y="524" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">models → dbt (Silver/Gold)</text>
-  <circle cx="680" cy="520" r="4" fill="#8b5cf6"/><text x="690" y="524" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">tools → Automação</text>
-  <circle cx="880" cy="520" r="4" fill="#eab308"/><text x="890" y="524" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">seeds/tests → Dados + Qualidade</text>
-  <circle cx="1080" cy="520" r="4" fill="#f97316"/><text x="1090" y="524" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">README.md + README.en.md → Portfólio</text>
-
-  <!-- Fundo branco -->
-  <rect width="1280" height="520" rx="18" fill="#ffffff"/>
-  <rect x=".5" y=".5" width="1279" height="519" rx="18" fill="none" stroke="#e5e7eb"/>
+  <style>
+    text{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,"DejaVu Sans",sans-serif}
+    .eyebrow{font-size:12px;letter-spacing:.22em;fill:#2563eb;font-weight:700}
+    .title{font-size:32px;fill:#111827;font-weight:700}
+    .sub{font-size:14px;fill:#4b5563}
+    .cardt{font-size:15px;fill:#111827;font-weight:700}
+    .cards{font-size:11.5px;fill:#4b5563}
+    .body{font-size:12px;fill:#374151}
+    .flow{stroke-dasharray:6 6;animation:dash 1.4s linear infinite}
+    @keyframes dash{to{stroke-dashoffset:-24}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+  </style>
+  <rect width="1440" height="790" rx="18" fill="#ffffff"/>
+  <rect x=".5" y=".5" width="1439" height="789" rx="18" fill="none" stroke="#e5e7eb"/>
+  <text class="eyebrow" x="40" y="46">ESTRUTURA DO REPOSITÓRIO · DOMÍNIOS FABRIC</text>
+  <text class="title" x="40" y="88">Arquitetura de pastas</text>
+  <text class="sub" x="40" y="114">Organização alinhada aos tipos de item do Fabric: Processing, Storage, Visualization, Environment, mais apoio.</text>
+  <rect x="560" y="130" width="320" height="66" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="720" y="158" font-size="15" fill="#111827" font-weight="700" text-anchor="middle">comex-agro-fabric-dbt</text>
+  <text x="720" y="180" font-size="11.5" fill="#4b5563" text-anchor="middle">Raiz do repositório público (portfólio)</text>
+  <rect x="40" y="240" width="440" height="260" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="60" y="272" font-size="15" fill="#111827" font-weight="700">.github/workflows/</text>
+  <text x="60" y="294" font-size="11.5" fill="#4b5563">Automação CI/CD</text>
+  <circle cx="64" cy="320" r="3.5" fill="#8b5cf6"/>
+  <text x="74" y="324" font-size="12" fill="#2563eb" font-weight="700">validar-pr.yml</text>
+  <text x="74" y="343" font-size="11" fill="#4b5563">CI: R1–R6 + dbt-parse</text>
+  <circle cx="64" cy="367" r="3.5" fill="#8b5cf6"/>
+  <text x="74" y="371" font-size="12" fill="#2563eb" font-weight="700">implantar-prod.yml</text>
+  <text x="74" y="390" font-size="11" fill="#4b5563">CD: OIDC + Deploy API</text>
+  <rect x="500" y="240" width="440" height="260" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="520" y="272" font-size="15" fill="#111827" font-weight="700">fabric/</text>
+  <text x="520" y="294" font-size="11.5" fill="#4b5563">Itens Fabric (exportados pela API)</text>
+  <circle cx="524" cy="320" r="3.5" fill="#0ea5e9"/>
+  <text x="534" y="324" font-size="12" fill="#2563eb" font-weight="700">Processing/Pipelines/pl_comex_carga/</text>
+  <circle cx="524" cy="349" r="3.5" fill="#0ea5e9"/>
+  <text x="534" y="353" font-size="12" fill="#2563eb" font-weight="700">VariableLibrary/vl_comex/</text>
+  <circle cx="524" cy="378" r="3.5" fill="#0ea5e9"/>
+  <text x="534" y="382" font-size="12" fill="#2563eb" font-weight="700">Storage/Lakehouses/lh_comex/</text>
+  <rect x="960" y="240" width="440" height="260" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+  <text x="980" y="272" font-size="15" fill="#111827" font-weight="700">models/</text>
+  <text x="980" y="294" font-size="11.5" fill="#4b5563">Camadas Silver + Gold (dbt)</text>
+  <circle cx="984" cy="320" r="3.5" fill="#eab308"/>
+  <text x="994" y="324" font-size="12" fill="#2563eb" font-weight="700">fontes.yml</text>
+  <text x="994" y="343" font-size="11" fill="#4b5563">Sources (Bronze)</text>
+  <circle cx="984" cy="367" r="3.5" fill="#eab308"/>
+  <text x="994" y="371" font-size="12" fill="#2563eb" font-weight="700">silver/ + _silver.yml</text>
+  <text x="994" y="390" font-size="11" fill="#4b5563">Views limpas + testes</text>
+  <circle cx="984" cy="414" r="3.5" fill="#eab308"/>
+  <text x="994" y="418" font-size="12" fill="#2563eb" font-weight="700">gold/ + _gold.yml</text>
+  <text x="994" y="437" font-size="11" fill="#4b5563">Modelo estrela + testes</text>
+  <circle cx="984" cy="461" r="3.5" fill="#eab308"/>
+  <text x="994" y="465" font-size="12" fill="#2563eb" font-weight="700">dbt_project.yml</text>
+  <text x="994" y="484" font-size="11" fill="#4b5563">Configuração do projeto</text>
+  <rect x="40" y="520" width="440" height="200" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+  <text x="60" y="552" font-size="15" fill="#111827" font-weight="700">seeds/ · tests/</text>
+  <text x="60" y="574" font-size="11.5" fill="#4b5563">Dados estáticos + Qualidade</text>
+  <circle cx="64" cy="600" r="3.5" fill="#eab308"/>
+  <text x="74" y="604" font-size="12" fill="#2563eb" font-weight="700">seeds/capitulos_agro.csv</text>
+  <text x="74" y="623" font-size="11" fill="#4b5563">Capítulos 01-24 (SH)</text>
+  <circle cx="64" cy="647" r="3.5" fill="#eab308"/>
+  <text x="74" y="651" font-size="12" fill="#2563eb" font-weight="700">tests/ (12 singulares)</text>
+  <text x="74" y="670" font-size="11" fill="#4b5563">Silver 8 + Gold 4</text>
+  <circle cx="64" cy="694" r="3.5" fill="#eab308"/>
+  <text x="74" y="698" font-size="12" fill="#2563eb" font-weight="700">tests/_testes.yml</text>
+  <text x="74" y="717" font-size="11" fill="#4b5563">Configuração severidade</text>
+  <rect x="500" y="520" width="440" height="200" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="520" y="552" font-size="15" fill="#111827" font-weight="700">tools/</text>
+  <text x="520" y="574" font-size="11.5" fill="#4b5563">Automação e validação</text>
+  <circle cx="524" cy="600" r="3.5" fill="#8b5cf6"/>
+  <text x="534" y="604" font-size="12" fill="#2563eb" font-weight="700">validar_repo.py</text>
+  <text x="534" y="623" font-size="11" fill="#4b5563">Verificador R1–R6</text>
+  <circle cx="524" cy="647" r="3.5" fill="#8b5cf6"/>
+  <text x="534" y="651" font-size="12" fill="#2563eb" font-weight="700">implantar.py</text>
+  <text x="534" y="670" font-size="11" fill="#4b5563">Deploy via API REST</text>
+  <circle cx="524" cy="694" r="3.5" fill="#8b5cf6"/>
+  <text x="534" y="698" font-size="12" fill="#2563eb" font-weight="700">test_*.py</text>
+  <text x="534" y="717" font-size="11" fill="#4b5563">Testes unitários das ferramentas</text>
+  <rect x="960" y="520" width="440" height="200" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="980" y="552" font-size="15" fill="#111827" font-weight="700">ci/</text>
+  <text x="980" y="574" font-size="11.5" fill="#4b5563">Perfil dbt dummy</text>
+  <circle cx="984" cy="600" r="3.5" fill="#8b5cf6"/>
+  <text x="994" y="604" font-size="12" fill="#2563eb" font-weight="700">profiles.yml</text>
+  <text x="994" y="623" font-size="11" fill="#4b5563">dbt parse sem banco</text>
+  <circle cx="45.0" cy="750" r="4" fill="#8b5cf6"/>
+  <text x="55.0" y="754" font-size="11" fill="#4b5563">.github → CI/CD</text>
+  <circle cx="271.66666666666663" cy="750" r="4" fill="#2563eb"/>
+  <text x="281.66666666666663" y="754" font-size="11" fill="#4b5563">fabric → Itens do Fabric</text>
+  <circle cx="498.3333333333333" cy="750" r="4" fill="#eab308"/>
+  <text x="508.3333333333333" y="754" font-size="11" fill="#4b5563">models → dbt (Silver/Gold)</text>
+  <circle cx="725.0" cy="750" r="4" fill="#8b5cf6"/>
+  <text x="735.0" y="754" font-size="11" fill="#4b5563">tools → Automação</text>
+  <circle cx="951.6666666666666" cy="750" r="4" fill="#eab308"/>
+  <text x="961.6666666666666" y="754" font-size="11" fill="#4b5563">seeds/tests → Dados + Qualidade</text>
+  <circle cx="1178.3333333333333" cy="750" r="4" fill="#f97316"/>
+  <text x="1188.3333333333333" y="754" font-size="11" fill="#4b5563">README.md + README.en.md → Portfólio</text>
 </svg>

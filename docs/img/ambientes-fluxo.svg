@@ -1,96 +1,103 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="100%" role="img" aria-labelledby="t d">
-  <title id="t">Fluxo de mudança entre ambientes do comex-agro-fabric-dbt</title>
-  <desc id="d">Feature (branch trabalho) → Pull Request → main no GitHub → updateFromGit no dev → Pipeline de implantação → Prod (sem Git). Correções em produção voltam a nascer numa branch.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 540" width="100%" role="img" aria-labelledby="t d">
+  <title id="t">Ambientes e Promoção</title>
+  <desc id="d">Fluxo de mudança: Feature, GitHub, Dev, Implantar e Prod.</desc>
   <defs>
-    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
-    <marker id="arDot" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#f97316"/></marker>
-    <marker id="arGo" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#eab308"/></marker>
-    <marker id="arPurple" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#8b5cf6"/></marker>
+    <marker id="arB" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    <marker id="arO" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#f97316"/></marker>
+    <marker id="arP" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#8b5cf6"/></marker>
+    <marker id="arG" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#eab308"/></marker>
+    <marker id="arR" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+    <marker id="arGr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#22c55e"/></marker>
   </defs>
-
-  <!-- Fundo branco -->
-  <rect width="1280" height="420" rx="18" fill="#ffffff"/>
-  <rect x=".5" y=".5" width="1279" height="419" rx="18" fill="none" stroke="#e5e7eb"/>
-
-  <text x="40" y="36" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" letter-spacing=".22em" fill="#2563eb" font-weight="700">FLUXO DE MUDANÇA · TRÊS AMBIENTES</text>
-  <text x="40" y="74" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="30" fill="#111827" font-weight="700">Ambientes e Promoção</text>
-  <text x="40" y="98" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#4b5563">O Git guarda definições; dados são criados em cada ambiente. Prod não tem Git — só recebe pelo pipeline de implantação.</text>
-
-  <!-- Feature -->
-  <rect x="40" y="130" width="280" height="250" rx="16" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
-  <rect x="40" y="130" width="4" height="250" rx="2" fill="#0ea5e9"/>
-  <text x="60" y="158" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">FEATURE</text>
-  <text x="60" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">ws_comex_feature</text>
-  <text x="60" y="200" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">branch: <tspan fill="#0ea5e9">trabalho</tspan></text>
-  <rect x="60" y="220" width="240" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="235" r="3.5" fill="#0ea5e9"/><text x="86" y="239" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Pipeline pl_comex_carga</text>
-  <rect x="60" y="256" width="240" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="271" r="3.5" fill="#0ea5e9"/><text x="86" y="275" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Lakehouse lh_comex</text>
-  <rect x="60" y="292" width="240" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="307" r="3.5" fill="#0ea5e9"/><text x="86" y="311" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">dbt job dbtj_comex (fora do Git)</text>
-  <rect x="60" y="328" width="240" height="30" rx="8" fill="#f0f9ff"/><circle cx="74" cy="343" r="3.5" fill="#0ea5e9"/><text x="86" y="347" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">VL vl_comex (conjunto feature)</text>
-
-  <path d="M330 255 H370" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="6 6" fill="none" marker-end="url(#ar)"/>
-  <text x="330" y="242" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Pull Request</text>
-
-  <!-- GitHub PR -->
-  <rect x="380" y="180" width="200" height="150" rx="12" fill="#ede9fe" stroke="#8b5cf6"/>
-  <rect x="380" y="180" width="4" height="150" rx="2" fill="#8b5cf6"/>
-  <text x="400" y="208" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">GITHUB</text>
-  <text x="400" y="230" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Pull Request</text>
-  <text x="400" y="252" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">validar-pr.yml: R1–R6 + dbt-parse</text>
-  <text x="400" y="270" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Aprovação obrigatória</text>
-  <rect x="400" y="284" width="160" height="28" rx="6" fill="#eff6ff" stroke="#3b82f6"/>
-  <text x="412" y="301" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#1e40af" font-weight="700">Merge → main</text>
-
-  <path d="M480 305 H520" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="6 6" fill="none" marker-end="url(#ar)"/>
-
-  <!-- Dev -->
-  <rect x="530" y="130" width="280" height="250" rx="16" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
-  <rect x="530" y="130" width="4" height="250" rx="2" fill="#0ea5e9"/>
-  <text x="550" y="158" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">DEV</text>
-  <text x="550" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">ws_comex_dev</text>
-  <text x="550" y="200" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">branch: <tspan fill="#0ea5e9">main</tspan></text>
-  <rect x="550" y="220" width="240" height="30" rx="8" fill="#f0f9ff"/><circle cx="564" cy="235" r="3.5" fill="#0ea5e9"/><text x="576" y="239" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">updateFromGit (main)</text>
-  <rect x="550" y="256" width="240" height="30" rx="8" fill="#f0f9ff"/><circle cx="564" cy="271" r="3.5" fill="#0ea5e9"/><text x="576" y="275" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Pipeline pl_comex_carga</text>
-  <rect x="550" y="292" width="240" height="30" rx="8" fill="#f0f9ff"/><circle cx="564" cy="307" r="3.5" fill="#0ea5e9"/><text x="576" y="311" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">dbt build (main)</text>
-  <rect x="550" y="328" width="240" height="30" rx="8" fill="#f0f9ff"/><circle cx="564" cy="343" r="3.5" fill="#0ea5e9"/><text x="576" y="347" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">VL vl_comex (conjunto dev)</text>
-
-  <path d="M820 255 H860" stroke="#f97316" stroke-width="2.4" stroke-dasharray="6 6" fill="none" marker-end="url(#arDot)"/>
-  <text x="820" y="242" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Deploy seletivo</text>
-
-  <!-- Pipeline de Implantação -->
-  <rect x="870" y="180" width="200" height="150" rx="12" fill="#fff7ed" stroke="#f97316"/>
-  <rect x="870" y="180" width="4" height="150" rx="2" fill="#f97316"/>
-  <text x="890" y="208" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">IMPLANTAR</text>
-  <text x="890" y="230" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">pl_deploy_comex</text>
-  <text x="890" y="252" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Dev → Prod</text>
-  <text x="890" y="270" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Itens: pl_comex_carga</text>
-  <rect x="890" y="284" width="160" height="28" rx="6" fill="#f0fdf4" stroke="#22c55e"/>
-  <text x="902" y="301" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#166534" font-weight="700">Aprovação + Nota</text>
-
-  <path d="M970 305 H1010" stroke="#eab308" stroke-width="2.4" stroke-dasharray="6 6" fill="none" marker-end="url(#arGo)"/>
-
-  <!-- Prod -->
-  <rect x="1020" y="130" width="220" height="250" rx="16" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
-  <rect x="1020" y="130" width="4" height="250" rx="2" fill="#eab308"/>
-  <text x="1040" y="158" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">PROD</text>
-  <text x="1040" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">ws_comex_prd</text>
-  <text x="1040" y="200" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563"><tspan fill="#eab308">sem Git</tspan></text>
-  <rect x="1040" y="220" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="235" r="3.5" fill="#eab308"/><text x="1066" y="239" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Pipeline pl_comex_carga</text>
-  <rect x="1040" y="256" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="271" r="3.5" fill="#eab308"/><text x="1066" y="275" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">dbt job dbtj_comex (fora do Git)</text>
-  <rect x="1040" y="292" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="307" r="3.5" fill="#eab308"/><text x="1066" y="311" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">WH wh_comex (fora do Git)</text>
-  <rect x="1040" y="328" width="180" height="30" rx="8" fill="#fefce8"/><circle cx="1054" cy="343" r="3.5" fill="#eab308"/><text x="1066" y="347" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">VL vl_comex (conjunto prd)</text>
-
-  <!-- Setas de retorno (correção em prod) -->
-  <path d="M1130 400 Q 640 30 380 400" stroke="#8b5cf6" stroke-width="1.5" fill="none" stroke-dasharray="4 4" marker-end="url(#arPurple)"/>
-  <text x="640" y="50" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#8b5cf6" text-anchor="middle">Correção nasce em branch → PR → Dev → Prod</text>
-
-  <!-- Legenda inferior -->
-  <rect x="40" y="390" width="1200" height="20" rx="4" fill="#f3f4f6"/>
-  <circle cx="80" cy="400" r="4" fill="#2563eb"/><text x="90" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Feature → dev via PR + Git</text>
-  <circle cx="340" cy="400" r="4" fill="#f97316"/><text x="350" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Dev → Prod via Pipeline implantação</text>
-  <circle cx="660" cy="400" r="4" fill="#eab308"/><text x="670" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Prod sem Git, dados próprios</text>
-  <circle cx="960" cy="400" r="4" fill="#8b5cf6"/><text x="970" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Correção em prod volta ao ciclo</text>
-
-  <!-- Fundo branco -->
-  <rect width="1280" height="420" rx="18" fill="#ffffff"/>
-  <rect x=".5" y=".5" width="1279" height="419" rx="18" fill="none" stroke="#e5e7eb"/>
+  <style>
+    text{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,"DejaVu Sans",sans-serif}
+    .eyebrow{font-size:12px;letter-spacing:.22em;fill:#2563eb;font-weight:700}
+    .title{font-size:32px;fill:#111827;font-weight:700}
+    .sub{font-size:14px;fill:#4b5563}
+    .cardt{font-size:15px;fill:#111827;font-weight:700}
+    .cards{font-size:11.5px;fill:#4b5563}
+    .body{font-size:12px;fill:#374151}
+    .flow{stroke-dasharray:6 6;animation:dash 1.4s linear infinite}
+    @keyframes dash{to{stroke-dashoffset:-24}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+  </style>
+  <rect width="1440" height="540" rx="18" fill="#ffffff"/>
+  <rect x=".5" y=".5" width="1439" height="539" rx="18" fill="none" stroke="#e5e7eb"/>
+  <text class="eyebrow" x="40" y="46">FLUXO DE MUDANÇA · TRÊS AMBIENTES</text>
+  <text class="title" x="40" y="88">Ambientes e Promoção</text>
+  <text class="sub" x="40" y="114">O Git guarda definições; dados são criados em cada ambiente. Prod não tem Git — só recebe pelo pipeline de implantação.</text>
+  <rect x="40" y="150" width="240" height="250" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <rect x="40" y="150" width="4" height="250" rx="2" fill="#0ea5e9"/>
+  <text x="60" y="182" font-size="14" fill="#111827" font-weight="700">FEATURE</text>
+  <text x="60" y="204" font-size="11.5" fill="#4b5563">ws_comex_feature</text>
+  <circle cx="64" cy="238" r="3.5" fill="#0ea5e9"/>
+  <text x="74" y="242" font-size="12" fill="#111827">Pipeline pl_comex_carga</text>
+  <circle cx="64" cy="267" r="3.5" fill="#0ea5e9"/>
+  <text x="74" y="271" font-size="12" fill="#111827">Lakehouse lh_comex</text>
+  <circle cx="64" cy="296" r="3.5" fill="#0ea5e9"/>
+  <text x="74" y="300" font-size="12" fill="#111827">dbt job dbtj_comex (fora do</text>
+  <text x="74" y="317" font-size="12" fill="#111827">Git)</text>
+  <circle cx="64" cy="342" r="3.5" fill="#0ea5e9"/>
+  <text x="74" y="346" font-size="12" fill="#111827">VL vl_comex (conjunto</text>
+  <text x="74" y="363" font-size="12" fill="#111827">feature)</text>
+  <text x="60" y="222" font-size="11.5" fill="#4b5563">branch: trabalho</text>
+  <text x="325" y="252" font-size="11" fill="#111827" text-anchor="middle">Pull Request</text>
+  <path d="M282 270 H368" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)" class="flow"/>
+  <rect x="370" y="185" width="140" height="180" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="386" y="215" font-size="14" fill="#111827" font-weight="700">GITHUB</text>
+  <text x="386" y="239" font-size="11.5" fill="#111827" font-weight="700">Pull Request</text>
+  <text x="386" y="262" font-size="11" fill="#4b5563">validar-pr.yml:</text>
+  <text x="386" y="278" font-size="11" fill="#4b5563">R1–R6 + dbt-parse</text>
+  <text x="386" y="300" font-size="11" fill="#4b5563">Aprovação</text>
+  <text x="386" y="316" font-size="11" fill="#4b5563">obrigatória</text>
+  <rect x="386" y="342" width="108" height="28" rx="8" fill="#ffffff" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="440" y="361" font-size="11.5" fill="#8b5cf6" font-weight="700" text-anchor="middle">Merge → main</text>
+  <path d="M512 270 H598" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)" class="flow"/>
+  <rect x="600" y="150" width="240" height="250" rx="12" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+  <rect x="600" y="150" width="4" height="250" rx="2" fill="#0ea5e9"/>
+  <text x="620" y="182" font-size="14" fill="#111827" font-weight="700">DEV</text>
+  <text x="620" y="204" font-size="11.5" fill="#4b5563">ws_comex_dev</text>
+  <circle cx="624" cy="238" r="3.5" fill="#0ea5e9"/>
+  <text x="634" y="242" font-size="12" fill="#111827">updateFromGit (main)</text>
+  <circle cx="624" cy="267" r="3.5" fill="#0ea5e9"/>
+  <text x="634" y="271" font-size="12" fill="#111827">Pipeline pl_comex_carga</text>
+  <circle cx="624" cy="296" r="3.5" fill="#0ea5e9"/>
+  <text x="634" y="300" font-size="12" fill="#111827">dbt build (main)</text>
+  <circle cx="624" cy="325" r="3.5" fill="#0ea5e9"/>
+  <text x="634" y="329" font-size="12" fill="#111827">VL vl_comex (conjunto dev)</text>
+  <text x="620" y="222" font-size="11.5" fill="#0ea5e9">branch: main</text>
+  <text x="885" y="252" font-size="11" fill="#111827" text-anchor="middle">Deploy seletivo</text>
+  <path d="M842 270 H928" stroke="#f97316" stroke-width="2.2" fill="none" marker-end="url(#arO)" class="flow"/>
+  <rect x="930" y="185" width="150" height="180" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="946" y="215" font-size="14" fill="#111827" font-weight="700">IMPLANTAR</text>
+  <text x="946" y="239" font-size="11.5" fill="#111827" font-weight="700">pl_deploy_comex</text>
+  <text x="946" y="262" font-size="11" fill="#4b5563">Dev → Prod</text>
+  <text x="946" y="284" font-size="11" fill="#4b5563">Itens:</text>
+  <text x="946" y="300" font-size="11" fill="#4b5563">pl_comex_carga</text>
+  <rect x="946" y="326" width="118" height="28" rx="8" fill="#ffffff" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="1005" y="345" font-size="11.5" fill="#166534" font-weight="700" text-anchor="middle">Aprovação + Nota</text>
+  <path d="M1082 270 H1118" stroke="#f97316" stroke-width="2.2" fill="none" marker-end="url(#arO)" class="flow"/>
+  <rect x="1120" y="150" width="280" height="250" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+  <rect x="1120" y="150" width="4" height="250" rx="2" fill="#eab308"/>
+  <text x="1140" y="182" font-size="14" fill="#111827" font-weight="700">PROD</text>
+  <text x="1140" y="204" font-size="11.5" fill="#4b5563">ws_comex_prd</text>
+  <circle cx="1144" cy="238" r="3.5" fill="#eab308"/>
+  <text x="1154" y="242" font-size="12" fill="#111827">Pipeline pl_comex_carga</text>
+  <circle cx="1144" cy="267" r="3.5" fill="#eab308"/>
+  <text x="1154" y="271" font-size="12" fill="#111827">dbt job dbtj_comex (fora do Git)</text>
+  <circle cx="1144" cy="296" r="3.5" fill="#eab308"/>
+  <text x="1154" y="300" font-size="12" fill="#111827">WH wh_comex (fora do Git)</text>
+  <circle cx="1144" cy="325" r="3.5" fill="#eab308"/>
+  <text x="1154" y="329" font-size="12" fill="#111827">VL vl_comex (conjunto prd)</text>
+  <text x="1140" y="222" font-size="11.5" fill="#854d0e">sem Git</text>
+  <path d="M1260 402 V452 H160 V402" stroke="#8b5cf6" stroke-width="2" fill="none" class="flow" marker-end="url(#arP)"/>
+  <text x="710" y="446" font-size="12" fill="#8b5cf6" font-weight="700" text-anchor="middle">Correção nasce em branch → PR → Dev → Prod</text>
+  <circle cx="45.0" cy="508" r="4" fill="#2563eb"/>
+  <text x="55.0" y="512" font-size="11" fill="#4b5563">Feature → dev via PR + Git</text>
+  <circle cx="385.0" cy="508" r="4" fill="#f97316"/>
+  <text x="395.0" y="512" font-size="11" fill="#4b5563">Dev → Prod via Pipeline implantação</text>
+  <circle cx="725.0" cy="508" r="4" fill="#eab308"/>
+  <text x="735.0" y="512" font-size="11" fill="#4b5563">Prod sem Git, dados próprios</text>
+  <circle cx="1065.0" cy="508" r="4" fill="#8b5cf6"/>
+  <text x="1075.0" y="512" font-size="11" fill="#4b5563">Correção em prod volta ao ciclo</text>
 </svg>

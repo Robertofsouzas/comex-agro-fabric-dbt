@@ -1,5 +1,22 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/valueSet/1.0.0/schema.json",
   "name": "dev",
-  "variableOverrides": []
+  "variableOverrides": [
+    {
+      "name": "wh_id",
+      "value": "a5062a91-c226-4084-8f81-04b0bb55b0c4"
+    },
+    {
+      "name": "wh_endpoint",
+      "value": "bymztxakk5putfoa6y5ch7ea3y-3kotd3tf7hwurhsievdwn652cu.datawarehouse.fabric.microsoft.com"
+    },
+    {
+      "name": "dbtj_id",
+      "value": "14a3a9fb-f956-46a9-8c35-6b902225d74b"
+    },
+    {
+      "name": "lh_endpoint_id",
+      "value": "b6ee15a0-e6d1-4dba-b573-d93a7a64359f"
+    }
+  ]
 }

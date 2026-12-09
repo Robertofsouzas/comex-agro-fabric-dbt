@@ -1,80 +1,90 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="100%" role="img" aria-labelledby="t d">
-  <title id="t">CI/CD do comex-agro-fabric-dbt</title>
-  <desc id="d">O pull request passa pelo validar-pr (R1-R6 + dbt-parse); o botão de deploy passa pela aprovação do ambiente prod, login OIDC sem senha e o pipeline de implantação.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 620" width="100%" role="img" aria-labelledby="t d">
+  <title id="t">Pull Request para main e deploy em produção</title>
+  <desc id="d">Automação CI/CD: validar-pr.yml e implantar-prod.yml.</desc>
   <defs>
-    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
-    <marker id="arGo" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#eab308"/></marker>
+    <marker id="arB" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+    <marker id="arO" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#f97316"/></marker>
+    <marker id="arP" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#8b5cf6"/></marker>
+    <marker id="arG" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#eab308"/></marker>
+    <marker id="arR" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#dc2626"/></marker>
+    <marker id="arGr" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#22c55e"/></marker>
   </defs>
-
-  <!-- Fundo branco -->
-  <rect width="1280" height="420" rx="18" fill="#ffffff"/>
-  <rect x=".5" y=".5" width="1279" height="419" rx="18" fill="none" stroke="#e5e7eb"/>
-
-  <text x="40" y="36" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" letter-spacing=".22em" fill="#2563eb" font-weight="700">AUTOMAÇÃO CI/CD · DOIS PORTÕES</text>
-  <text x="40" y="74" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="30" fill="#111827" font-weight="700">Pull Request → main → Deploy Produção</text>
-  <text x="40" y="98" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#4b5563">Nada entra na main sem check verde; nada chega ao prod sem aprovação. GitHub Actions automatiza e registra o caminho.</text>
-
-  <!-- CI (esquerda) -->
-  <rect x="40" y="130" width="560" height="250" rx="16" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
-  <rect x="40" y="130" width="4" height="250" rx="2" fill="#8b5cf6"/>
-  <text x="60" y="158" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">CI: validar-pr.yml</text>
-  <text x="60" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Dispara em pull_request (nunca pull_request_target) · permissão contents: read · sem segredos</text>
-
-  <!-- Passos CI -->
-  <rect x="60" y="196" width="260" height="30" rx="8" fill="#ede9fe"/><circle cx="74" cy="211" r="3.5" fill="#8b5cf6"/><text x="86" y="215" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">1. checkout (persist-credentials: false)</text>
-  <rect x="340" y="196" width="240" height="30" rx="8" fill="#ede9fe"/><circle cx="354" cy="211" r="3.5" fill="#8b5cf6"/><text x="366" y="215" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">2. setup-python 3.11</text>
-  <rect x="60" y="232" width="260" height="30" rx="8" fill="#ede9fe"/><circle cx="74" cy="247" r="3.5" fill="#8b5cf6"/><text x="86" y="251" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">3. python -m unittest tools.test_*</text>
-  <rect x="340" y="232" width="240" height="30" rx="8" fill="#ede9fe"/><circle cx="354" cy="247" r="3.5" fill="#8b5cf6"/><text x="366" y="251" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">4. python tools/validar_repo.py .</text>
-  <rect x="60" y="268" width="260" height="30" rx="8" fill="#ede9fe"/><circle cx="74" cy="283" r="3.5" fill="#8b5cf6"/><text x="86" y="287" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">5. dbt-parse: dbt parse --profiles-dir ci</text>
-  <rect x="340" y="268" width="240" height="30" rx="8" fill="#ede9fe"/><circle cx="354" cy="283" r="3.5" fill="#8b5cf6"/><text x="366" y="287" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">dbt-core 1.11 + dbt-fabric 1.10</text>
-
-  <!-- Regras R1-R6 -->
-  <text x="60" y="318" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Regras do verificador (tools/validar_repo.py):</text>
-  <rect x="60" y="328" width="260" height="26" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="70" y="345" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">R1: Segredos (senha, token, client secret, chave, SAS, chave privada)</text>
-  <rect x="340" y="328" width="240" height="26" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="350" y="345" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">R2: JSON válido (.json, .pbir, .pbism, .platform)</text>
-  <rect x="60" y="358" width="260" height="26" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="70" y="375" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">R3: workspaceId zerado nos pipelines</text>
-  <rect x="340" y="358" width="240" height="26" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="350" y="375" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">R4: GUID só onde permitido (exceções no código)</text>
-  <rect x="60" y="388" width="260" height="26" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="70" y="405" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">R5: Seeds com $(SourceDatabase) parametrizado</text>
-  <rect x="340" y="388" width="240" height="26" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="350" y="405" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">R6: Medida com nome de coluna / VAR palavra reservada</text>
-
-  <path d="M610 255 H650" stroke="#2563eb" stroke-width="2.4" stroke-dasharray="6 6" fill="none" marker-end="url(#ar)"/>
-  <text x="610" y="242" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">Check verde → merge</text>
-
-  <!-- Merge -->
-  <rect x="660" y="180" width="240" height="120" rx="12" fill="#ede9fe" stroke="#8b5cf6"/>
-  <rect x="660" y="180" width="4" height="120" rx="2" fill="#8b5cf6"/>
-  <text x="680" y="208" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">GITHUB</text>
-  <text x="680" y="230" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">main / release</text>
-  <rect x="680" y="244" width="200" height="28" rx="6" fill="#eff6ff" stroke="#3b82f6"/>
-  <text x="692" y="261" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#1e40af" font-weight="700">Branch protection: PR + checks</text>
-
-  <path d="M780 305 H820" stroke="#eab308" stroke-width="2.4" stroke-dasharray="6 6" fill="none" marker-end="url(#arGo)"/>
-
-  <!-- CD (direita) -->
-  <rect x="830" y="130" width="410" height="250" rx="16" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
-  <rect x="830" y="130" width="4" height="250" rx="2" fill="#eab308"/>
-  <text x="850" y="158" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="14" fill="#111827" font-weight="700">CD: implantar-prod.yml</text>
-  <text x="850" y="180" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">workflow_dispatch · ambiente prod (aprovação obrigatória) · branch release</text>
-
-  <!-- Passos CD -->
-  <rect x="850" y="196" width="370" height="30" rx="8" fill="#fefce8"/><circle cx="864" cy="211" r="3.5" fill="#eab308"/><text x="876" y="215" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">1. Actions → implantar-prod → Run workflow</text>
-  <rect x="850" y="232" width="370" height="30" rx="8" fill="#fefce8"/><circle cx="864" cy="247" r="3.5" fill="#eab308"/><text x="876" y="251" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">2. Entradas: itens (nome:Tipo), motivo, modo (verificar/implantar)</text>
-  <rect x="850" y="268" width="370" height="30" rx="8" fill="#fefce8"/><circle cx="864" cy="283" r="3.5" fill="#eab308"/><text x="876" y="287" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">3. Login Azure OIDC (sem segredo) · client-id / tenant-id do secret</text>
-  <rect x="850" y="304" width="370" height="30" rx="8" fill="#fefce8"/><circle cx="864" cy="319" r="3.5" fill="#eab308"/><text x="876" y="323" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">4. Token Fabric mascarado · az account get-access-token</text>
-  <rect x="850" y="340" width="370" height="30" rx="8" fill="#fefce8"/><circle cx="864" cy="355" r="3.5" fill="#eab308"/><text x="876" y="359" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">5. tools/implantar.py → Deploy Stage Content API</text>
-
-  <!-- Modos -->
-  <rect x="850" y="376" width="175" height="30" rx="8" fill="#f0fdf4" stroke="#22c55e"/><circle cx="864" cy="391" r="3.5" fill="#22c55e"/><text x="876" y="395" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">modo: verificar (sem implantar)</text>
-  <rect x="1045" y="376" width="175" height="30" rx="8" fill="#fefce8" stroke="#eab308"/><circle cx="1059" cy="391" r="3.5" fill="#eab308"/><text x="1071" y="395" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" fill="#374151">modo: implantar</text>
-
-  <!-- Lições aprendidas -->
-  <rect x="40" y="390" width="1200" height="20" rx="4" fill="#f3f4f6"/>
-  <circle cx="80" cy="400" r="4" fill="#22c55e"/><text x="90" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">validateOnly nao funciona -> modo verificar e seguro</text>
-  <circle cx="420" cy="400" r="4" fill="#f97316"/><text x="430" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Papel so no grupo nao vale para service principal -> papel direto</text>
-  <circle cx="760" cy="400" r="4" fill="#8b5cf6"/><text x="770" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Credencial federada: subject imutavel (IDs numericos GitHub)</text>
-  <circle cx="1080" cy="400" r="4" fill="#eab308"/><text x="1090" y="404" font-family="Segoe UI,system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="11" fill="#4b5563">Itens NAO implantados: WH, dbt job, VL, LH</text>
-
-  <!-- Fundo branco -->
-  <rect width="1280" height="420" rx="18" fill="#ffffff"/>
-  <rect x=".5" y=".5" width="1279" height="419" rx="18" fill="none" stroke="#e5e7eb"/>
+  <style>
+    text{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,"DejaVu Sans",sans-serif}
+    .eyebrow{font-size:12px;letter-spacing:.22em;fill:#2563eb;font-weight:700}
+    .title{font-size:32px;fill:#111827;font-weight:700}
+    .sub{font-size:14px;fill:#4b5563}
+    .cardt{font-size:15px;fill:#111827;font-weight:700}
+    .cards{font-size:11.5px;fill:#4b5563}
+    .body{font-size:12px;fill:#374151}
+    .flow{stroke-dasharray:6 6;animation:dash 1.4s linear infinite}
+    @keyframes dash{to{stroke-dashoffset:-24}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+  </style>
+  <rect width="1440" height="620" rx="18" fill="#ffffff"/>
+  <rect x=".5" y=".5" width="1439" height="619" rx="18" fill="none" stroke="#e5e7eb"/>
+  <text class="eyebrow" x="40" y="46">AUTOMAÇÃO CI/CD · DOIS PORTÕES</text>
+  <text class="title" x="40" y="88">Pull Request → main → Deploy Produção</text>
+  <text class="sub" x="40" y="114">Nada entra na main sem check verde; nada chega ao prod sem aprovação. GitHub Actions automatiza e registra o caminho.</text>
+  <rect x="40" y="150" width="520" height="340" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="60" y="182" font-size="15" fill="#111827" font-weight="700">CI: validar-pr.yml</text>
+  <text x="60" y="206" font-size="11.5" fill="#4b5563">Dispara em pull_request (nunca pull_request_target) · permissão contents: read ·</text>
+  <text x="60" y="223" font-size="11.5" fill="#4b5563">sem segredos</text>
+  <text x="60" y="250" font-size="11.5" fill="#111827" font-weight="700">1. checkout (persist-credentials:</text>
+  <text x="60" y="267" font-size="11.5" fill="#111827" font-weight="700">false)</text>
+  <text x="310" y="250" font-size="11.5" fill="#111827" font-weight="700">2. setup-python 3.11</text>
+  <text x="60" y="292" font-size="11.5" fill="#111827" font-weight="700">3. python -m unittest tools.test_*</text>
+  <text x="310" y="292" font-size="11.5" fill="#111827" font-weight="700">4. python tools/validar_repo.py .</text>
+  <text x="60" y="317" font-size="11.5" fill="#111827" font-weight="700">5. dbt-parse: dbt parse</text>
+  <text x="60" y="334" font-size="11.5" fill="#111827" font-weight="700">--profiles-dir ci</text>
+  <text x="310" y="317" font-size="11.5" fill="#111827" font-weight="700">dbt-core 1.11 + dbt-fabric 1.10</text>
+  <text x="60" y="365" font-size="12" fill="#111827" font-weight="700">Regras do verificador (tools/validar_repo.py):</text>
+  <text x="60" y="386" font-size="11" fill="#4b5563">R1: Segredos (senha, token, client</text>
+  <text x="60" y="402" font-size="11" fill="#4b5563">secret, chave, SAS, chave privada)</text>
+  <text x="310" y="386" font-size="11" fill="#4b5563">R2: JSON válido (.json, .pbir, .pbism,</text>
+  <text x="310" y="402" font-size="11" fill="#4b5563">.platform)</text>
+  <text x="60" y="426" font-size="11" fill="#4b5563">R3: workspaceId zerado nos pipelines</text>
+  <text x="310" y="426" font-size="11" fill="#4b5563">R4: GUID só onde permitido (exceções no</text>
+  <text x="310" y="442" font-size="11" fill="#4b5563">código)</text>
+  <text x="60" y="466" font-size="11" fill="#4b5563">R5: Seeds com $(SourceDatabase)</text>
+  <text x="60" y="482" font-size="11" fill="#4b5563">parametrizado</text>
+  <text x="310" y="466" font-size="11" fill="#4b5563">R6: Medida com nome de coluna / VAR</text>
+  <text x="310" y="482" font-size="11" fill="#4b5563">palavra reservada</text>
+  <rect x="620" y="210" width="140" height="220" rx="12" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="636" y="242" font-size="14" fill="#111827" font-weight="700">GITHUB</text>
+  <text x="636" y="266" font-size="11.5" fill="#4b5563">main / release</text>
+  <rect x="636" y="291" width="108" height="66" rx="8" fill="#ffffff" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="644" y="309" font-size="11" fill="#8b5cf6" font-weight="700">Branch</text>
+  <text x="644" y="325" font-size="11" fill="#8b5cf6" font-weight="700">protection: PR</text>
+  <text x="644" y="341" font-size="11" fill="#8b5cf6" font-weight="700">+ checks</text>
+  <text x="636" y="379" font-size="11.5" fill="#111827" font-weight="700">Check verde →</text>
+  <text x="636" y="396" font-size="11.5" fill="#111827" font-weight="700">merge</text>
+  <path d="M562 320 H618" stroke="#2563eb" stroke-width="2.2" fill="none" marker-end="url(#arB)" class="flow"/>
+  <path d="M762 320 H818" stroke="#eab308" stroke-width="2.2" fill="none" marker-end="url(#arG)" class="flow"/>
+  <rect x="820" y="150" width="580" height="340" rx="12" fill="#fefce8" stroke="#eab308" stroke-width="1.5"/>
+  <text x="840" y="182" font-size="15" fill="#111827" font-weight="700">CD: implantar-prod.yml</text>
+  <text x="840" y="206" font-size="11.5" fill="#4b5563">workflow_dispatch · ambiente prod (aprovação obrigatória) · branch release</text>
+  <circle cx="844" cy="229" r="3.5" fill="#eab308"/>
+  <text x="854" y="233" font-size="12" fill="#111827">1. Actions → implantar-prod → Run workflow</text>
+  <circle cx="844" cy="256" r="3.5" fill="#eab308"/>
+  <text x="854" y="260" font-size="12" fill="#111827">2. Entradas: itens (nome:Tipo), motivo, modo (verificar/implantar)</text>
+  <circle cx="844" cy="283" r="3.5" fill="#eab308"/>
+  <text x="854" y="287" font-size="12" fill="#111827">3. Login Azure OIDC (sem segredo) · client-id / tenant-id do secret</text>
+  <circle cx="844" cy="310" r="3.5" fill="#eab308"/>
+  <text x="854" y="314" font-size="12" fill="#111827">4. Token Fabric mascarado · az account get-access-token</text>
+  <circle cx="844" cy="337" r="3.5" fill="#eab308"/>
+  <text x="854" y="341" font-size="12" fill="#111827">5. tools/implantar.py → Deploy Stage Content API</text>
+  <rect x="840" y="376" width="250" height="32" rx="8" fill="#ffffff" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="965" y="397" font-size="11.5" fill="#166534" font-weight="700" text-anchor="middle">modo: verificar (sem implantar)</text>
+  <rect x="1110" y="376" width="150" height="32" rx="8" fill="#ffffff" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="1185" y="397" font-size="11.5" fill="#166534" font-weight="700" text-anchor="middle">modo: implantar</text>
+  <rect x="40" y="515" width="1360" height="80" rx="12" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.5"/>
+  <circle cx="60" cy="543" r="4" fill="#22c55e"/>
+  <text x="72" y="547" font-size="11.5" fill="#4b5563">validateOnly nao funciona -&gt; modo verificar e seguro</text>
+  <circle cx="740" cy="543" r="4" fill="#f97316"/>
+  <text x="752" y="547" font-size="11.5" fill="#4b5563">Papel so no grupo nao vale para service principal -&gt; papel direto</text>
+  <circle cx="60" cy="575" r="4" fill="#8b5cf6"/>
+  <text x="72" y="579" font-size="11.5" fill="#4b5563">Credencial federada: subject imutavel (IDs numericos GitHub)</text>
+  <circle cx="740" cy="575" r="4" fill="#eab308"/>
+  <text x="752" y="579" font-size="11.5" fill="#4b5563">Itens NAO implantados: WH, dbt job, VL, LH</text>
 </svg>
