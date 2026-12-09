@@ -54,6 +54,11 @@ table fct_exportacao
 		displayFolder: 1 Valor
 		lineageTag: 5703be37-65c2-4444-8c30-ca327fa328b7
 
+	/// Variação YoY dinâmica: acompanha o ano do filtro (2025 → "▲ +4% em 2025 vs 2024"; 2026 parcial → "▲ +5% em 2026 vs jan–out/2025").
+	measure 'Texto YoY' = VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano])) VAR yoy = CALCULATE([Variação YoY], dim_mes[ano] = anoSel) VAR ate = [Dados até] VAR anoDados = VALUE(LEFT(ate, 4)) VAR mesDados = VALUE(RIGHT(ate, 2)) VAR mesAbrev = SWITCH(mesDados, 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", 12, "dez") VAR vsTexto = IF(anoSel = anoDados && mesDados < 12, "jan–" & mesAbrev & "/" & FORMAT(anoDados - 1, "0"), FORMAT(anoSel - 1, "0")) VAR seta = IF(yoy >= 0, "▲ ", "▼ ") RETURN IF(ISBLANK(yoy), "Sem dados do ano anterior para " & anoSel, seta & FORMAT(yoy, "+0%;-0%") & " em " & anoSel & " vs " & vsTexto)
+		displayFolder: 3 Contexto
+		lineageTag: 7040a65f-3802-4494-93b4-6b5b3ee4a10d
+
 	column ano_mes
 		dataType: string
 		isHidden
