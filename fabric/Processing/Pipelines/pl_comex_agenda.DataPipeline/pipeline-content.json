@@ -814,7 +814,6 @@
             {
               "type": "WebActivity",
               "typeProperties": {
-                "url": "https://api.resend.com/emails",
                 "method": "POST",
                 "headers": {
                   "Authorization": {
@@ -837,7 +836,8 @@
                     "value": "@concat(if(empty(pipeline().parameters.p_teste_mes), '', '[TESTE] '), 'O pipeline comex carregou o mes ', variables('v_publicado'), '. Periodo carregado: ', variables('v_periodo'), '. O relatorio ja mostra os dados novos.')",
                     "type": "Expression"
                   }
-                }
+                },
+                "relativeUrl": "emails"
               },
               "policy": {
                 "timeout": "0.00:05:00",
@@ -846,7 +846,10 @@
               },
               "name": "notificar_novo_mes",
               "description": "Avisa por e-mail (Resend) que um mes novo foi carregado.",
-              "dependsOn": []
+              "dependsOn": [],
+              "externalReferences": {
+                "connection": "23bc0f16-ca81-4d7c-a856-8cfe1c07d0cb"
+              }
             }
           ]
         },
@@ -864,7 +867,6 @@
       {
         "type": "WebActivity",
         "typeProperties": {
-          "url": "https://api.resend.com/emails",
           "method": "POST",
           "headers": {
             "Authorization": {
@@ -887,7 +889,8 @@
               "value": "@concat(if(empty(pipeline().parameters.p_teste_mes), '', '[TESTE] '), 'O pipeline comex FALHOU ao carregar o mes ', variables('v_publicado'), '. Erro: ', coalesce(activity('se_chamar').error.message, 'desconhecido'), '. Verifique o pipeline pl_comex_agenda no portal.')",
               "type": "Expression"
             }
-          }
+          },
+          "relativeUrl": "emails"
         },
         "policy": {
           "timeout": "0.00:05:00",
@@ -903,7 +906,10 @@
               "Failed"
             ]
           }
-        ]
+        ],
+        "externalReferences": {
+          "connection": "23bc0f16-ca81-4d7c-a856-8cfe1c07d0cb"
+        }
       }
     ],
     "parameters": {
