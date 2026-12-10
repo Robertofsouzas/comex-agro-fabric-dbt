@@ -30,6 +30,12 @@
       "note": "ID do pl_comex_carga do ambiente; usado pelo pl_comex_agenda.",
       "type": "Guid",
       "value": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "name": "resend_key",
+      "note": "Chave da API do Resend (re_...); usada pelo pl_comex_agenda para avisar por e-mail. O valor REAL fica so no workspace (dev/prod), definido via API/portal. NUNCA commitar o valor real no Git.",
+      "type": "String",
+      "value": ""
     }
   ]
 }

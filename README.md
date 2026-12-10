@@ -84,6 +84,8 @@ A carga mensal é **automática** — ninguém precisa rodar o pipeline à mão 
 
 **Agendamento (dev e produção):** dias **4, 7 e 10** de cada mês, às **10:30 (UTC-03:00) Brasília**, recorrência mensal. São três agendamentos porque o portal só aceita um dia do mês por agendamento. O Comex Stat publica o mês novo nos primeiros dias do mês seguinte (novembro/2026 foi publicado em 04/12/2026), por isso os três dias cobrem a janela usual de publicação. Cada ambiente carrega os dados direto da API, sozinho — os dados não passam do dev para a produção; o pipeline de implantação (`pl_deploy_comex`) só move definições, não dados.
 
+**Notificação por e-mail:** quando um mês novo é carregado, o pipeline avisa por e-mail (Resend, plano gratuito) para `rfstechs.analytics@gmail.com`; se a carga falhar, avisa o erro também. A chave da API do Resend fica na Variable Library (`vl_comex`, variável `resend_key`) — o valor real é definido só no workspace (dev/prod), nunca no Git.
+
 ---
 
 ## 4. Transformação com dbt
