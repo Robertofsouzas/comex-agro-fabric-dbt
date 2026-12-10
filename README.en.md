@@ -84,6 +84,8 @@ The monthly load is **automatic** — nobody needs to run the pipeline by hand e
 
 **Schedule (dev and production):** days **4, 7 and 10** of each month, at **10:30 (UTC-03:00) Brasília**, monthly recurrence. Three schedules because the portal accepts only one day of the month per schedule. Comex Stat publishes the new month in the first days of the following month (November/2026 was published on 04/12/2026), so the three days cover the usual publication window. Each environment loads the data straight from the API, on its own — data does not flow from dev to production; the deployment pipeline (`pl_deploy_comex`) only moves definitions, not data.
 
+**Email notification:** when a new month is loaded, the pipeline sends an email (Resend, free tier) to `rfstechs.analytics@gmail.com`; if the load fails, it reports the error too. The Resend API key lives in the Variable Library (`vl_comex`, variable `resend_key`) — the real value is set only in the workspace (dev/prod), never in Git.
+
 ---
 
 ## 4. Transformation with dbt

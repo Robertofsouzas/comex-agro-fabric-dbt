@@ -802,6 +802,108 @@
             ]
           }
         ]
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@and(variables('v_novidade'),not(pipeline().parameters.p_simular))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "WebActivity",
+              "typeProperties": {
+                "url": "https://api.resend.com/emails",
+                "method": "POST",
+                "headers": {
+                  "Authorization": {
+                    "value": "@concat('Bearer ', pipeline().libraryVariables.vl_comex_resend_key)",
+                    "type": "Expression"
+                  },
+                  "Content-Type": "application/json",
+                  "User-Agent": "Fabric-comex/1.0"
+                },
+                "body": {
+                  "from": "RFStechs <onboarding@resend.dev>",
+                  "to": [
+                    "rfstechs.analytics@gmail.com"
+                  ],
+                  "subject": {
+                    "value": "@concat(if(empty(pipeline().parameters.p_teste_mes), '', '[TESTE] '), 'Comex: novo mes carregado (', variables('v_publicado'), ')')",
+                    "type": "Expression"
+                  },
+                  "text": {
+                    "value": "@concat(if(empty(pipeline().parameters.p_teste_mes), '', '[TESTE] '), 'O pipeline comex carregou o mes ', variables('v_publicado'), '. Periodo carregado: ', variables('v_periodo'), '. O relatorio ja mostra os dados novos.')",
+                    "type": "Expression"
+                  }
+                }
+              },
+              "policy": {
+                "timeout": "0.00:05:00",
+                "retry": 1,
+                "retryIntervalInSeconds": 30
+              },
+              "name": "notificar_novo_mes",
+              "description": "Avisa por e-mail (Resend) que um mes novo foi carregado.",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "se_notificar",
+        "description": "Avisa por e-mail quando ha novidade e nao e simulacao.",
+        "dependsOn": [
+          {
+            "activity": "se_gravar_marcador",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "WebActivity",
+        "typeProperties": {
+          "url": "https://api.resend.com/emails",
+          "method": "POST",
+          "headers": {
+            "Authorization": {
+              "value": "@concat('Bearer ', pipeline().libraryVariables.vl_comex_resend_key)",
+              "type": "Expression"
+            },
+            "Content-Type": "application/json",
+            "User-Agent": "Fabric-comex/1.0"
+          },
+          "body": {
+            "from": "RFStechs <onboarding@resend.dev>",
+            "to": [
+              "rfstechs.analytics@gmail.com"
+            ],
+            "subject": {
+              "value": "@concat(if(empty(pipeline().parameters.p_teste_mes), '', '[TESTE] '), 'Comex: ERRO na carga (', variables('v_publicado'), ')')",
+              "type": "Expression"
+            },
+            "text": {
+              "value": "@concat(if(empty(pipeline().parameters.p_teste_mes), '', '[TESTE] '), 'O pipeline comex FALHOU ao carregar o mes ', variables('v_publicado'), '. Erro: ', coalesce(activity('se_chamar').error.message, 'desconhecido'), '. Verifique o pipeline pl_comex_agenda no portal.')",
+              "type": "Expression"
+            }
+          }
+        },
+        "policy": {
+          "timeout": "0.00:05:00",
+          "retry": 1,
+          "retryIntervalInSeconds": 30
+        },
+        "name": "notificar_erro_carga",
+        "description": "Avisa por e-mail (Resend) quando a carga falha.",
+        "dependsOn": [
+          {
+            "activity": "se_chamar",
+            "dependencyConditions": [
+              "Failed"
+            ]
+          }
+        ]
       }
     ],
     "parameters": {
@@ -822,6 +924,11 @@
       "vl_comex_carga_id": {
         "type": "String",
         "variableName": "carga_id",
+        "libraryName": "vl_comex"
+      },
+      "vl_comex_resend_key": {
+        "type": "String",
+        "variableName": "resend_key",
         "libraryName": "vl_comex"
       }
     },

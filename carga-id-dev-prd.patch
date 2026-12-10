@@ -1,0 +1,35 @@
+diff --git a/fabric/Environment/vl_comex.VariableLibrary/valueSets/dev.json b/fabric/Environment/vl_comex.VariableLibrary/valueSets/dev.json
+index 259c03c..f9d0c2a 100644
+--- a/fabric/Environment/vl_comex.VariableLibrary/valueSets/dev.json
++++ b/fabric/Environment/vl_comex.VariableLibrary/valueSets/dev.json
+@@ -17,6 +17,10 @@
+     {
+       "name": "lh_endpoint_id",
+       "value": "b6ee15a0-e6d1-4dba-b573-d93a7a64359f"
++    },
++    {
++      "name": "carga_id",
++      "value": "7d818229-edcf-4b8b-824c-723f8e1b9023"
+     }
+   ]
+-}
+\ No newline at end of file
++}
+diff --git a/fabric/Environment/vl_comex.VariableLibrary/valueSets/prd.json b/fabric/Environment/vl_comex.VariableLibrary/valueSets/prd.json
+index cddaee3..825d666 100644
+--- a/fabric/Environment/vl_comex.VariableLibrary/valueSets/prd.json
++++ b/fabric/Environment/vl_comex.VariableLibrary/valueSets/prd.json
+@@ -1,5 +1,10 @@
+ {
+   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/variableLibrary/definition/valueSet/1.0.0/schema.json",
+   "name": "prd",
+-  "variableOverrides": []
+-}
+\ No newline at end of file
++  "variableOverrides": [
++    {
++      "name": "carga_id",
++      "value": "948fc99e-0b7c-4e74-9809-8957bfc1bbc5"
++    }
++  ]
++}
