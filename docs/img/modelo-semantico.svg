@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="100%" role="img" aria-labelledby="t d">
+  <title id="t">Modelo semântico sm_comex_directlake (Direct Lake sobre o Warehouse)</title>
+  <desc id="d">Esquema estrela: fato fct_exportacao no centro, ligado a seis dimensões (mes, país, produto, UF, URF, via). O modelo lê direto do Warehouse (Direct Lake), sem importar dados, e expõe 23 medidas DAX.</desc>
+  <defs>
+    <linearGradient id="gFact" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D6A4F"/><stop offset="1" stop-color="#1B4332"/></linearGradient>
+    <linearGradient id="gDim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8F3DC"/><stop offset="1" stop-color="#B7E4C7"/></linearGradient>
+    <linearGradient id="gSrc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6cd62"/><stop offset="1" stop-color="#d49a1e"/></linearGradient>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2D6A4F"/></marker>
+  </defs>
+  <style>
+    text{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+    .eyebrow{font-size:12px;letter-spacing:.22em;fill:#2D6A4F;font-weight:700}
+    .title{font-size:32px;fill:#111827;font-weight:700}
+    .sub{font-size:14px;fill:#4b5563}
+    .cardt{font-size:15px;fill:#111827;font-weight:700}
+    .cardtW{font-size:15px;fill:#ffffff;font-weight:700}
+    .cards{font-size:11.5px;fill:#4b5563}
+    .cardsW{font-size:11.5px;fill:#D8F3DC}
+    .col{font-size:11px;letter-spacing:.18em;fill:#2D6A4F;font-weight:700}
+    .key{font-size:11.5px;fill:#1B4332;font-weight:700}
+    .fld{font-size:11.5px;fill:#374151}
+    .rel{font-size:10.5px;fill:#52796F}
+    .pill{font-size:11px;fill:#374151}
+  </style>
+  <rect x="0" y="0" width="1280" height="760" fill="#F7FAF7"/>
+  <text x="48" y="44" class="eyebrow">MODELO SEMÂNTICO · DIRECT LAKE</text>
+  <text x="48" y="82" class="title">sm_comex_directlake — esquema estrela</text>
+  <text x="48" y="106" class="sub">O modelo lê direto do Warehouse (Direct Lake), sem importar dados. 7 tabelas, 6 relacionamentos, 23 medidas DAX.</text>
+
+  <!-- Source -->
+  <g>
+    <rect x="48" y="140" width="280" height="120" rx="14" fill="url(#gSrc)" stroke="#d49a1e" stroke-width="1.5"/>
+    <text x="68" y="168" class="cardt">Fonte — Warehouse</text>
+    <text x="68" y="190" class="cards">wh_comex · schema gold</text>
+    <text x="68" y="210" class="cards">Direct Lake (OneLake)</text>
+    <text x="68" y="230" class="cards">Sem importação · sempre atual</text>
+    <text x="68" y="250" class="pill">p_workspace_id · p_warehouse_id</text>
+  </g>
+
+  <!-- Fact table (center) -->
+  <g>
+    <rect x="500" y="300" width="280" height="270" rx="14" fill="url(#gFact)" stroke="#1B4332" stroke-width="1.5"/>
+    <text x="520" y="330" class="cardtW">fct_exportacao (fato)</text>
+    <text x="520" y="350" class="cardsW">2.362.201 linhas · jan/2022–out/2026</text>
+    <line x1="520" y1="362" x2="760" y2="362" stroke="#D8F3DC" stroke-width="1"/>
+    <text x="520" y="384" class="key" fill="#E9C46A">ano_mes · co_ncm · co_pais</text>
+    <text x="520" y="402" class="key" fill="#E9C46A">co_uf · co_via · co_urf</text>
+    <text x="520" y="424" class="cardsW">valor_fob_usd (BIGINT)</text>
+    <text x="520" y="442" class="cardsW">peso_kg (BIGINT)</text>
+    <text x="520" y="460" class="cardsW">run_id</text>
+    <line x1="520" y1="472" x2="760" y2="472" stroke="#D8F3DC" stroke-width="1"/>
+    <text x="520" y="494" class="cardsW">23 medidas DAX (abaixo)</text>
+    <text x="520" y="514" class="cardsW">Valor FOB · Peso Total · Preço Médio</text>
+    <text x="520" y="532" class="cardsW">Variação YoY · Valor FOB (Bi)</text>
+    <text x="520" y="550" class="cardsW">Texto YoY · Nº de Países/Produtos</text>
+  </g>
+
+  <!-- Dims: top row -->
+  <g>
+    <rect x="48" y="300" width="220" height="110" rx="12" fill="url(#gDim)" stroke="#74C69D" stroke-width="1.5"/>
+    <text x="64" y="326" class="cardt">dim_mes</text>
+    <text x="64" y="346" class="cards">ano_mes (PK) · dt_mes (data)</text>
+    <text x="64" y="364" class="cards">ano · mes · trimestre</text>
+    <text x="64" y="384" class="cards">Tabela de datas (YoY)</text>
+    <text x="64" y="402" class="pill">dt_mes é a data marcada</text>
+  </g>
+  <g>
+    <rect x="1012" y="300" width="220" height="110" rx="12" fill="url(#gDim)" stroke="#74C69D" stroke-width="1.5"/>
+    <text x="1028" y="326" class="cardt">dim_pais</text>
+    <text x="1028" y="346" class="cards">co_pais (PK)</text>
+    <text x="1028" y="364" class="cards">no_pais · no_pais_curto</text>
+    <text x="1028" y="384" class="cards">240 países</text>
+    <text x="1028" y="402" class="pill">ex.: EUA · Países Baixos</text>
+  </g>
+  <!-- Dims: middle row -->
+  <g>
+    <rect x="48" y="440" width="220" height="110" rx="12" fill="url(#gDim)" stroke="#74C69D" stroke-width="1.5"/>
+    <text x="64" y="466" class="cardt">dim_produto</text>
+    <text x="64" y="486" class="cards">co_ncm (PK) · co_capitulo</text>
+    <text x="64" y="504" class="cards">no_ncm · no_ncm_curto</text>
+    <text x="64" y="522" class="cards">1.250 produtos</text>
+    <text x="64" y="540" class="pill">ex.: Soja em grão</text>
+  </g>
+  <g>
+    <rect x="1012" y="440" width="220" height="110" rx="12" fill="url(#gDim)" stroke="#74C69D" stroke-width="1.5"/>
+    <text x="1028" y="466" class="cardt">dim_urf</text>
+    <text x="1028" y="486" class="cards">co_urf (PK)</text>
+    <text x="1028" y="504" class="cards">no_urf · no_urf_curto</text>
+    <text x="1028" y="522" class="cards">Portos e fronteiras</text>
+    <text x="1028" y="540" class="pill">ex.: Porto de Santos</text>
+  </g>
+  <!-- Dims: bottom row -->
+  <g>
+    <rect x="380" y="600" width="220" height="100" rx="12" fill="url(#gDim)" stroke="#74C69D" stroke-width="1.5"/>
+    <text x="396" y="626" class="cardt">dim_uf</text>
+    <text x="396" y="646" class="cards">co_uf (PK) · sg_uf · no_uf</text>
+    <text x="396" y="664" class="cards">27 UFs</text>
+    <text x="396" y="684" class="pill">Origem da exportação</text>
+  </g>
+  <g>
+    <rect x="680" y="600" width="220" height="100" rx="12" fill="url(#gDim)" stroke="#74C69D" stroke-width="1.5"/>
+    <text x="696" y="626" class="cardt">dim_via</text>
+    <text x="696" y="646" class="cards">co_via (PK) · no_via</text>
+    <text x="696" y="664" class="cards">Marítima · Rodoviária · Aérea</text>
+    <text x="696" y="684" class="pill">96% por mar</text>
+  </g>
+
+  <!-- Relationship lines -->
+  <line x1="328" y1="200" x2="500" y2="330" stroke="#2D6A4F" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="268" y1="355" x2="500" y2="380" stroke="#2D6A4F" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="1012" y1="355" x2="780" y2="380" stroke="#2D6A4F" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="268" y1="495" x2="500" y2="480" stroke="#2D6A4F" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="1012" y1="495" x2="780" y2="480" stroke="#2D6A4F" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="490" y1="600" x2="560" y2="570" stroke="#2D6A4F" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="790" y1="600" x2="720" y2="570" stroke="#2D6A4F" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- Footer note -->
+  <text x="48" y="740" class="rel">Relacionamentos 1:N (dimensão para fato), todos ativos. Chaves naturais da fonte, sem surrogate keys. Nomes curtos (no_*_curto) vivem no dbt Gold e servem aos eixos do relatório.</text>
+</svg>
