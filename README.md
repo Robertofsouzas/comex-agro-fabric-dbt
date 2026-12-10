@@ -15,8 +15,10 @@ O pipeline `pl_comex_carga` é **guiado por parâmetros** (`p_mes_inicial`, `p_m
 | Orquestração | Pipeline `pl_comex_carga` com laço `Until` mensal, idempotente, incremental | `fabric/Processing/Pipelines/pl_comex_carga.DataPipeline/` |
 | Configuração por ambiente | **Variable Library** `vl_comex` com 5 variáveis e 3 conjuntos (`feature`, `dev`, `prd`), um por ambiente, fora do Git | no Fabric (fora do Git) |
 | Transformação | **dbt job** `dbtj_comex` (um por ambiente, fora do Git) lendo `trabalho` (feature), `main` (dev) e `release` (prd) do GitHub | `models/`, `dbt_project.yml` |
-| Ambientes | feature, dev e prod com Git, PR e pipeline de implantação | veja seção 6 |
-| Automação de CI/CD | Validação automática dos PRs (R1–R4, R6–R10 + dbt parse); deploy com aprovação e OIDC desenhado, implementação pendente (ver §8) | `.github/workflows/`, `tools/` |
+| Ambientes | feature, dev e prod com Git, PR e pipeline de implantação | veja seção 8 |
+| Modelo semântico | `sm_comex_directlake` (Direct Lake, estrela, 23 medidas DAX), um por ambiente | veja seção 4 |
+| Relatório | `rpt_comex` (5 páginas, storytelling, verde + branco gelo) | veja seção 5 |
+| Automação de CI/CD | Validação automática dos PRs (R1–R4, R6–R10 + dbt parse); deploy com aprovação e OIDC desenhado, implementação pendente (ver §10) | `.github/workflows/`, `tools/` |
 
 ---
 
@@ -93,7 +95,103 @@ INSERT INTO gold.fct_exportacao (...) SELECT ... FROM silver_exportacao WHERE an
 
 ---
 
-## 4. Qualidade e resiliência
+## 4. Modelo semântico (Direct Lake) — `sm_comex_directlake`
+
+![Modelo semântico sm_comex_directlake: fato fct_exportacao no centro, seis dimensões ao redor, lendo direto do Warehouse por Direct Lake](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/modelo-semantico.svg)
+
+O modelo semântico é a camada de consumo do Gold: um **modelo estrela em Direct Lake** sobre o `wh_comex`, sem importar dados — o Power BI lê direto do Warehouse (OneLake), então o relatório está sempre atualizado. Um modelo por ambiente, versionado no Git em `fabric/Environment/sm_comex_directlake.SemanticModel/`.
+
+| Tabela | Papel | Chave | Colunas |
+|---|---|---|---|
+| `fct_exportacao` | Fato (2.362.201 linhas) | composta (mês × produto × país × UF × via × URF) | `valor_fob_usd`, `peso_kg`, `run_id` |
+| `dim_mes` | Tempo — **tabela de datas** | `ano_mes` | `dt_mes`, `ano`, `mes`, `trimestre` |
+| `dim_pais` | País | `co_pais` | `no_pais`, `no_pais_curto` |
+| `dim_produto` | Produto (NCM) | `co_ncm` | `no_ncm`, `co_capitulo`, `no_ncm_curto` |
+| `dim_uf` | UF de origem | `co_uf` | `sg_uf`, `no_uf` |
+| `dim_urf` | URF (porto/fronteira) | `co_urf` | `no_urf`, `no_urf_curto` |
+| `dim_via` | Via de transporte | `co_via` | `no_via` |
+
+**Relacionamentos:** 6, todos 1:N e ativos (dimensão → fato). Chaves naturais da fonte, sem surrogate keys. `dim_mes` está marcada como **tabela de datas**, o que habilita o YoY por `SAMEPERIODLASTYEAR`.
+
+**Nomes curtos:** as colunas `no_*_curto` (ex.: "Soja em grão", "EUA", "Porto de Santos") vivem no dbt Gold e servem aos eixos do relatório, para os rótulos caberem sem truncar. São `CASE` por código, com fallback para o nome completo.
+
+**Conexão por ambiente:** o modelo aponta para o Warehouse do ambiente pelos parâmetros `p_workspace_id` e `p_warehouse_id` (em `expressions.tmdl`). Cada ambiente tem os seus — o pipeline de implantação não remapeia essa fonte automaticamente, então a correção é feita por API após o deploy.
+
+**Medidas DAX (23):**
+
+| Grupo | Medidas |
+|---|---|
+| Valor, peso e preço | `Valor FOB`, `Peso Total (kg)`, `Preço Médio US$/kg`, `Valor FOB (Bi)`, `Nº de Países`, `Nº de Produtos`, `Dados até` |
+| YoY | `Valor FOB Ano Anterior`, `Variação YoY`, `Texto YoY`, `Peso Ano Anterior`, `Variação YoY Peso`, `Texto YoY Peso`, `Preço Médio Ano Anterior`, `Variação YoY Preço Médio`, `Texto YoY Preço Médio` |
+| Destaque dinâmico | `FOB Melhor Mês`, `Título Mensal`, `Texto Melhor Mês` |
+| Decomposição | `Variação FOB YoY (Bi)`, `Variação FOB YoY (Bi) Abs` |
+| (não usadas no relatório) | `Texto Subtítulo P1`, `Preço Melhor Ano` |
+
+**Totais validados (iguais nos três ambientes):** FOB US$ 691.541.496.949 · peso 1.111.292.243.325 kg · US$ 0,62/kg · 2.362.201 linhas · dados até 2026-10 · 240 países · 1.250 produtos. YoY: 2023 +8%, 2024 −5%, 2025 +4%, 2026 +5% (jan–out/2025).
+
+---
+
+## 5. Relatório — `rpt_comex`
+
+O relatório é o produto final do projeto: um **relatório Power BI de 5 páginas (1280×720)**, em verde + branco gelo, com storytelling — cada página responde uma pergunta de negócio com um título descritivo direto, e a maior barra de cada gráfico fica em destaque (cinza claro) para o olho ir direto ao ponto. Versionado no Git em `fabric/relatorio/rpt_comex.Report/`.
+
+**Paleta:** fundo `#F7FAF7` · verde `#2D6A4F` · verde profundo `#1B4332` · destaque (maior barra) `#D9D9D9` · negativo `#C0392B` · dourado (só no chip do ano selecionado) `#E9C46A`.
+
+**Como ler:** cada página tem um filtro de ano no topo (o ano selecionado aparece em dourado) e um cartão "Dados até 2026-10". Os cartões de YoY seguem o ano filtrado (vermelho quando negativo); o gráfico de variação YoY da página 1 ignora o filtro e mostra todos os anos, para comparar. As barras divergentes (páginas 2 e 3) mostram ganhos à direita (verde) e perdas à esquerda (vermelho), em US$ bilhões — sem barra de total, porque o total somaria só os 10 exibidos.
+
+### Página 1 — Resultado
+
+![Página 1 — Resultado: KPIs, FOB mensal, variação YoY e drivers](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p1-resultado.png)
+
+**"China lidera os destinos e a soja em grão domina as exportações do agro"** — Em 2026, o agronegócio acumula US$ 691,5 bilhões em exportações, com crescimento de 5% frente a jan–out/2025.
+
+- **KPIs:** Valor FOB, Peso Total, Preço Médio US$/kg e Nº de Países, com o YoY de cada um logo abaixo (vermelho quando negativo).
+- **FOB por mês:** gráfico de linha com uma coluna de destaque cinza no melhor mês — só quando um ano está filtrado; sem filtro, não há coluna, e o título mostra o melhor ano (2023, US$ 145,7 Bi).
+- **FOB por ano e Variação YoY:** colunas de FOB por ano com a linha de YoY (8,0% · −5,0% · 4,3% · 5,2%). A maior coluna fica cinza. Este gráfico ignora o filtro de ano.
+- **Drivers (Top 5):** produtos e países por valor FOB — respondem ao ano filtrado e ao clique num mês, para ver o que puxou um destaque.
+
+### Página 2 — Produtos
+
+![Página 2 — Produtos: Top 10 produtos e variação YoY por produto](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p2-produtos.png)
+
+**"Soja lidera as exportações, enquanto café e carnes ganham força em 2025"** — Soja concentra o maior valor exportado, café cresce 57% e carnes avançam 13%, enquanto açúcar e soja enfrentam queda de preços.
+
+- **Top 10 produtos (NCM) por valor FOB:** barras horizontais com nomes curtos; a maior barra fica cinza.
+- **Variação YoY por produto (US$ Bi):** barras divergentes — ganhos à direita (verde), perdas à esquerda (vermelho), ordenadas do maior ganho à maior perda. O gráfico segue o ano filtrado: filtrando 2024, soja −10,3 Bi e milho −5,4 Bi puxam a queda, e café +4,0 Bi compensa parte.
+- **Recomendação no rodapé:** café (+57% em 2025) e carnes (+13%) puxam o valor — priorize esses produtos na prospecção; soja e açúcar baratearam no ano.
+
+### Página 3 — Países
+
+![Página 3 — Países: Top 10 países e variação YoY por país](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p3-paises.png)
+
+**"China concentra um terço das exportações"** — A China lidera com US$ 233,8 bi no período — 34% de todo o valor. Os 10 maiores destinos somam 57% do total.
+
+- **Top 10 países por valor FOB:** barras horizontais com nomes curtos (EUA, Países Baixos, Emirados Árabes); a maior barra fica cinza.
+- **Variação YoY por país (US$ Bi):** barras divergentes. O gráfico segue o ano filtrado: filtrando 2024, China −11,7 Bi puxa a queda, e EUA +1,6 Bi e Egito +1,5 Bi compensam parte.
+- **Recomendação no rodapé:** a China concentra 34% do valor (US$ 48,9 bi só em 2025) — diversifique destinos para reduzir a dependência de um só mercado.
+
+### Página 4 — Origem e Logística
+
+![Página 4 — Origem e Logística: UF, via de transporte e URF](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p4-origem-logistica.png)
+
+**"Santos embarca 43% e MT lidera a origem"** — Quase tudo sai por mar (96%) e por poucos portos: Santos é 43% do FOB em 2025. MT é a maior origem (US$ 26,1 bi).
+
+- **Valor FOB por UF:** Mato Grosso lidera (US$ 26,1 bi), seguido por SP, MG, PR, RS e GO.
+- **Valor FOB por via:** marítima 96% (US$ 138,3 bi); rodoviária e aérea são residuais — a aérea, porém, tem o maior preço médio (US$ 5,97/kg).
+- **Valor FOB por URF:** Santos 43%, Paranaguá 16%, Rio Grande — concentração em poucos portos.
+
+### Página 5 — Preço e Sazonalidade
+
+![Página 5 — Preço e Sazonalidade: preço médio por ano e sazonalidade mensal por ano](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p5-preco-sazonalidade.png)
+
+**"2022 teve o melhor preço médio do período"** — De US$ 0,75/kg em jan para US$ 0,53 em ago/2025: a queda é efeito de mix, não de preço — soja, milho e açúcar somaram 68% do valor.
+
+- **Preço médio (US$/kg) por ano:** colunas verticais por ano (2022–2026); 2022, o melhor preço médio (US$ 0,68/kg), fica cinza; os demais, verdes.
+- **Sazonalidade — valor FOB por mês do ano:** uma linha por ano (2022–2026), para comparar o formato da safra entre anos. Os rótulos de valores ficam só no eixo Y, para não poluir.
+- **Leitura:** a queda do preço médio no meio do ano é efeito de mix — quando a soja (barata, US$ 0,41/kg) domina o embarque, o preço médio cai mesmo sem queda de preço dos produtos.
+
+---
+## 6. Qualidade e resiliência
 
 - **Qualidade como teste:** os 12 testes singulares foram escritos **antes** do Gold (falharam primeiro e passaram depois) e rodam em qualquer ambiente. Ao todo são **40 testes**: 12 singulares + 28 genéricos (`models/gold/_gold.yml`).
 - **Cargas idempotentes:** rodar de novo o mesmo mês não duplica dados (Bronze `MERGE`, Gold `DELETE+INSERT`).
@@ -112,7 +210,7 @@ INSERT INTO gold.fct_exportacao (...) SELECT ... FROM silver_exportacao WHERE an
 
 ---
 
-## 5. Orquestração: Pipeline `pl_comex_carga`
+## 7. Orquestração: Pipeline `pl_comex_carga`
 
 ![Fluxo detalhado do pipeline pl_comex_carga: parâmetros, loop Until mês a mês, extração API, Bronze MERGE, Silver VIEWs, Gold dbt build](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/orquestracao-pipeline.svg)
 
@@ -134,7 +232,7 @@ O pipeline é **guiado por parâmetros** (`p_mes_inicial`, `p_mes_final`, `p_atu
 
 ---
 
-## 6. Ambientes e fluxo de mudança
+## 8. Ambientes e fluxo de mudança
 
 ![Fluxo de mudança: feature (branch trabalho), pull request, main no GitHub, updateFromGit no dev, implantação com nota no pipeline para prod. Correções em produção voltam a nascer numa branch.](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/ambientes-fluxo.svg)
 
@@ -146,13 +244,13 @@ O pipeline é **guiado por parâmetros** (`p_mes_inicial`, `p_mes_final`, `p_atu
 
 - **Feature:** onde cada pessoa desenvolve, ligada a uma branch própria (`trabalho`). Nada vai direto para a `main`.
 - **Dev:** ligado à `main`. Recebe o que foi aprovado no pull request via `updateFromGit`.
-- **Prod:** **não tem Git**. Só recebe mudanças pelo **pipeline de implantação** — hoje manual, no portal; o pipeline `pl_deploy_comex` ainda não existe e faz parte do CD a implementar (seção 8) — por deploy seletivo e com **nota** (o quê, por quê, commit, verificação).
+- **Prod:** **não tem Git**. Só recebe mudanças pelo **pipeline de implantação** `pl_deploy_comex` (dev → prod, no portal) — por deploy seletivo e com **nota** (o quê, por quê, commit, verificação). O pipeline promove Lakehouse e pipeline de carga; dbt job e Warehouse são um por ambiente e não são implantados. A automação desse deploy (botão no GitHub Actions) faz parte do CD a implementar (seção 10).
 - O Git guarda **definições** (pipeline, Lakehouse, modelos dbt, seeds, testes), nunca os **dados**. Cada ambiente se enche rodando o próprio pipeline.
 - Corrigiu algo em produção? A correção também nasce numa branch, passa pelo pull request e pelo dev, e só então chega ao prod.
 
 ---
 
-## 7. Parametrização por ambiente
+## 9. Parametrização por ambiente
 
 ![Parametrização por ambiente: o Git guarda definições neutras; feature, dev e prod recebem cada um o seu conjunto de valores na Variable Library, os parâmetros do dbt job e os próprios dados](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/parametrizacao.svg)
 
@@ -176,11 +274,11 @@ O código é o mesmo nos três ambientes; o que muda é a **configuração**, qu
 
 ---
 
-## 8. Automação de CI/CD
+## 10. Automação de CI/CD
 
 ![CI/CD: o pull request passa pelo validar-pr e pela regra da main; o botão de deploy passa pela aprovação do ambiente prod, login OIDC sem senha e o pipeline de implantação](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/cicd-fluxo.svg)
 
-A automação tem hoje **um portão**: nada entra na `main` sem o check verde. O segundo portão — deploy em prod com aprovação — está desenhado na seção CD abaixo e **ainda não implementado**. O Git e o pipeline de implantação (seção 6) continuam sendo o caminho; o GitHub Actions só automatiza e registra esse caminho.
+A automação tem hoje **um portão**: nada entra na `main` sem o check verde. O segundo portão — deploy em prod com aprovação — está desenhado na seção CD abaixo e **ainda não implementado**. O Git e o pipeline de implantação (seção 8) continuam sendo o caminho; o GitHub Actions só automatiza e registra esse caminho.
 
 ### CI: validação a cada pull request (`.github/workflows/validar-pr.yml`)
 
@@ -204,7 +302,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ### CD: botão de deploy — desenho documentado, implementação pendente (`.github/workflows/implantar-prod.yml`)
 
-> **Status:** o workflow `implantar-prod.yml` e o script `tools/implantar.py` **ainda não existem** neste repositório. O deploy em produção hoje é manual, pelo pipeline de implantação no portal (seção 6). Abaixo está o desenho a implementar.
+> **Status:** o workflow `implantar-prod.yml` e o script `tools/implantar.py` **ainda não existem** neste repositório. O pipeline de implantação `pl_deploy_comex` **existe** e o deploy em produção hoje é manual, por ele, no portal (seção 8). Abaixo está o desenho a implementar (automatizar esse deploy pelo GitHub Actions).
 
 1. **Actions → implantar-prod → Run workflow**, com `itens` (`nome:Tipo`), `motivo` e `modo` (`verificar` ou `implantar`).
 2. O ambiente `prod` do GitHub exige a **aprovação** do revisor e só aceita a branch `release`.
@@ -223,7 +321,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ---
 
-## 9. Como criar um ambiente novo
+## 11. Como criar um ambiente novo
 
 1. **Criar o workspace** na capacidade do Fabric.
 2. **Ligar ao Git** (dev e feature) ou **receber pelo pipeline de implantação** (prod).
@@ -234,7 +332,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ---
 
-## 10. Segurança e boas práticas
+## 12. Segurança e boas práticas
 
 - Repositório público: **sem senhas, tokens, connection strings ou nomes de sistemas reais**.
 - Privilégio mínimo: poucos administradores; cada acesso com dono e motivo.
@@ -244,7 +342,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ---
 
-## 11. Estrutura do repositório
+## 13. Estrutura do repositório
 
 ![Estrutura do repositório: .github, ci, fabric, macros, models, seeds, tests, tools, docs](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/estrutura-repositorio.svg)
 
@@ -271,7 +369,7 @@ comex-agro-fabric-dbt/
 │   ├── implantar.py         # Deploy via API — a implementar
 │   └── test_validar_repo.py # Testes do verificador
 ├── docs/
-│   ├── img/                 # Diagramas SVG do README
+│   ├── img/                 # Diagramas SVG do README (incl. modelo-semantico.svg e prints do relatório)
 │   └── seguranca.md         # Exceção de GUIDs e regras de segredo
 ├── dbt_project.yml
 ├── LICENSE                  # MIT
@@ -280,7 +378,7 @@ comex-agro-fabric-dbt/
 
 ---
 
-## 12. Métricas de execução (capacidade de teste FT1, Brazil South)
+## 14. Métricas de execução (capacidade de teste FT1, Brazil South)
 
 | Etapa | O que está verificado |
 |---|---|
