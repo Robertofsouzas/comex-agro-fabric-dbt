@@ -1,6 +1,6 @@
 # comex-agro-fabric-dbt
 
-**Português**
+**Português** · [English](README.en.md)
 
 Projeto de engenharia de dados no **Microsoft Fabric**, de ponta a ponta: da API **Comex Stat (MDIC)** até um **modelo estrela no Warehouse** transformado por **dbt**, com arquitetura **medalhão** (bronze, silver, gold), três ambientes (**feature, dev, prod**) e promoção controlada por **Git, pull request e pipeline de implantação**. Os dados são públicos (Secex/MDIC).
 
@@ -373,7 +373,8 @@ comex-agro-fabric-dbt/
 │   └── seguranca.md         # Exceção de GUIDs e regras de segredo
 ├── dbt_project.yml
 ├── LICENSE                  # MIT
-└── README.md                # (README.en.md — a traduzir)
+├── README.md                # (README.en.md — English version)
+└── README.en.md             # English version
 ```
 
 ---
