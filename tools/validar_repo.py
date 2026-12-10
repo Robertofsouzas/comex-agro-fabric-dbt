@@ -166,6 +166,21 @@ def _guid_falso(guid: str) -> bool:
     return len(set(guid.replace("-", "").lower())) == 1
 
 
+def _guid_em_url_fabric(texto: str, posicao: int) -> bool:
+    """True quando o GUID em `posicao` faz parte de uma URL app.fabric.microsoft.com na mesma linha.
+    O link para o relatório de produção no README carrega os IDs do workspace e do relatório
+    na própria URL — não é um ID solto no código, e sim o endereço do relatório. Sem esta
+    exceção, o R4 reprovaria qualquer link para o relatório ao vivo."""
+    inicio_linha = texto.rfind("\n", 0, posicao) + 1
+    linha_ate_guid = texto[inicio_linha:posicao]
+    idx = linha_ate_guid.rfind("app.fabric.microsoft.com")
+    if idx < 0:
+        return False
+    # Entre o domínio e o GUID só pode haver caracteres de URL (sem espaço, aspas ou fecha-parêntese).
+    trecho = linha_ate_guid[idx:]
+    return not any(c in trecho for c in " \t\"'<>)]")
+
+
 def _chave_do_valor(texto: str, posicao: int) -> str | None:
     """Nome da chave quando o que começa em `posicao` é o valor dela, na mesma linha."""
     inicio_linha = texto.rfind("\n", 0, posicao) + 1
@@ -181,6 +196,8 @@ def regra_r4(raiz: Path) -> list[str]:
             continue
         for achado in GUID.finditer(texto):
             if achado.group(0) == GUID_ZERADO:
+                continue
+            if _guid_em_url_fabric(texto, achado.start()):
                 continue
             if relativo == ARQUIVO_DE_TESTES:
                 if _guid_falso(achado.group(0)):

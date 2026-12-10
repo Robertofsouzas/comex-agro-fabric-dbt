@@ -73,6 +73,17 @@ The pipeline is **parameter-driven** (`p_mes_inicial`, `p_mes_final`, `p_atualiz
 - The 4 auxiliary tables come from the hardcoded `p_auxiliares` array in the pipeline
 - Each month is **idempotent**: `MERGE` in Bronze, `DELETE+INSERT` in Gold — re-running does not duplicate
 
+### Automatic scheduling: Pipeline `pl_comex_agenda`
+
+The monthly load is **automatic** — nobody needs to run the pipeline by hand every month. The `pl_comex_agenda` pipeline checks the API and triggers the load only when a new month is published.
+
+**How it works:**
+- The agenda queries the Comex Stat API `general/dates/updated` endpoint and compares the latest published month with a marker stored in the Lakehouse (`controle/`).
+- If there is a new month, it calls `pl_comex_carga` with the new month's period; if not, it ends without loading anything.
+- At the end, `pl_comex_carga` runs dbt, and the semantic model (Direct Lake) already sees the new data — the report updates on its own, with no manual refresh.
+
+**Schedule (dev and production):** days **4, 7 and 10** of each month, at **10:30 (UTC-03:00) Brasília**, monthly recurrence. Three schedules because the portal accepts only one day of the month per schedule. Comex Stat publishes the new month in the first days of the following month (November/2026 was published on 04/12/2026), so the three days cover the usual publication window. Each environment loads the data straight from the API, on its own — data does not flow from dev to production; the deployment pipeline (`pl_deploy_comex`) only moves definitions, not data.
+
 ---
 
 ## 4. Transformation with dbt
@@ -180,11 +191,15 @@ The semantic model is Gold's consumption layer: a **Direct Lake star model** ove
 
 The report is the project's final product: a **5-page Power BI report (1280×720)**, in green + ice white, with storytelling — each page answers a business question with a direct, descriptive title, and the largest bar in each chart is highlighted (light gray) so the eye goes straight to the point. Versioned in Git at `fabric/relatorio/rpt_comex.Report/`.
 
+**Live report (production):** [rpt_comex in Microsoft Fabric](https://app.fabric.microsoft.com/groups/74d8aee7-a4ca-49c6-aabe-3152227ea6d8/reports/38734e28-5bdc-408b-8ee6-40bbc3bc50cb) — requires access to the `ws_comex_prd` workspace.
+
+**Automated:** the monthly load runs on its own (see section 3) — when a new month is published by the API, the report starts showing it with no manual intervention. The "Data through" card is dynamic and always shows the latest loaded month.
+
 The report UI is in Brazilian Portuguese; the headlines below are translated into English.
 
 **Palette:** background `#F7FAF7` · green `#2D6A4F` · deep green `#1B4332` · highlight (largest bar) `#D9D9D9` · negative `#C0392B` · gold (selected year chip only) `#E9C46A`.
 
-**How to read it:** each page has a year filter at the top (the selected year shows in gold) and a "Data through 2026-10" card. The YoY cards follow the filtered year (red when negative); the page-1 YoY variance chart ignores the filter and shows all years, for comparison. The diverging bars (pages 2 and 3) show gains to the right (green) and losses to the left (red), in US$ billions — with no total bar, because the total would sum only the 10 displayed.
+**How to read it:** each page has a year filter at the top (the selected year shows in gold) and a "Data through 2026-11" card. The YoY cards follow the filtered year (red when negative); the page-1 YoY variance chart ignores the filter and shows all years, for comparison. The diverging bars (pages 2 and 3) show gains to the right (green) and losses to the left (red), in US$ billions — with no total bar, because the total would sum only the 10 displayed.
 
 ### Page 1 — Result
 

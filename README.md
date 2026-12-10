@@ -73,6 +73,17 @@ O pipeline é **guiado por parâmetros** (`p_mes_inicial`, `p_mes_final`, `p_atu
 - As 4 tabelas auxiliares vêm do array `p_auxiliares` hardcoded no pipeline
 - Cada mês é **idempotente**: `MERGE` no Bronze, `DELETE+INSERT` no Gold — re-rodar não duplica
 
+### Agendamento automático: Pipeline `pl_comex_agenda`
+
+A carga mensal é **automática** — ninguém precisa rodar o pipeline à mão todo mês. O pipeline `pl_comex_agenda` verifica a API e dispara a carga só quando há um mês novo publicado.
+
+**Como funciona:**
+- O agenda consulta o endpoint `general/dates/updated` da API Comex Stat e compara o último mês publicado com um marcador guardado no Lakehouse (`controle/`).
+- Se há um mês novo, ele chama o `pl_comex_carga` com o período do mês novo; se não há, termina sem carregar nada.
+- Ao final, o `pl_comex_carga` roda o dbt, e o modelo semântico (Direct Lake) já enxerga os dados novos — o relatório atualiza sozinho, sem refresh manual.
+
+**Agendamento (dev e produção):** dias **4, 7 e 10** de cada mês, às **10:30 (UTC-03:00) Brasília**, recorrência mensal. São três agendamentos porque o portal só aceita um dia do mês por agendamento. O Comex Stat publica o mês novo nos primeiros dias do mês seguinte (novembro/2026 foi publicado em 04/12/2026), por isso os três dias cobrem a janela usual de publicação. Cada ambiente carrega os dados direto da API, sozinho — os dados não passam do dev para a produção; o pipeline de implantação (`pl_deploy_comex`) só move definições, não dados.
+
 ---
 
 ## 4. Transformação com dbt
@@ -180,9 +191,13 @@ O modelo semântico é a camada de consumo do Gold: um **modelo estrela em Direc
 
 O relatório é o produto final do projeto: um **relatório Power BI de 5 páginas (1280×720)**, em verde + branco gelo, com storytelling — cada página responde uma pergunta de negócio com um título descritivo direto, e a maior barra de cada gráfico fica em destaque (cinza claro) para o olho ir direto ao ponto. Versionado no Git em `fabric/relatorio/rpt_comex.Report/`.
 
+**Relatório ao vivo (produção):** [rpt_comex no Microsoft Fabric](https://app.fabric.microsoft.com/groups/74d8aee7-a4ca-49c6-aabe-3152227ea6d8/reports/38734e28-5bdc-408b-8ee6-40bbc3bc50cb) — requer acesso ao workspace `ws_comex_prd`.
+
+**Automatizado:** a carga mensal roda sozinha (ver seção 3) — quando um mês novo é publicado pela API, o relatório passa a mostrá-lo sem intervenção manual. O cartão "Dados até" é dinâmico e sempre mostra o último mês carregado.
+
 **Paleta:** fundo `#F7FAF7` · verde `#2D6A4F` · verde profundo `#1B4332` · destaque (maior barra) `#D9D9D9` · negativo `#C0392B` · dourado (só no chip do ano selecionado) `#E9C46A`.
 
-**Como ler:** cada página tem um filtro de ano no topo (o ano selecionado aparece em dourado) e um cartão "Dados até 2026-10". Os cartões de YoY seguem o ano filtrado (vermelho quando negativo); o gráfico de variação YoY da página 1 ignora o filtro e mostra todos os anos, para comparar. As barras divergentes (páginas 2 e 3) mostram ganhos à direita (verde) e perdas à esquerda (vermelho), em US$ bilhões — sem barra de total, porque o total somaria só os 10 exibidos.
+**Como ler:** cada página tem um filtro de ano no topo (o ano selecionado aparece em dourado) e um cartão "Dados até 2026-11". Os cartões de YoY seguem o ano filtrado (vermelho quando negativo); o gráfico de variação YoY da página 1 ignora o filtro e mostra todos os anos, para comparar. As barras divergentes (páginas 2 e 3) mostram ganhos à direita (verde) e perdas à esquerda (vermelho), em US$ bilhões — sem barra de total, porque o total somaria só os 10 exibidos.
 
 ### Página 1 — Resultado
 

@@ -207,6 +207,15 @@ class TesteR4R6(TesteBase):
                                       "22222222-2222-2222-2222-222222222222")
         self.assertEqual(sum(p.startswith("R4 a.txt:1:") for p in validar_repo(self.raiz)), 2)
 
+    def test_r4_url_relatorio_fabric_passa(self):
+        # O link para o relatório de produção no README carrega os IDs na URL — não é GUID solto.
+        # GUIDs partidos para este arquivo não conter um GUID que o próprio verificador reprove.
+        ws = "74d8aee7-a4ca-49c6-aabe-" + "3152227ea6d8"
+        rel = "38734e28-5bdc-408b-8ee6-" + "40bbc3bc50cb"
+        escrever(self.raiz, "README.md",
+                 "[rpt_comex](https://app.fabric.microsoft.com/groups/" + ws + "/reports/" + rel + ")")
+        self.assertEqual(validar_repo(self.raiz), [])
+
     def test_r6_medida_com_nome_de_coluna(self):
         escrever(self.raiz, "m.SemanticModel/definition/tables/t.tmdl",
                  "table t\n\tmeasure 'Quantidade' = SUM(t[quantidade])\n\tcolumn quantidade\n")
