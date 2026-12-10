@@ -6,21 +6,57 @@
       "enabledControlType": "UserEnabled",
       "jobType": "Execute",
       "configuration": {
-        "type": "Daily",
-        "startDateTime": "2026-12-02T00:00:00",
-        "endDateTime": "2026-12-02T23:59:00",
+        "type": "Monthly",
+        "startDateTime": "2026-12-10T00:00:00",
+        "endDateTime": "2027-12-31T23:59:00",
         "localTimeZoneId": "E. South America Standard Time",
         "times": [
-          "09:45"
-        ]
-      },
-      "parameters": [
-        {
-          "name": "p_teste_mes",
-          "value": "2026-10",
-          "type": "Text"
+          "10:30"
+        ],
+        "recurrence": 1,
+        "occurrence": {
+          "occurrenceType": "DayOfMonth",
+          "dayOfMonth": 4
         }
-      ]
+      }
+    },
+    {
+      "enabled": true,
+      "enabledControlType": "UserEnabled",
+      "jobType": "Execute",
+      "configuration": {
+        "type": "Monthly",
+        "startDateTime": "2026-12-10T00:00:00",
+        "endDateTime": "2027-12-31T23:59:00",
+        "localTimeZoneId": "E. South America Standard Time",
+        "times": [
+          "10:30"
+        ],
+        "recurrence": 1,
+        "occurrence": {
+          "occurrenceType": "DayOfMonth",
+          "dayOfMonth": 7
+        }
+      }
+    },
+    {
+      "enabled": true,
+      "enabledControlType": "UserEnabled",
+      "jobType": "Execute",
+      "configuration": {
+        "type": "Monthly",
+        "startDateTime": "2026-12-10T00:00:00",
+        "endDateTime": "2027-12-31T23:59:00",
+        "localTimeZoneId": "E. South America Standard Time",
+        "times": [
+          "10:30"
+        ],
+        "recurrence": 1,
+        "occurrence": {
+          "occurrenceType": "DayOfMonth",
+          "dayOfMonth": 10
+        }
+      }
     }
   ]
 }
