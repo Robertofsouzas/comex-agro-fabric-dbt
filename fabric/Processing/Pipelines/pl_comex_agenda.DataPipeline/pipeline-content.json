@@ -1,0 +1,878 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@not(equals(empty(pipeline().parameters.p_teste_mes),empty(pipeline().parameters.p_teste_data)))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "Fail",
+              "typeProperties": {
+                "message": "Preencha p_teste_mes e p_teste_data juntos, ou nenhum dos dois.",
+                "errorCode": "PUBLICACAO_INVALIDA"
+              },
+              "name": "falha_teste_incompleto",
+              "description": "Encerra quando o modo de teste está pela metade.",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "se_teste_incompleto",
+        "description": "Recusa o modo de teste com só um dos dois parâmetros preenchido.",
+        "dependsOn": []
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@and(empty(pipeline().parameters.p_teste_mes),empty(pipeline().parameters.p_teste_data))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "Copy",
+              "typeProperties": {
+                "source": {
+                  "type": "RestSource",
+                  "requestMethod": "GET",
+                  "httpRequestTimeout": "00:01:40",
+                  "datasetSettings": {
+                    "type": "RestResource",
+                    "typeProperties": {
+                      "relativeUrl": "general/dates/updated"
+                    },
+                    "schema": [],
+                    "externalReferences": {
+                      "connection": "21dd4d79-9c60-4f9e-8e64-d32483aa9d4e"
+                    }
+                  }
+                },
+                "sink": {
+                  "type": "JsonSink",
+                  "formatSettings": {
+                    "type": "JsonWriteSettings"
+                  },
+                  "storeSettings": {
+                    "type": "LakehouseWriteSettings"
+                  },
+                  "datasetSettings": {
+                    "type": "Json",
+                    "typeProperties": {
+                      "location": {
+                        "type": "LakehouseLocation",
+                        "folderPath": "controle",
+                        "fileName": "publicacao_pendente.json"
+                      }
+                    },
+                    "schema": {},
+                    "linkedService": {
+                      "name": "lh_comex",
+                      "properties": {
+                        "type": "Lakehouse",
+                        "typeProperties": {
+                          "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000",
+                          "rootFolder": "Files"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "annotations": []
+                  }
+                },
+                "enableStaging": false
+              },
+              "policy": {
+                "timeout": "0.00:10:00",
+                "retry": 2,
+                "retryIntervalInSeconds": 60,
+                "exponentialRetry": true,
+                "maxRetryIntervalInSeconds": 120
+              },
+              "name": "publicacao_api",
+              "description": "Pergunta à API qual é a última publicação e guarda a resposta como pendente.",
+              "dependsOn": []
+            },
+            {
+              "type": "Lookup",
+              "typeProperties": {
+                "source": {
+                  "type": "JsonSource",
+                  "formatSettings": {
+                    "type": "JsonReadSettings"
+                  },
+                  "storeSettings": {
+                    "type": "LakehouseReadSettings",
+                    "recursive": false,
+                    "enablePartitionDiscovery": false
+                  }
+                },
+                "datasetSettings": {
+                  "type": "Json",
+                  "typeProperties": {
+                    "location": {
+                      "type": "LakehouseLocation",
+                      "folderPath": "controle",
+                      "fileName": "publicacao_pendente.json"
+                    }
+                  },
+                  "schema": {},
+                  "linkedService": {
+                    "name": "lh_comex",
+                    "properties": {
+                      "type": "Lakehouse",
+                      "typeProperties": {
+                        "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
+                        "workspaceId": "00000000-0000-0000-0000-000000000000",
+                        "rootFolder": "Files"
+                      },
+                      "annotations": []
+                    }
+                  },
+                  "annotations": []
+                },
+                "firstRowOnly": true
+              },
+              "policy": {
+                "timeout": "0.00:10:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30
+              },
+              "name": "publicacao_ler",
+              "description": "Lê a resposta pendente que acabou de ser guardada.",
+              "dependsOn": [
+                {
+                  "activity": "publicacao_api",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "v_sucesso",
+                "value": {
+                  "value": "@equals(activity('publicacao_ler').output.firstRow.success,true)",
+                  "type": "Expression"
+                }
+              },
+              "name": "api_sucesso",
+              "description": "A API disse que a consulta deu certo?",
+              "dependsOn": [
+                {
+                  "activity": "publicacao_ler",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "v_ano",
+                "value": {
+                  "value": "@string(coalesce(activity('publicacao_ler').output.firstRow.data?.year,''))",
+                  "type": "Expression"
+                }
+              },
+              "name": "api_ano",
+              "description": "Ano da última publicação informado pela API.",
+              "dependsOn": [
+                {
+                  "activity": "publicacao_ler",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "v_mes",
+                "value": {
+                  "value": "@string(coalesce(activity('publicacao_ler').output.firstRow.data?.monthNumber,''))",
+                  "type": "Expression"
+                }
+              },
+              "name": "api_mes",
+              "description": "Mês da última publicação informado pela API.",
+              "dependsOn": [
+                {
+                  "activity": "publicacao_ler",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "v_data",
+                "value": {
+                  "value": "@string(coalesce(activity('publicacao_ler').output.firstRow.data?.updated,''))",
+                  "type": "Expression"
+                }
+              },
+              "name": "api_data",
+              "description": "Data em que a fonte fez a última atualização.",
+              "dependsOn": [
+                {
+                  "activity": "publicacao_ler",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            }
+          ],
+          "ifFalseActivities": [
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "v_sucesso",
+                "value": true
+              },
+              "name": "teste_sucesso",
+              "description": "Modo de teste: considera a resposta bem-sucedida.",
+              "dependsOn": []
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "v_ano",
+                "value": {
+                  "value": "@first(split(pipeline().parameters.p_teste_mes,'-'))",
+                  "type": "Expression"
+                }
+              },
+              "name": "teste_ano",
+              "description": "Modo de teste: ano tirado do parâmetro p_teste_mes.",
+              "dependsOn": []
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "v_mes",
+                "value": {
+                  "value": "@last(split(pipeline().parameters.p_teste_mes,'-'))",
+                  "type": "Expression"
+                }
+              },
+              "name": "teste_mes",
+              "description": "Modo de teste: mês tirado do parâmetro p_teste_mes.",
+              "dependsOn": []
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "v_data",
+                "value": {
+                  "value": "@pipeline().parameters.p_teste_data",
+                  "type": "Expression"
+                }
+              },
+              "name": "teste_data",
+              "description": "Modo de teste: data tirada do parâmetro p_teste_data.",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "se_ler_api",
+        "description": "Sem parâmetros de teste, pergunta à API; com eles, usa os parâmetros.",
+        "dependsOn": [
+          {
+            "activity": "se_teste_incompleto",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "SetVariable",
+        "typeProperties": {
+          "variableName": "v_publicado",
+          "value": {
+            "value": "@concat(variables('v_ano'),'-',if(less(length(variables('v_mes')),2),concat('0',variables('v_mes')),variables('v_mes')))",
+            "type": "Expression"
+          }
+        },
+        "name": "publicado",
+        "description": "Mês publicado no formato AAAA-MM, completando com zero.",
+        "dependsOn": [
+          {
+            "activity": "se_ler_api",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@not(and(variables('v_sucesso'),and(equals(length(first(split(variables('v_publicado'),'-'))),4),and(contains(createArray('01','02','03','04','05','06','07','08','09','10','11','12'),last(split(variables('v_publicado'),'-'))),and(equals(length(variables('v_data')),10),and(equals(substring(concat(variables('v_data'),'__________'),4,1),'-'),equals(substring(concat(variables('v_data'),'__________'),7,1),'-')))))))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "Fail",
+              "typeProperties": {
+                "message": "A publicacao veio sem sucesso ou com mes ou data em formato errado.",
+                "errorCode": "PUBLICACAO_INVALIDA"
+              },
+              "name": "falha_publicacao_invalida",
+              "description": "Encerra com erro quando a publicação não serve.",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "se_publicacao_invalida",
+        "description": "Para quando a publicação veio com mês, data ou resposta errados.",
+        "dependsOn": [
+          {
+            "activity": "publicado",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "GetMetadata",
+        "typeProperties": {
+          "datasetSettings": {
+            "type": "Binary",
+            "typeProperties": {
+              "location": {
+                "type": "LakehouseLocation",
+                "folderPath": "controle",
+                "fileName": "publicacao_processada.json"
+              }
+            },
+            "linkedService": {
+              "name": "lh_comex",
+              "properties": {
+                "type": "Lakehouse",
+                "typeProperties": {
+                  "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
+                  "workspaceId": "00000000-0000-0000-0000-000000000000",
+                  "rootFolder": "Files"
+                },
+                "annotations": []
+              }
+            },
+            "annotations": []
+          },
+          "fieldList": [
+            "exists"
+          ],
+          "storeSettings": {
+            "type": "AzureBlobStorageReadSettings",
+            "enablePartitionDiscovery": false
+          },
+          "formatSettings": {
+            "type": "BinaryReadSettings"
+          }
+        },
+        "policy": {
+          "timeout": "0.00:10:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30
+        },
+        "name": "marcador_existe",
+        "description": "Pergunta se o arquivo do marcador já existe.",
+        "dependsOn": [
+          {
+            "activity": "se_publicacao_invalida",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@activity('marcador_existe').output.exists",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "Lookup",
+              "typeProperties": {
+                "source": {
+                  "type": "JsonSource",
+                  "formatSettings": {
+                    "type": "JsonReadSettings"
+                  },
+                  "storeSettings": {
+                    "type": "LakehouseReadSettings",
+                    "recursive": false,
+                    "enablePartitionDiscovery": false
+                  }
+                },
+                "datasetSettings": {
+                  "type": "Json",
+                  "typeProperties": {
+                    "location": {
+                      "type": "LakehouseLocation",
+                      "folderPath": "controle",
+                      "fileName": "publicacao_processada.json"
+                    }
+                  },
+                  "schema": {},
+                  "linkedService": {
+                    "name": "lh_comex",
+                    "properties": {
+                      "type": "Lakehouse",
+                      "typeProperties": {
+                        "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
+                        "workspaceId": "00000000-0000-0000-0000-000000000000",
+                        "rootFolder": "Files"
+                      },
+                      "annotations": []
+                    }
+                  },
+                  "annotations": []
+                },
+                "firstRowOnly": true
+              },
+              "policy": {
+                "timeout": "0.00:10:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30
+              },
+              "name": "marcador_ler",
+              "description": "Lê a última publicação processada com sucesso.",
+              "dependsOn": []
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "v_marc_ano",
+                "value": {
+                  "value": "@string(coalesce(activity('marcador_ler').output.firstRow.data?.year,''))",
+                  "type": "Expression"
+                }
+              },
+              "name": "marc_ano",
+              "description": "Ano da última publicação processada.",
+              "dependsOn": [
+                {
+                  "activity": "marcador_ler",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "v_marc_num",
+                "value": {
+                  "value": "@string(coalesce(activity('marcador_ler').output.firstRow.data?.monthNumber,''))",
+                  "type": "Expression"
+                }
+              },
+              "name": "marc_num",
+              "description": "Mês da última publicação processada.",
+              "dependsOn": [
+                {
+                  "activity": "marcador_ler",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "v_marc_data",
+                "value": {
+                  "value": "@string(coalesce(activity('marcador_ler').output.firstRow.data?.updated,''))",
+                  "type": "Expression"
+                }
+              },
+              "name": "marc_data",
+              "description": "Data da fonte na última publicação processada.",
+              "dependsOn": [
+                {
+                  "activity": "marcador_ler",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "SetVariable",
+              "typeProperties": {
+                "variableName": "v_marc_mes",
+                "value": {
+                  "value": "@concat(variables('v_marc_ano'),'-',if(less(length(variables('v_marc_num')),2),concat('0',variables('v_marc_num')),variables('v_marc_num')))",
+                  "type": "Expression"
+                }
+              },
+              "name": "marc_mes",
+              "description": "Mês processado no formato AAAA-MM, completando com zero.",
+              "dependsOn": [
+                {
+                  "activity": "marc_ano",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                },
+                {
+                  "activity": "marc_num",
+                  "dependencyConditions": [
+                    "Succeeded"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "name": "se_tem_marcador",
+        "description": "Se o marcador existe, lê o mês e a data processados.",
+        "dependsOn": [
+          {
+            "activity": "marcador_existe",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@less(int(replace(variables('v_publicado'),'-','')),int(concat('0',replace(variables('v_marc_mes'),'-',''))))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "Fail",
+              "typeProperties": {
+                "message": "O mes publicado e anterior ao ultimo processado.",
+                "errorCode": "PUBLICACAO_RETROCEDEU"
+              },
+              "name": "falha_retrocedeu",
+              "description": "Encerra com erro quando a publicação anda para trás.",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "se_retrocedeu",
+        "description": "Para quando a fonte informa um mês mais antigo que o já processado.",
+        "dependsOn": [
+          {
+            "activity": "se_tem_marcador",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "SetVariable",
+        "typeProperties": {
+          "variableName": "v_novidade",
+          "value": {
+            "value": "@not(and(equals(variables('v_publicado'),variables('v_marc_mes')),equals(variables('v_data'),variables('v_marc_data'))))",
+            "type": "Expression"
+          }
+        },
+        "name": "novidade",
+        "description": "Há novidade se o mês ou a data mudaram.",
+        "dependsOn": [
+          {
+            "activity": "se_retrocedeu",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "SetVariable",
+        "typeProperties": {
+          "variableName": "v_inicio",
+          "value": {
+            "value": "@concat(string(min(sub(int(variables('v_ano')),if(equals(substring(variables('v_publicado'),5,2),'01'),1,0)),int(substring(concat(variables('v_marc_mes'),'9999'),0,4)))),'-01')",
+            "type": "Expression"
+          }
+        },
+        "name": "inicio",
+        "description": "Primeiro mês a carregar: janeiro do ano publicado, ou antes, pela regra da fonte.",
+        "dependsOn": [
+          {
+            "activity": "novidade",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "SetVariable",
+        "typeProperties": {
+          "variableName": "v_periodo",
+          "value": {
+            "value": "@if(variables('v_novidade'),concat(variables('v_inicio'),' a ',variables('v_publicado')),'sem novidade')",
+            "type": "Expression"
+          }
+        },
+        "name": "periodo",
+        "description": "Resumo da decisão: o período a carregar, ou sem novidade.",
+        "dependsOn": [
+          {
+            "activity": "inicio",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@and(variables('v_novidade'),not(pipeline().parameters.p_simular))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "InvokePipeline",
+              "typeProperties": {
+                "parameters": {
+                  "p_mes_inicial": {
+                    "value": "@variables('v_inicio')",
+                    "type": "Expression"
+                  },
+                  "p_mes_final": {
+                    "value": "@variables('v_publicado')",
+                    "type": "Expression"
+                  },
+                  "p_atualizar_capitulos": false
+                },
+                "waitOnCompletion": true,
+                "workspaceId": {
+                  "value": "@pipeline().DataFactory",
+                  "type": "Expression"
+                },
+                "pipelineId": {
+                  "value": "@pipeline().libraryVariables.vl_comex_carga_id",
+                  "type": "Expression"
+                },
+                "operationType": "InvokeFabricPipeline"
+              },
+              "externalReferences": {
+                "connection": "a6b68123-cb01-429f-96f3-057eaeb79b47"
+              },
+              "policy": {
+                "timeout": "0.04:00:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30
+              },
+              "name": "chamar_carga",
+              "description": "Chama o pl_comex_carga com os meses calculados e espera terminar.",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "se_chamar",
+        "description": "Chama a carga quando há novidade e não é simulação.",
+        "dependsOn": [
+          {
+            "activity": "periodo",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      },
+      {
+        "type": "IfCondition",
+        "typeProperties": {
+          "expression": {
+            "value": "@and(variables('v_novidade'),and(not(pipeline().parameters.p_simular),empty(pipeline().parameters.p_teste_mes)))",
+            "type": "Expression"
+          },
+          "ifTrueActivities": [
+            {
+              "type": "Copy",
+              "typeProperties": {
+                "source": {
+                  "type": "BinarySource",
+                  "formatSettings": {
+                    "type": "BinaryReadSettings"
+                  },
+                  "storeSettings": {
+                    "type": "LakehouseReadSettings",
+                    "recursive": false
+                  },
+                  "datasetSettings": {
+                    "type": "Binary",
+                    "typeProperties": {
+                      "location": {
+                        "type": "LakehouseLocation",
+                        "folderPath": "controle",
+                        "fileName": "publicacao_pendente.json"
+                      }
+                    },
+                    "linkedService": {
+                      "name": "lh_comex",
+                      "properties": {
+                        "type": "Lakehouse",
+                        "typeProperties": {
+                          "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000",
+                          "rootFolder": "Files"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "annotations": []
+                  }
+                },
+                "sink": {
+                  "type": "BinarySink",
+                  "storeSettings": {
+                    "type": "LakehouseWriteSettings"
+                  },
+                  "datasetSettings": {
+                    "type": "Binary",
+                    "typeProperties": {
+                      "location": {
+                        "type": "LakehouseLocation",
+                        "folderPath": "controle",
+                        "fileName": "publicacao_processada.json"
+                      }
+                    },
+                    "linkedService": {
+                      "name": "lh_comex",
+                      "properties": {
+                        "type": "Lakehouse",
+                        "typeProperties": {
+                          "artifactId": "ddaf3587-b01a-ad89-4f4e-7f953b25a51e",
+                          "workspaceId": "00000000-0000-0000-0000-000000000000",
+                          "rootFolder": "Files"
+                        },
+                        "annotations": []
+                      }
+                    },
+                    "annotations": []
+                  }
+                },
+                "enableStaging": false
+              },
+              "policy": {
+                "timeout": "0.00:10:00",
+                "retry": 0,
+                "retryIntervalInSeconds": 30
+              },
+              "name": "marcador_gravar",
+              "description": "Copia a publicação pendente por cima do marcador: esta publicação foi processada.",
+              "dependsOn": []
+            }
+          ]
+        },
+        "name": "se_gravar_marcador",
+        "description": "Só depois da carga certa, e fora do modo de teste, avança o marcador.",
+        "dependsOn": [
+          {
+            "activity": "se_chamar",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "parameters": {
+      "p_simular": {
+        "type": "bool",
+        "defaultValue": false
+      },
+      "p_teste_mes": {
+        "type": "string",
+        "defaultValue": ""
+      },
+      "p_teste_data": {
+        "type": "string",
+        "defaultValue": ""
+      }
+    },
+    "libraryVariables": {
+      "vl_comex_carga_id": {
+        "type": "String",
+        "variableName": "carga_id",
+        "libraryName": "vl_comex"
+      }
+    },
+    "variables": {
+      "v_ano": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "v_mes": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "v_data": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "v_publicado": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "v_marc_ano": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "v_marc_num": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "v_marc_data": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "v_marc_mes": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "v_inicio": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "v_periodo": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "v_sucesso": {
+        "type": "Boolean"
+      },
+      "v_novidade": {
+        "type": "Boolean"
+      }
+    },
+    "concurrency": 1
+  }
+}

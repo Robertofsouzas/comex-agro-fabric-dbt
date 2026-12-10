@@ -1,0 +1,29 @@
+table dim_pais
+	lineageTag: 229393fa-cd78-4597-9114-2ad24d1d085f
+
+	column co_pais
+		dataType: string
+		isKey
+		lineageTag: 67b567c3-fd64-4055-bcfa-032b3bc0d1e5
+		summarizeBy: none
+		sourceColumn: co_pais
+
+	column no_pais
+		dataType: string
+		lineageTag: dedf83c1-2edf-4f27-9a5f-b6051e19406d
+		summarizeBy: none
+		sourceColumn: no_pais
+
+	column no_pais_curto
+		dataType: string
+		lineageTag: 25a88995-504f-4abb-b51d-b7fdce47792e
+		summarizeBy: none
+		sourceColumn: no_pais_curto
+
+	partition dim_pais = entity
+		mode: directLake
+		source
+			entityName: dim_pais
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_comex'
+

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataBuildToolJob",
+    "displayName": "dbtj_comex",
+    "description": "Busca o projeto dbt no GitHub (branch main) e o executa no wh_comex deste ambiente de desenvolvimento: carrega a lista de capítulos, cria os modelos e roda os testes. Só transforma; a ingestão é do pipeline."
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2225d74b-6b90-8c35-46a9-f95614a3a9fb"
+  }
+}

@@ -106,10 +106,17 @@ class TesteRegrasComex(TesteBase):
         self.assertEqual(sum(p.startswith("R7 ") for p in validar_repo(self.raiz)), 2)
 
     def test_r4_variable_library_sem_liberacao(self):
+        # valueSets/*.json é liberado (R4): os valores são GUIDs de recursos
+        # do ambiente, de propósito. Só variables.json (definições) reprova.
         base = "fabric/Environment/vl_comex.VariableLibrary/"
         for nome in ("variables.json", "valueSets/dev.json"):
             escrever(self.raiz, base + nome, '{"value": "%s"}' % self.GUID)
-        self.assertEqual(sum(p.startswith("R4 ") for p in validar_repo(self.raiz)), 2)
+        self.assertEqual(sum(p.startswith("R4 ") for p in validar_repo(self.raiz)), 1)
+
+    def test_r4_valueset_com_guid_passam(self):
+        escrever(self.raiz, "fabric/Environment/vl_comex.VariableLibrary/valueSets/dev.json",
+                 '{"value": "%s"}' % self.GUID)
+        self.assertEqual(validar_repo(self.raiz), [])
 
     def test_r8_endereco_sql_do_fabric(self):
         escrever(self.raiz, "fabric/x.json", '{"endpoint": "abc123-xyz.datawarehouse.' + 'fabric.microsoft.com"}')
@@ -135,20 +142,28 @@ class TesteItensForaDoGit(TesteBase):
         return sorted(p.split(" ", 1)[0] for p in validar_repo(self.raiz))
 
     def test_dbt_job_com_ids_e_endereco_nao_tem_mais_excecao(self):
+        # dbt-content.json é liberado (R4/R8): IDs e endpoint do ambiente, de
+        # propósito. R10 só sinaliza jobs fora da lista de versionados.
+        escrever(self.raiz, "fabric/Processing/dbt/dbtj_outro.DataBuildToolJob/dbt-content.json",
+                 '{\n  "workspaceId": "%s",\n  "endPoint": "%s"\n}\n' % (self.GUID, self.ENDERECO))
+        self.assertEqual(self.regras(), ["R10"])
+
+    def test_dbt_job_versionado_com_ids_passa(self):
         escrever(self.raiz, self.DBT_JOB + "/dbt-content.json",
                  '{\n  "workspaceId": "%s",\n  "endPoint": "%s"\n}\n' % (self.GUID, self.ENDERECO))
-        self.assertEqual(self.regras(), ["R10", "R4", "R8"])
+        self.assertEqual(validar_repo(self.raiz), [])
 
     def test_r10_dbt_job_sem_ids_tambem_reprova(self):
-        escrever(self.raiz, self.DBT_JOB + "/dbt-content.json", "{}")
+        escrever(self.raiz, "fabric/Processing/dbt/dbtj_outro.DataBuildToolJob/dbt-content.json", "{}")
         self.assertEqual(self.regras(), ["R10"])
 
     def test_r10_warehouse_reprova_uma_vez_por_pasta(self):
-        escrever(self.raiz, self.WAREHOUSE + "/.platform", "{}")
-        escrever(self.raiz, self.WAREHOUSE + "/silver/Views/v.sql", "select 1")
+        outro = "fabric/Storage/Silver_Gold/wh_outro.Warehouse"
+        escrever(self.raiz, outro + "/.platform", "{}")
+        escrever(self.raiz, outro + "/silver/Views/v.sql", "select 1")
         probs = validar_repo(self.raiz)
         self.assertEqual(len(probs), 1)
-        self.assertTrue(probs[0].startswith(f"R10 {self.WAREHOUSE}:0:"))
+        self.assertTrue(probs[0].startswith(f"R10 {outro}:0:"))
 
     def test_r10_lakehouse_e_pipeline_passam(self):
         escrever(self.raiz, "fabric/Storage/Bronze/lh_comex.Lakehouse/.platform", "{}")

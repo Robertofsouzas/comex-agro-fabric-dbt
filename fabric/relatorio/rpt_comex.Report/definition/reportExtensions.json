@@ -1,0 +1,76 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/reportExtension/1.0.0/schema.json",
+  "name": "extension",
+  "entities": [
+    {
+      "name": "fct_exportacao",
+      "measures": [
+        {
+          "name": "Cor Destaque Ano",
+          "dataType": "Text",
+          "expression": "VAR vMax = MAXX(ALLSELECTED(dim_mes[ano]), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor Destaque Capítulo",
+          "dataType": "Text",
+          "expression": "VAR vMax = MAXX(ALLSELECTED(dim_produto[co_capitulo]), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor Destaque Produto",
+          "dataType": "Text",
+          "expression": "VAR vMax = MAXX(ALLSELECTED(dim_produto[no_ncm_curto]), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor Destaque País",
+          "dataType": "Text",
+          "expression": "VAR vMax = MAXX(ALLSELECTED(dim_pais[no_pais_curto]), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor Destaque UF",
+          "dataType": "Text",
+          "expression": "VAR vMax = MAXX(ALLSELECTED(dim_uf[sg_uf]), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor Destaque Via",
+          "dataType": "Text",
+          "expression": "VAR vMax = MAXX(ALLSELECTED(dim_via[no_via]), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor Destaque URF",
+          "dataType": "Text",
+          "expression": "VAR vMax = MAXX(ALLSELECTED(dim_urf[no_urf_curto]), [Valor FOB])\nRETURN IF([Valor FOB] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor YoY",
+          "dataType": "Text",
+          "expression": "VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano]))\nVAR yoy = CALCULATE([Variação YoY], dim_mes[ano] = anoSel)\nRETURN IF(yoy < 0, \"#C0392B\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor Variação",
+          "dataType": "Text",
+          "expression": "IF([Variação FOB YoY (Bi)] < 0, \"#C0392B\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor YoY Peso",
+          "dataType": "Text",
+          "expression": "VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano]))\nVAR yoy = CALCULATE([Variação YoY Peso], dim_mes[ano] = anoSel)\nRETURN IF(yoy < 0, \"#C0392B\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor YoY Preço Médio",
+          "dataType": "Text",
+          "expression": "VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano]))\nVAR yoy = CALCULATE([Variação YoY Preço Médio], dim_mes[ano] = anoSel)\nRETURN IF(yoy < 0, \"#C0392B\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor Destaque Preço",
+          "dataType": "Text",
+          "expression": "VAR vMax = MAXX(ALLSELECTED(dim_mes[ano]), [Preço Médio US$/kg])\nRETURN IF([Preço Médio US$/kg] = vMax, \"#D9D9D9\", \"#2D6A4F\")"
+        },
+        {
+          "name": "Cor YoY Ponto",
+          "dataType": "Text",
+          "expression": "IF([Variação YoY] < 0, \"#C0392B\", \"#2D6A4F\")"
+        }
+      ]
+    }
+  ]
+}

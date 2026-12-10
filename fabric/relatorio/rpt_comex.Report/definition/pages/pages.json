@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "p1_resultado",
+    "p2_produtos",
+    "p3_paises",
+    "p4_origem_logistica",
+    "p5_preco_sazonalidade"
+  ],
+  "activePageName": "p1_resultado"
+}

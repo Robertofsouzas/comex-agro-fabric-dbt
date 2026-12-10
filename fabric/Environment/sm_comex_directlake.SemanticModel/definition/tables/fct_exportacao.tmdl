@@ -1,0 +1,204 @@
+table fct_exportacao
+	lineageTag: 777de8e3-d15f-4fc8-af26-534cd6bf8ad3
+
+	/// Soma do valor FOB em dólares das exportações no período.
+	measure 'Valor FOB' = SUM(fct_exportacao[valor_fob_usd])
+		formatString: "US$"#,0.00
+		displayFolder: 1 Valor
+		lineageTag: 90ca287d-e404-4274-99f9-850a9be53bed
+
+	/// Soma do peso líquido em quilogramas das exportações no período.
+	measure 'Peso Total (kg)' = SUM(fct_exportacao[peso_kg])
+		formatString: #,0
+		displayFolder: 1 Valor
+		lineageTag: 7eb370d3-4e2e-440f-bdc4-d2baafa9f5cb
+
+	/// Valor FOB dividido pelo peso total: preço médio por quilograma.
+	measure 'Preço Médio US$/kg' = DIVIDE([Valor FOB], [Peso Total (kg)])
+		formatString: "US$"#,0.00
+		displayFolder: 1 Valor
+		lineageTag: 08ac0ab7-15d5-4904-894b-02c930129b7c
+
+	/// Quantidade de países de destino distintos no período.
+	measure 'Nº de Países' = DISTINCTCOUNT(fct_exportacao[co_pais])
+		formatString: #,0
+		displayFolder: 1 Valor
+		lineageTag: 0cbfb47a-826f-44fd-a2a2-61e9d5230ef9
+
+	/// Quantidade de produtos (NCM) distintos no período.
+	measure 'Nº de Produtos' = DISTINCTCOUNT(fct_exportacao[co_ncm])
+		formatString: #,0
+		displayFolder: 1 Valor
+		lineageTag: 90889cf8-3b20-40b2-aa54-fa2fef7a8240
+
+	/// Valor FOB no mesmo período do ano anterior.
+	measure 'Valor FOB Ano Anterior' = CALCULATE([Valor FOB], SAMEPERIODLASTYEAR(dim_mes[dt_mes]))
+		formatString: "US$"#,0.00
+		displayFolder: 2 Comparação
+		lineageTag: 771ac95e-d3ec-4d59-ba64-a423b8e31073
+
+	/// Variação percentual do valor FOB em relação ao mesmo período do ano anterior.
+	measure 'Variação YoY' = DIVIDE([Valor FOB] - [Valor FOB Ano Anterior], [Valor FOB Ano Anterior])
+		formatString: 0.0%
+		displayFolder: 2 Comparação
+		lineageTag: 12c6bd7e-60a7-45b0-b8fa-d6a575d31550
+
+	/// Último mês com carga (AAAA-MM). Mostrar no contexto do filtro.
+	measure 'Dados até' = CALCULATE(MAX(fct_exportacao[ano_mes]), ALL(dim_mes))
+		displayFolder: 3 Contexto
+		lineageTag: 22b792bb-6d5a-46e7-b87e-87aeafe363c4
+
+	/// Valor FOB em bilhões de dólares, arredondado (para tabelas: número curto).
+	measure 'Valor FOB (Bi)' = DIVIDE([Valor FOB], 1000000000)
+		formatString: "US$"#,0
+		displayFolder: 1 Valor
+		lineageTag: 5703be37-65c2-4444-8c30-ca327fa328b7
+
+	/// Variação YoY dinâmica: acompanha o ano do filtro (2025 → "▲ +4% em 2025 vs 2024"; 2026 parcial → "▲ +5% em 2026 vs jan–out/2025").
+	measure 'Texto YoY' = VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano])) VAR yoy = CALCULATE([Variação YoY], dim_mes[ano] = anoSel) VAR ate = [Dados até] VAR anoDados = VALUE(LEFT(ate, 4)) VAR mesDados = VALUE(RIGHT(ate, 2)) VAR mesAbrev = SWITCH(mesDados, 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", 12, "dez") VAR vsTexto = IF(anoSel = anoDados && mesDados < 12, "jan–" & mesAbrev & "/" & FORMAT(anoDados - 1, "0"), FORMAT(anoSel - 1, "0")) VAR seta = IF(yoy >= 0, "▲ ", "▼ ") RETURN IF(ISBLANK(yoy), "Sem dados do ano anterior para " & anoSel, seta & FORMAT(yoy, "+0%;-0%") & " em " & anoSel & " vs " & vsTexto)
+		displayFolder: 3 Contexto
+		lineageTag: 7040a65f-3802-4494-93b4-6b5b3ee4a10d
+
+	/// Melhor mês do ano selecionado (legenda do gráfico mensal): "Melhor mês: mai/2025 · US$ 14,2 Bi".
+	measure 'Texto Melhor Mês' = VAR anoSel = SELECTEDVALUE(dim_mes[ano]) VAR vFobAnoMax = MAXX(ALL(dim_mes[ano]), [Valor FOB]) VAR anoMelhor = MAXX(FILTER(ALL(dim_mes[ano]), [Valor FOB] = vFobAnoMax), dim_mes[ano]) VAR vMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel), [Valor FOB]) VAR mesMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel && [Valor FOB] = vMax), dim_mes[dt_mes]) VAR mesNum = MONTH(mesMax) VAR mesAbrev = SWITCH(mesNum, 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", 12, "dez") RETURN IF(ISBLANK(anoSel), "Melhor ano: " & anoMelhor & " · US$ " & FORMAT(DIVIDE(vFobAnoMax, 1000000000), "#,0.0") & " Bi", "Melhor mês: " & mesAbrev & "/" & anoSel & " · US$ " & FORMAT(DIVIDE(vMax, 1000000000), "#,0.0") & " Bi")
+		displayFolder: 3 Contexto
+		lineageTag: 44e8415c-3c4b-4050-995b-7d4b06fd165c
+
+	/// FOB do melhor mês do ano selecionado (só ele tem valor; os demais meses ficam em branco). Usado como coluna de destaque no gráfico mensal (combo linha + coluna).
+	measure 'FOB Melhor Mês' = VAR nAnos = COUNTROWS(CALCULATETABLE(VALUES(dim_mes[ano]), ALLSELECTED(dim_mes))) VAR anoSel = SELECTEDVALUE(dim_mes[ano]) VAR vMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel), [Valor FOB]) RETURN IF(nAnos = 1 && [Valor FOB] = vMax, [Valor FOB])
+		formatString: "US$"#,0.00
+		displayFolder: 1 Valor
+		lineageTag: 12700c7a-17f2-4b12-846b-8e96c7407287
+
+	/// Título dinâmico do gráfico mensal: com ano filtrado mostra o melhor mês; sem filtro, o melhor ano.
+	measure 'Título Mensal' = VAR anoSel = SELECTEDVALUE(dim_mes[ano]) VAR vFobAnoMax = MAXX(ALL(dim_mes[ano]), [Valor FOB]) VAR anoMelhor = MAXX(FILTER(ALL(dim_mes[ano]), [Valor FOB] = vFobAnoMax), dim_mes[ano]) VAR vMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel), [Valor FOB]) VAR mesMax = MAXX(FILTER(ALL(dim_mes), dim_mes[ano] = anoSel && [Valor FOB] = vMax), dim_mes[dt_mes]) VAR mesNum = MONTH(mesMax) VAR mesAbrev = SWITCH(mesNum, 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", 12, "dez") RETURN IF(ISBLANK(anoSel), "Valor FOB por mês (US$) · Melhor ano: " & anoMelhor, "Valor FOB por mês (US$) · Melhor mês: " & mesAbrev & "/" & anoSel)
+		displayFolder: 3 Contexto
+		lineageTag: dcb2301d-77ea-4de4-bfea-6702b2c480a7
+
+	/// Variação do valor FOB em bilhões vs o mesmo período do ano anterior, para o ano selecionado (dinâmico: acompanha o filtro de ano). Usado na decomposição (Top 10 produtos/países que mais mudaram). Retorna em branco para 2022 (sem ano anterior).
+	measure 'Variação FOB YoY (Bi)' = VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano])) VAR vAtual = CALCULATE([Valor FOB], dim_mes[ano] = anoSel) VAR vAnt = CALCULATE([Valor FOB Ano Anterior], dim_mes[ano] = anoSel) RETURN IF(ISBLANK(vAnt), BLANK(), DIVIDE(vAtual - vAnt, 1000000000))
+		formatString: "US$"#,0.0
+		displayFolder: 2 Comparação
+		lineageTag: 6c7170eb-77be-474e-aac1-544544615a3e
+
+	/// Módulo da variação YoY em bilhões (para ordenar o Top 10 da decomposição pelo maior impacto, positivo ou negativo).
+	measure 'Variação FOB YoY (Bi) Abs' = ABS([Variação FOB YoY (Bi)])
+		formatString: "US$"#,0.0
+		displayFolder: 2 Comparação
+		lineageTag: ef617f27-2d70-4939-8d31-615669d376a5
+
+	/// Peso total no mesmo período do ano anterior.
+	measure 'Peso Ano Anterior' = CALCULATE([Peso Total (kg)], SAMEPERIODLASTYEAR(dim_mes[dt_mes]))
+		formatString: #,0
+		displayFolder: 2 Comparação
+		lineageTag: 6bdf57a8-bc21-456f-8479-550c8fd104ec
+
+	/// Variação percentual do peso total em relação ao mesmo período do ano anterior.
+	measure 'Variação YoY Peso' = DIVIDE([Peso Total (kg)] - [Peso Ano Anterior], [Peso Ano Anterior])
+		formatString: 0.0%
+		displayFolder: 2 Comparação
+		lineageTag: 9529c38a-04af-47cc-af97-323415554e3c
+
+	/// Preço médio no mesmo período do ano anterior.
+	measure 'Preço Médio Ano Anterior' = CALCULATE([Preço Médio US$/kg], SAMEPERIODLASTYEAR(dim_mes[dt_mes]))
+		formatString: "US$"#,0.00
+		displayFolder: 2 Comparação
+		lineageTag: 5b953acb-6411-4556-9f7e-3ee46f3f3421
+
+	/// Variação percentual do preço médio em relação ao mesmo período do ano anterior.
+	measure 'Variação YoY Preço Médio' = DIVIDE([Preço Médio US$/kg] - [Preço Médio Ano Anterior], [Preço Médio Ano Anterior])
+		formatString: 0.0%
+		displayFolder: 2 Comparação
+		lineageTag: 6f6f3f78-920d-4a0e-aead-a3cc2b9ce252
+
+	/// Variação YoY do peso dinâmica: acompanha o ano do filtro (2024 → "▼ -4% em 2024 vs 2023").
+	measure 'Texto YoY Peso' = VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano])) VAR yoy = CALCULATE([Variação YoY Peso], dim_mes[ano] = anoSel) VAR ate = [Dados até] VAR anoDados = VALUE(LEFT(ate, 4)) VAR mesDados = VALUE(RIGHT(ate, 2)) VAR mesAbrev = SWITCH(mesDados, 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", 12, "dez") VAR vsTexto = IF(anoSel = anoDados && mesDados < 12, "jan–" & mesAbrev & "/" & FORMAT(anoDados - 1, "0"), FORMAT(anoSel - 1, "0")) VAR seta = IF(yoy >= 0, "▲ ", "▼ ") RETURN IF(ISBLANK(yoy), "Sem dados do ano anterior para " & anoSel, seta & FORMAT(yoy, "+0%;-0%") & " em " & anoSel & " vs " & vsTexto)
+		displayFolder: 3 Contexto
+		lineageTag: b8bf3734-07ee-4efb-89c0-e733b9377a29
+
+	/// Variação YoY do preço médio dinâmica: acompanha o ano do filtro (2024 → "▼ -1% em 2024 vs 2023").
+	measure 'Texto YoY Preço Médio' = VAR anoSel = SELECTEDVALUE(dim_mes[ano], MAX(dim_mes[ano])) VAR yoy = CALCULATE([Variação YoY Preço Médio], dim_mes[ano] = anoSel) VAR ate = [Dados até] VAR anoDados = VALUE(LEFT(ate, 4)) VAR mesDados = VALUE(RIGHT(ate, 2)) VAR mesAbrev = SWITCH(mesDados, 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", 12, "dez") VAR vsTexto = IF(anoSel = anoDados && mesDados < 12, "jan–" & mesAbrev & "/" & FORMAT(anoDados - 1, "0"), FORMAT(anoSel - 1, "0")) VAR seta = IF(yoy >= 0, "▲ ", "▼ ") RETURN IF(ISBLANK(yoy), "Sem dados do ano anterior para " & anoSel, seta & FORMAT(yoy, "+0%;-0%") & " em " & anoSel & " vs " & vsTexto)
+		displayFolder: 3 Contexto
+		lineageTag: ec6b702b-6cdc-4491-b4fb-0d6b4eb25bde
+
+	/// Subtítulo dinâmico do cabeçalho p1: acompanha o ano do filtro. Todos os anos → total (US$ 691,5 bi) + YoY de 2026; ano filtrado → FOB do ano + YoY vs ano anterior (2022 sem ano anterior; 2026 parcial jan–out).
+	measure 'Texto Subtítulo P1' = VAR anoSel = SELECTEDVALUE(dim_mes[ano]) VAR anoRef = IF(ISBLANK(anoSel), MAX(dim_mes[ano]), anoSel) VAR ate = [Dados até] VAR anoDados = VALUE(LEFT(ate, 4)) VAR mesDados = VALUE(RIGHT(ate, 2)) VAR mesAbrev = SWITCH(mesDados, 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", 12, "dez") VAR parcial = anoRef = anoDados && mesDados < 12 VAR vsTexto = IF(parcial, "jan–" & mesAbrev & "/" & FORMAT(anoDados - 1, "0"), FORMAT(anoRef - 1, "0")) VAR vFOB = [Valor FOB] VAR fobFmt = FORMAT(DIVIDE(vFOB, 1000000000), "#,0.0") VAR vAtual = CALCULATE([Valor FOB], dim_mes[ano] = anoRef) VAR vAnt = CALCULATE([Valor FOB Ano Anterior], dim_mes[ano] = anoRef) VAR yoy = DIVIDE(vAtual - vAnt, vAnt) VAR pctFmt = FORMAT(ABS(yoy), "0%") VAR direcao = IF(yoy >= 0, "crescimento", "queda") RETURN IF(ISBLANK(anoSel), "Em " & anoRef & ", o agronegócio acumula US$ " & fobFmt & " bilhões em exportações, com " & direcao & " de " & pctFmt & " frente a " & vsTexto & ".", IF(ISBLANK(yoy), "Em " & anoRef & ", o agronegócio exportou US$ " & fobFmt & " bilhões.", IF(parcial, "Em " & anoRef & ", o agronegócio acumula US$ " & fobFmt & " bilhões em exportações (jan–" & mesAbrev & "), com " & direcao & " de " & pctFmt & " frente a " & vsTexto & ".", "Em " & anoRef & ", o agronegócio exportou US$ " & fobFmt & " bilhões, com " & direcao & " de " & pctFmt & " frente a " & vsTexto & ".")))
+		displayFolder: 3 Contexto
+		lineageTag: 3dcea5cc-2735-42a7-89dc-739b8f1ef8b5
+
+	/// Preço médio só nos meses do ano de maior preço médio anual (2022, US$ 0,68/kg); em branco nos demais meses. Coluna de destaque do gráfico de preço (p5).
+	measure 'Preço Melhor Ano' = VAR vPrecoMax = MAXX(ALL(dim_mes[ano]), [Preço Médio US$/kg]) VAR anoMelhor = MAXX(FILTER(ALL(dim_mes[ano]), [Preço Médio US$/kg] = vPrecoMax), dim_mes[ano]) RETURN IF(SELECTEDVALUE(dim_mes[ano]) = anoMelhor, [Preço Médio US$/kg])
+		formatString: "US$"#,0.00
+		displayFolder: 1 Valor
+		lineageTag: ffc6fc20-de4f-4fcb-a5ba-d8335b10e34c
+
+	column ano_mes
+		dataType: string
+		isHidden
+		lineageTag: 222282c9-fa22-4873-9614-4f9f5af3503b
+		summarizeBy: none
+		sourceColumn: ano_mes
+
+	column co_ncm
+		dataType: string
+		isHidden
+		lineageTag: fd6e0ad0-41bc-4848-a44d-6bb4dfebd6a6
+		summarizeBy: none
+		sourceColumn: co_ncm
+
+	column co_pais
+		dataType: string
+		isHidden
+		lineageTag: 0ac89ced-70e9-49d1-b190-92a3ea2f0d0c
+		summarizeBy: none
+		sourceColumn: co_pais
+
+	column co_uf
+		dataType: string
+		isHidden
+		lineageTag: d7bba56b-a544-4d6c-b653-d179730315ca
+		summarizeBy: none
+		sourceColumn: co_uf
+
+	column co_via
+		dataType: string
+		isHidden
+		lineageTag: 74465510-22af-4e07-9701-c68b2e272815
+		summarizeBy: none
+		sourceColumn: co_via
+
+	column co_urf
+		dataType: string
+		isHidden
+		lineageTag: 860d470f-4a88-4827-9af9-8e9cf4a7e8a7
+		summarizeBy: none
+		sourceColumn: co_urf
+
+	column valor_fob_usd
+		dataType: int64
+		formatString: #,0
+		lineageTag: 53e8f96d-c149-42f5-b3da-af2c30da1c24
+		summarizeBy: none
+		sourceColumn: valor_fob_usd
+
+	column peso_kg
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6aaa3584-e3bd-4ac0-8ce6-7f1478965c52
+		summarizeBy: none
+		sourceColumn: peso_kg
+
+	column run_id
+		dataType: string
+		isHidden
+		lineageTag: 23ebe77c-b995-4b79-9d79-7075ac992843
+		summarizeBy: none
+		sourceColumn: run_id
+
+	partition fct_exportacao = entity
+		mode: directLake
+		source
+			entityName: fct_exportacao
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_comex'
+

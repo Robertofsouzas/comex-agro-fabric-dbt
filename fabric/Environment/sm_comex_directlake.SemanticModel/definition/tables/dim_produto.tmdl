@@ -1,0 +1,35 @@
+table dim_produto
+	lineageTag: 7d744909-7c8d-4442-8675-8d09e5829210
+
+	column co_ncm
+		dataType: string
+		isKey
+		lineageTag: d6b53012-b371-404a-a2ad-b9579f86fa00
+		summarizeBy: none
+		sourceColumn: co_ncm
+
+	column no_ncm
+		dataType: string
+		lineageTag: 91ffb03a-f7f1-4c9f-aed1-b30aba9a0eee
+		summarizeBy: none
+		sourceColumn: no_ncm
+
+	column co_capitulo
+		dataType: string
+		lineageTag: a812545e-6f0f-4d3e-86b9-ce9a072b0990
+		summarizeBy: none
+		sourceColumn: co_capitulo
+
+	column no_ncm_curto
+		dataType: string
+		lineageTag: b4b6b479-cfd6-43f0-bd5a-c0e94330a56e
+		summarizeBy: none
+		sourceColumn: no_ncm_curto
+
+	partition dim_produto = entity
+		mode: directLake
+		source
+			entityName: dim_produto
+			schemaName: gold
+			expressionSource: 'DirectLake - wh_comex'
+
