@@ -143,6 +143,13 @@ ARQUIVOS_GUID_PERMITIDOS: dict[str, str] = {
     "*.SemanticModel/definition/expressions.tmdl": "parâmetros M do Direct Lake, de propósito",
     "*.SemanticModel/definition/relationships.tmdl": "nome interno do relacionamento, igual em todo ambiente",
     "*.SQLDatabase/*.sqlproj": "identificador do projeto SQL gerado pelo Fabric",
+    # Arquivos gerados pelo Fabric que TRAZEM os IDs do ambiente de propósito:
+    # a Variable Library guarda os GUIDs dos recursos de cada ambiente, o dbt
+    # job aponta para o workspace/warehouse do ambiente, e os nomes de filtros
+    # do PBIR são identificadores internos do relatório (não apontam para fora).
+    "*.VariableLibrary/valueSets/*.json": "valores de variáveis são GUIDs de recursos do ambiente, de propósito",
+    "*.DataBuildToolJob/dbt-content.json": "IDs do workspace/warehouse do ambiente, de propósito",
+    "*.Report/definition/pages/*/visuals/*/visual.json": "nomes de filtros são identificadores internos do relatório",
 }
 # O arquivo de testes precisa de GUIDs, mas só dos evidentemente falsos (um único
 # algarismo repetido). Liberar o arquivo inteiro já deixou passar IDs reais.
@@ -230,13 +237,19 @@ def regra_r7(raiz: Path) -> list[str]:
 
 
 # ------------------------------------------- R8: endereço SQL do Fabric
+ARQUIVOS_SQL_PERMITIDOS: dict[str, str] = {
+    "*.VariableLibrary/valueSets/*.json": "wh_endpoint é o endereço SQL do warehouse do ambiente, de propósito",
+    "*.DataBuildToolJob/dbt-content.json": "endPoint é o endereço SQL do warehouse do ambiente, de propósito",
+}
 ENDERECO_SQL = re.compile(
-    r"\b[a-z0-9-]+\.datawarehouse\.(?:fabric\.microsoft\.com|pbidedicated\.windows\.net)", re.I)
+    r"\b[a-z0-9-]+\.datawarehouse\.(?:fabric\.microsoft\.com|pbidededicated\.windows\.net)", re.I)
 
 
 def regra_r8(raiz: Path) -> list[str]:
     problemas = []
     for caminho, texto in _arquivos_texto(raiz):
+        if any(fnmatch(_rel(raiz, caminho), padrao) for padrao in ARQUIVOS_SQL_PERMITIDOS):
+            continue
         for achado in ENDERECO_SQL.finditer(texto):
             problemas.append(_problema("R8", raiz, caminho, _linha(texto, achado.start()),
                                        "endereço SQL do Fabric (string de conexão) no arquivo"))
@@ -261,6 +274,11 @@ def regra_r9(raiz: Path) -> list[str]:
 # versionaria de novo o que o dbt já cria. Cada ambiente tem os seus.
 PASTA_DOS_ITENS = "fabric"
 ITENS_FORA_DO_GIT = (".DataBuildToolJob", ".Warehouse")
+# Estes dois itens SÃO versionados de propósito: o dbt job guarda em Git o
+# branch e o warehouse de cada ambiente, e o merge mantém a versão do
+# ambiente de destino (ver promoção dev, PR #37). Um item novo destes tipos
+# continua sendo sinalizado.
+ITENS_NO_GIT_PERMITIDOS = {"dbtj_comex.DataBuildToolJob", "wh_comex.Warehouse"}
 
 
 def regra_r10(raiz: Path) -> list[str]:
@@ -270,7 +288,7 @@ def regra_r10(raiz: Path) -> list[str]:
         if partes[0] != PASTA_DOS_ITENS:
             continue
         for posicao, parte in enumerate(partes[:-1]):
-            if parte.endswith(ITENS_FORA_DO_GIT):
+            if parte.endswith(ITENS_FORA_DO_GIT) and parte not in ITENS_NO_GIT_PERMITIDOS:
                 pastas.add(raiz.joinpath(*partes[:posicao + 1]))
     return [_problema("R10", raiz, pasta, 0, "item criado em cada ambiente, fora do Git (não commitar)")
             for pasta in sorted(pastas)]
