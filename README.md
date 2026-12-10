@@ -15,10 +15,10 @@ O pipeline `pl_comex_carga` é **guiado por parâmetros** (`p_mes_inicial`, `p_m
 | Orquestração | Pipeline `pl_comex_carga` com laço `Until` mensal, idempotente, incremental | `fabric/Processing/Pipelines/pl_comex_carga.DataPipeline/` |
 | Configuração por ambiente | **Variable Library** `vl_comex` com 5 variáveis e 3 conjuntos (`feature`, `dev`, `prd`), um por ambiente, fora do Git | no Fabric (fora do Git) |
 | Transformação | **dbt job** `dbtj_comex` (um por ambiente, fora do Git) lendo `trabalho` (feature), `main` (dev) e `release` (prd) do GitHub | `models/`, `dbt_project.yml` |
-| Ambientes | feature, dev e prod com Git, PR e pipeline de implantação | veja seção 8 |
-| Modelo semântico | `sm_comex_directlake` (Direct Lake, estrela, 23 medidas DAX), um por ambiente | veja seção 4 |
-| Relatório | `rpt_comex` (5 páginas, storytelling, verde + branco gelo) | veja seção 5 |
-| Automação de CI/CD | Validação automática dos PRs (R1–R4, R6–R10 + dbt parse); deploy com aprovação e OIDC desenhado, implementação pendente (ver §10) | `.github/workflows/`, `tools/` |
+| Ambientes | feature, dev e prod com Git, PR e pipeline de implantação | veja seção 9 |
+| Modelo semântico | `sm_comex_directlake` (Direct Lake, estrela, 23 medidas DAX), um por ambiente | veja seção 6 |
+| Relatório | `rpt_comex` (5 páginas, storytelling, verde + branco gelo) | veja seção 7 |
+| Automação de CI/CD | Validação automática dos PRs (R1–R4, R6–R10 + dbt parse); deploy com aprovação e OIDC desenhado, implementação pendente (ver §11) | `.github/workflows/`, `tools/` |
 
 ---
 
@@ -53,7 +53,52 @@ O pipeline consulta `https://api-comexstat.mdic.gov.br/general/dates/updated` pa
 
 ---
 
-## 3. Modelo de dados (Gold)
+## 3. Orquestração: Pipeline `pl_comex_carga`
+
+![Fluxo detalhado do pipeline pl_comex_carga: parâmetros, loop Until mês a mês, extração API, Bronze MERGE, Silver VIEWs, Gold dbt build](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/orquestracao-pipeline.svg)
+
+O pipeline é **guiado por parâmetros** (`p_mes_inicial`, `p_mes_final`, `p_atualizar_capitulos`) e percorre mês a mês com um laço `Until`.
+
+| Parâmetro | Tipo | Default | Descrição |
+|---|---|---|---|
+| `p_mes_inicial` | String (YYYY-MM) | 3 meses no total (fim − 2 meses) | Início do período (se vazio, calcula 2 meses antes do fim) |
+| `p_mes_final` | String (YYYY-MM) | Mês anterior ao atual | Fim do período (se vazio, usa último mês publicado pela API) |
+| `p_atualizar_capitulos` | Boolean | `false` | Se `true`, roda `dbt build capitulos_agro` antes da extração |
+| `p_auxiliares` | Array | 4 tabelas hardcoded | País, UF, Via, URF — URLs e mapeamentos fixos no pipeline |
+
+**Como funciona a incrementalidade:**
+- Sem parâmetros: carrega os **3 últimos meses publicados** (padrão)
+- Com parâmetros: carrega o período exato pedido
+- A lista de capítulos vem do seed `capitulos_agro` (tabela `dbo.capitulos_agro` no Warehouse, populada via dbt)
+- As 4 tabelas auxiliares vêm do array `p_auxiliares` hardcoded no pipeline
+- Cada mês é **idempotente**: `MERGE` no Bronze, `DELETE+INSERT` no Gold — re-rodar não duplica
+
+---
+
+## 4. Transformação com dbt
+
+![dbt — a transformação versionada: o que é o dbt, o fluxo Silver → Gold e por que ele importa](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/dbt-transformacao.svg)
+
+O **dbt (data build tool)** é a ferramenta que transforma as views Silver no modelo estrela Gold. Cada modelo é um arquivo SQL (`SELECT`) versionado no Git; o dbt compila esses modelos, resolve as dependências com `ref()` e cria as tabelas e views no Warehouse. Nada da lógica de transformação fica escondido no banco — tudo está em `models/`, revisado por pull request.
+
+| Camada | Modelos | Materialização | Estratégia |
+|---|---|---|---|
+| **Silver** | `silver_exportacao`, `silver_conferencia` | `view` | Views limpas sobre o Bronze: `try_cast`, junção à esquerda por nome nas tabelas auxiliares, normalização de códigos |
+| **Gold** | `fct_exportacao` | `table` (incremental) | `delete+insert` por `ano_mes` — o mês antigo é apagado antes de inserir, então re-rodar não duplica e não deixa linha velha |
+| **Gold** | `dim_mes`, `dim_pais`, `dim_produto`, `dim_uf`, `dim_urf`, `dim_via` | `table` (rebuild total) | Uma linha por código, com o nome do mês mais recente (`ROW_NUMBER()`); `no_*_curto` via `CASE` por código |
+
+**Por que o dbt importa aqui:**
+- **Versionado:** cada mudança na transformação é um commit e um PR revisado — a lógica não vive solta no Warehouse.
+- **Testado:** **40 testes** (12 singulares + 28 genéricos) rodam a cada build e barram dado ruim antes de chegar ao relatório. Os testes singulares foram escritos antes do Gold (falharam primeiro e passaram depois).
+- **Idempotente:** `delete+insert` por mês e `MERGE` no Bronze garantem que re-rodar um mês é seguro (veja seção 8).
+- **Linhagem:** `ref()` monta o grafo de dependências — dá para ver o que depende do quê sem adivinhar.
+- **Seed:** a lista de capítulos (`capitulos_agro`) é um seed do dbt, populado por `dbt seed` e lido pelo pipeline.
+
+O job `dbtj_comex` (um por ambiente, fora do Git) executa o dbt lendo a branch do ambiente: feature lê `trabalho`, dev lê `main`, prod lê `release`.
+
+---
+
+## 5. Modelo de dados (Gold)
 
 ### Fato: `fct_exportacao`
 
@@ -95,7 +140,7 @@ INSERT INTO gold.fct_exportacao (...) SELECT ... FROM silver_exportacao WHERE an
 
 ---
 
-## 4. Modelo semântico (Direct Lake) — `sm_comex_directlake`
+## 6. Modelo semântico (Direct Lake) — `sm_comex_directlake`
 
 ![Modelo semântico sm_comex_directlake: fato fct_exportacao no centro, seis dimensões ao redor, lendo direto do Warehouse por Direct Lake](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/modelo-semantico.svg)
 
@@ -131,7 +176,7 @@ O modelo semântico é a camada de consumo do Gold: um **modelo estrela em Direc
 
 ---
 
-## 5. Relatório — `rpt_comex`
+## 7. Relatório — `rpt_comex`
 
 O relatório é o produto final do projeto: um **relatório Power BI de 5 páginas (1280×720)**, em verde + branco gelo, com storytelling — cada página responde uma pergunta de negócio com um título descritivo direto, e a maior barra de cada gráfico fica em destaque (cinza claro) para o olho ir direto ao ponto. Versionado no Git em `fabric/relatorio/rpt_comex.Report/`.
 
@@ -191,7 +236,8 @@ O relatório é o produto final do projeto: um **relatório Power BI de 5 págin
 - **Leitura:** a queda do preço médio no meio do ano é efeito de mix — quando a soja (barata, US$ 0,41/kg) domina o embarque, o preço médio cai mesmo sem queda de preço dos produtos.
 
 ---
-## 6. Qualidade e resiliência
+
+## 8. Qualidade e resiliência
 
 - **Qualidade como teste:** os 12 testes singulares foram escritos **antes** do Gold (falharam primeiro e passaram depois) e rodam em qualquer ambiente. Ao todo são **40 testes**: 12 singulares + 28 genéricos (`models/gold/_gold.yml`).
 - **Cargas idempotentes:** rodar de novo o mesmo mês não duplica dados (Bronze `MERGE`, Gold `DELETE+INSERT`).
@@ -210,29 +256,7 @@ O relatório é o produto final do projeto: um **relatório Power BI de 5 págin
 
 ---
 
-## 7. Orquestração: Pipeline `pl_comex_carga`
-
-![Fluxo detalhado do pipeline pl_comex_carga: parâmetros, loop Until mês a mês, extração API, Bronze MERGE, Silver VIEWs, Gold dbt build](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/orquestracao-pipeline.svg)
-
-O pipeline é **guiado por parâmetros** (`p_mes_inicial`, `p_mes_final`, `p_atualizar_capitulos`) e percorre mês a mês com um laço `Until`.
-
-| Parâmetro | Tipo | Default | Descrição |
-|---|---|---|---|
-| `p_mes_inicial` | String (YYYY-MM) | 3 meses no total (fim − 2 meses) | Início do período (se vazio, calcula 2 meses antes do fim) |
-| `p_mes_final` | String (YYYY-MM) | Mês anterior ao atual | Fim do período (se vazio, usa último mês publicado pela API) |
-| `p_atualizar_capitulos` | Boolean | `false` | Se `true`, roda `dbt build capitulos_agro` antes da extração |
-| `p_auxiliares` | Array | 4 tabelas hardcoded | País, UF, Via, URF — URLs e mapeamentos fixos no pipeline |
-
-**Como funciona a incrementalidade:**
-- Sem parâmetros: carrega os **3 últimos meses publicados** (padrão)
-- Com parâmetros: carrega o período exato pedido
-- A lista de capítulos vem do seed `capitulos_agro` (tabela `dbo.capitulos_agro` no Warehouse, populada via dbt)
-- As 4 tabelas auxiliares vêm do array `p_auxiliares` hardcoded no pipeline
-- Cada mês é **idempotente**: `MERGE` no Bronze, `DELETE+INSERT` no Gold — re-rodar não duplica
-
----
-
-## 8. Ambientes e fluxo de mudança
+## 9. Ambientes e fluxo de mudança
 
 ![Fluxo de mudança: feature (branch trabalho), pull request, main no GitHub, updateFromGit no dev, implantação com nota no pipeline para prod. Correções em produção voltam a nascer numa branch.](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/ambientes-fluxo.svg)
 
@@ -244,13 +268,13 @@ O pipeline é **guiado por parâmetros** (`p_mes_inicial`, `p_mes_final`, `p_atu
 
 - **Feature:** onde cada pessoa desenvolve, ligada a uma branch própria (`trabalho`). Nada vai direto para a `main`.
 - **Dev:** ligado à `main`. Recebe o que foi aprovado no pull request via `updateFromGit`.
-- **Prod:** **não tem Git**. Só recebe mudanças pelo **pipeline de implantação** `pl_deploy_comex` (dev → prod, no portal) — por deploy seletivo e com **nota** (o quê, por quê, commit, verificação). O pipeline promove Lakehouse e pipeline de carga; dbt job e Warehouse são um por ambiente e não são implantados. A automação desse deploy (botão no GitHub Actions) faz parte do CD a implementar (seção 10).
+- **Prod:** **não tem Git**. Só recebe mudanças pelo **pipeline de implantação** `pl_deploy_comex` (dev → prod, no portal) — por deploy seletivo e com **nota** (o quê, por quê, commit, verificação). O pipeline promove Lakehouse e pipeline de carga; dbt job e Warehouse são um por ambiente e não são implantados. A automação desse deploy (botão no GitHub Actions) faz parte do CD a implementar (seção 11).
 - O Git guarda **definições** (pipeline, Lakehouse, modelos dbt, seeds, testes), nunca os **dados**. Cada ambiente se enche rodando o próprio pipeline.
 - Corrigiu algo em produção? A correção também nasce numa branch, passa pelo pull request e pelo dev, e só então chega ao prod.
 
 ---
 
-## 9. Parametrização por ambiente
+## 10. Parametrização por ambiente
 
 ![Parametrização por ambiente: o Git guarda definições neutras; feature, dev e prod recebem cada um o seu conjunto de valores na Variable Library, os parâmetros do dbt job e os próprios dados](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/parametrizacao.svg)
 
@@ -274,11 +298,11 @@ O código é o mesmo nos três ambientes; o que muda é a **configuração**, qu
 
 ---
 
-## 10. Automação de CI/CD
+## 11. Automação de CI/CD
 
 ![CI/CD: o pull request passa pelo validar-pr e pela regra da main; o botão de deploy passa pela aprovação do ambiente prod, login OIDC sem senha e o pipeline de implantação](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/cicd-fluxo.svg)
 
-A automação tem hoje **um portão**: nada entra na `main` sem o check verde. O segundo portão — deploy em prod com aprovação — está desenhado na seção CD abaixo e **ainda não implementado**. O Git e o pipeline de implantação (seção 8) continuam sendo o caminho; o GitHub Actions só automatiza e registra esse caminho.
+A automação tem hoje **um portão**: nada entra na `main` sem o check verde. O segundo portão — deploy em prod com aprovação — está desenhado na seção CD abaixo e **ainda não implementado**. O Git e o pipeline de implantação (seção 9) continuam sendo o caminho; o GitHub Actions só automatiza e registra esse caminho.
 
 ### CI: validação a cada pull request (`.github/workflows/validar-pr.yml`)
 
@@ -302,7 +326,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ### CD: botão de deploy — desenho documentado, implementação pendente (`.github/workflows/implantar-prod.yml`)
 
-> **Status:** o workflow `implantar-prod.yml` e o script `tools/implantar.py` **ainda não existem** neste repositório. O pipeline de implantação `pl_deploy_comex` **existe** e o deploy em produção hoje é manual, por ele, no portal (seção 8). Abaixo está o desenho a implementar (automatizar esse deploy pelo GitHub Actions).
+> **Status:** o workflow `implantar-prod.yml` e o script `tools/implantar.py` **ainda não existem** neste repositório. O pipeline de implantação `pl_deploy_comex` **existe** e o deploy em produção hoje é manual, por ele, no portal (seção 9). Abaixo está o desenho a implementar (automatizar esse deploy pelo GitHub Actions).
 
 1. **Actions → implantar-prod → Run workflow**, com `itens` (`nome:Tipo`), `motivo` e `modo` (`verificar` ou `implantar`).
 2. O ambiente `prod` do GitHub exige a **aprovação** do revisor e só aceita a branch `release`.
@@ -321,7 +345,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ---
 
-## 11. Como criar um ambiente novo
+## 12. Como criar um ambiente novo
 
 1. **Criar o workspace** na capacidade do Fabric.
 2. **Ligar ao Git** (dev e feature) ou **receber pelo pipeline de implantação** (prod).
@@ -332,7 +356,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ---
 
-## 12. Segurança e boas práticas
+## 13. Segurança e boas práticas
 
 - Repositório público: **sem senhas, tokens, connection strings ou nomes de sistemas reais**.
 - Privilégio mínimo: poucos administradores; cada acesso com dono e motivo.
@@ -342,7 +366,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ---
 
-## 13. Estrutura do repositório
+## 14. Estrutura do repositório
 
 ![Estrutura do repositório: .github, ci, fabric, macros, models, seeds, tests, tools, docs](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/estrutura-repositorio.svg)
 
@@ -379,7 +403,7 @@ comex-agro-fabric-dbt/
 
 ---
 
-## 14. Métricas de execução (capacidade de teste FT1, Brazil South)
+## 15. Métricas de execução (capacidade de teste FT1, Brazil South)
 
 | Etapa | O que está verificado |
 |---|---|
