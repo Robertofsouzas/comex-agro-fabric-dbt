@@ -814,7 +814,6 @@
             {
               "type": "WebActivity",
               "typeProperties": {
-                "url": "https://api.resend.com/emails",
                 "method": "POST",
                 "headers": {
                   "Authorization": {
@@ -864,7 +863,6 @@
       {
         "type": "WebActivity",
         "typeProperties": {
-          "url": "https://api.resend.com/emails",
           "method": "POST",
           "headers": {
             "Authorization": {
