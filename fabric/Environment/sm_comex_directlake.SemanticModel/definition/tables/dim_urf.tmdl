@@ -14,6 +14,12 @@ table dim_urf
 		summarizeBy: none
 		sourceColumn: no_urf
 
+	column no_urf_curto
+		dataType: string
+		lineageTag: 639e1dde-2934-4b8f-9fe4-566826dac0aa
+		summarizeBy: none
+		sourceColumn: no_urf_curto
+
 	partition dim_urf = entity
 		mode: directLake
 		source

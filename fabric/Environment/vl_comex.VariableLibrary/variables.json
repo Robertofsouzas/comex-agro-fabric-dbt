@@ -24,6 +24,12 @@
       "note": "ID do endpoint SQL do lh_comex do ambiente; usado pela atualização do endpoint.",
       "type": "Guid",
       "value": "00000000-0000-0000-0000-000000000000"
+    },
+    {
+      "name": "carga_id",
+      "note": "ID do pl_comex_carga do ambiente; usado pelo pl_comex_agenda.",
+      "type": "Guid",
+      "value": "00000000-0000-0000-0000-000000000000"
     }
   ]
 }

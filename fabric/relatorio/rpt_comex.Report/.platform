@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "rpt_comex"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "047d5d7b-144f-9e21-48cb-0770a1b292c9"
+  }
+}

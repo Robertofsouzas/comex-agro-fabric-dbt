@@ -20,6 +20,12 @@ table dim_produto
 		summarizeBy: none
 		sourceColumn: co_capitulo
 
+	column no_ncm_curto
+		dataType: string
+		lineageTag: b4b6b479-cfd6-43f0-bd5a-c0e94330a56e
+		summarizeBy: none
+		sourceColumn: no_ncm_curto
+
 	partition dim_produto = entity
 		mode: directLake
 		source
