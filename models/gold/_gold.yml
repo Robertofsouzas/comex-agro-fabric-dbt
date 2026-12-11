@@ -148,3 +148,48 @@ models:
         description: "Número do mês, de 1 a 12."
       - name: trimestre
         description: "Número do trimestre, de 1 a 4."
+
+  - name: fct_previsao_fob
+    description: >
+      Previsão de FOB mensal da camada ML: total e top 5 produtos, horizonte de 6 meses, com intervalo de 80%.
+      Uma linha por mês previsto e série, só da execução mais recente do notebook nb_comex_ml.
+    columns:
+      - name: ano_mes
+        description: "Mês previsto, texto no formato AAAA-MM. Pode ser mês futuro, ainda fora da dim_mes."
+        data_tests:
+          - not_null
+      - name: serie
+        description: "Nome da série: TOTAL ou nome curto do produto."
+        data_tests:
+          - not_null
+      - name: co_ncm
+        description: "Código NCM do produto; nulo na série TOTAL. Liga com dim_produto."
+      - name: valor_previsto_usd
+        description: "FOB previsto para o mês, em dólares."
+        data_tests:
+          - not_null
+      - name: limite_inferior_usd
+        description: "Limite inferior do intervalo de 80%, em dólares."
+        data_tests:
+          - not_null
+      - name: limite_superior_usd
+        description: "Limite superior do intervalo de 80%, em dólares."
+        data_tests:
+          - not_null
+      - name: modelo
+        description: "Modelo escolhido pelo backtest para a série: ets ou prophet."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ets', 'prophet']
+      - name: smape_backtest
+        description: "Erro sMAPE (%) do modelo no backtest rolante que o escolheu."
+      - name: run_id
+        description: "Execução do notebook que gerou a previsão."
+        data_tests:
+          - not_null
+      - name: treinado_em
+        description: "Momento do treino/scoring, em UTC."
+        data_tests:
+          - not_null
