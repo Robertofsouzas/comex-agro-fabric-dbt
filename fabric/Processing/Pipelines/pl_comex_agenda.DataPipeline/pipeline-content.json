@@ -848,7 +848,7 @@
               "description": "Avisa por e-mail (Resend) que um mes novo foi carregado.",
               "dependsOn": [],
               "externalReferences": {
-                "connection": "23bc0f16-ca81-4d7c-a856-8cfe1c07d0cb"
+                "connection": "b17b914e-6c41-4ade-9e5d-4628cc818b9c"
               }
             }
           ]
@@ -908,7 +908,7 @@
           }
         ],
         "externalReferences": {
-          "connection": "23bc0f16-ca81-4d7c-a856-8cfe1c07d0cb"
+          "connection": "b17b914e-6c41-4ade-9e5d-4628cc818b9c"
         }
       }
     ],
