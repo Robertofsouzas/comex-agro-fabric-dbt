@@ -2,7 +2,7 @@
 
 **Português** · [English](README.en.md)
 
-Projeto de engenharia de dados no **Microsoft Fabric**, de ponta a ponta: da API **Comex Stat (MDIC)** até um **modelo estrela no Warehouse** transformado por **dbt**, com arquitetura **medalhão** (bronze, silver, gold), três ambientes (**feature, dev, prod**) e promoção controlada por **Git, pull request e pipeline de implantação**. Os dados são públicos (Secex/MDIC).
+Projeto de engenharia de dados no **Microsoft Fabric**, de ponta a ponta: da API **Comex Stat (MDIC)** até um **modelo estrela no Warehouse** transformado por **dbt**, com arquitetura **medalhão** (bronze, silver, gold), três ambientes (**feature, dev, prod**) e promoção controlada por **Git, pull request e pipeline de implantação**. Além de descrever o passado, o projeto **prevê os próximos 6 meses** de exportações com machine learning (seção 8) e retreina o modelo sozinho a cada mês novo. Os dados são públicos (Secex/MDIC).
 
 O pipeline `pl_comex_carga` é **guiado por parâmetros** (`p_mes_inicial`, `p_mes_final`, `p_atualizar_capitulos`) e percorre mês a mês com um laço `Until`. A lista de capítulos vem do seed `capitulos_agro` (tabela `dbo.capitulos_agro` no Warehouse) e as 4 tabelas auxiliares (país, UF, via, URF) vêm de um array hardcoded no parâmetro `p_auxiliares`. Para carregar um mês novo, basta a API publicar — o pipeline já lida com a incrementalidade sem mexer em código.
 
@@ -15,10 +15,11 @@ O pipeline `pl_comex_carga` é **guiado por parâmetros** (`p_mes_inicial`, `p_m
 | Orquestração | Pipeline `pl_comex_carga` com laço `Until` mensal, idempotente, incremental | `fabric/Processing/Pipelines/pl_comex_carga.DataPipeline/` |
 | Configuração por ambiente | **Variable Library** `vl_comex` com 5 variáveis e 3 conjuntos (`feature`, `dev`, `prd`), um por ambiente, fora do Git | no Fabric (fora do Git) |
 | Transformação | **dbt job** `dbtj_comex` (um por ambiente, fora do Git) lendo `trabalho` (feature), `main` (dev) e `release` (prd) do GitHub | `models/`, `dbt_project.yml` |
-| Ambientes | feature, dev e prod com Git, PR e pipeline de implantação | veja seção 9 |
+| Ambientes | feature, dev e prod com Git, PR e pipeline de implantação | veja seção 10 |
 | Modelo semântico | `sm_comex_directlake` (Direct Lake, estrela, 23 medidas DAX), um por ambiente | veja seção 6 |
-| Relatório | `rpt_comex` (5 páginas, storytelling, verde + branco gelo) | veja seção 7 |
-| Automação de CI/CD | Validação automática dos PRs (R1–R4, R6–R10 + dbt parse); deploy com aprovação e OIDC desenhado, implementação pendente (ver §11) | `.github/workflows/`, `tools/` |
+| Relatório | `rpt_comex` (6 páginas v2, storytelling, verde + branco gelo) | veja seção 7 |
+| Análise preditiva | Previsão de 6 meses do FOB (total + Top 5 produtos), cenários P10/Base/P90, anomalia e retreino mensal automático | veja seção 8 |
+| Automação de CI/CD | Validação automática dos PRs (R1–R4, R6–R10 + dbt parse); deploy com aprovação e OIDC desenhado, implementação pendente (ver §12) | `.github/workflows/`, `tools/` |
 
 ---
 
@@ -80,11 +81,11 @@ A carga mensal é **automática** — ninguém precisa rodar o pipeline à mão 
 **Como funciona:**
 - O agenda consulta o endpoint `general/dates/updated` da API Comex Stat e compara o último mês publicado com um marcador guardado no Lakehouse (`controle/`).
 - Se há um mês novo, ele chama o `pl_comex_carga` com o período do mês novo; se não há, termina sem carregar nada.
-- Ao final, o `pl_comex_carga` roda o dbt, e o modelo semântico (Direct Lake) já enxerga os dados novos — o relatório atualiza sozinho, sem refresh manual.
+- Ao final, o `pl_comex_carga` roda o dbt. Em seguida, a agenda encadeia o **retreino do modelo preditivo**: notebook de ML → dbt (publica a previsão na Gold) → refresh do modelo semântico via Semantic Link. Só então grava o marcador do mês e envia o e-mail — se o ML falhar, o marcador não é gravado e a próxima execução tenta de novo, com e-mail de erro próprio.
 
 **Agendamento (dev e produção):** dias **4, 7 e 10** de cada mês, às **10:30 (UTC-03:00) Brasília**, recorrência mensal. São três agendamentos porque o portal só aceita um dia do mês por agendamento. O Comex Stat publica o mês novo nos primeiros dias do mês seguinte (novembro/2026 foi publicado em 04/12/2026), por isso os três dias cobrem a janela usual de publicação. Cada ambiente carrega os dados direto da API, sozinho — os dados não passam do dev para a produção; o pipeline de implantação (`pl_deploy_comex`) só move definições, não dados.
 
-**Notificação por e-mail:** quando um mês novo é carregado, o pipeline avisa por e-mail (Resend, plano gratuito) para `rfstechs.analytics@gmail.com`; se a carga falhar, avisa o erro também. A chave da API do Resend fica na Variable Library (`vl_comex`, variável `resend_key`) — o valor real é definido só no workspace (dev/prod), nunca no Git.
+**Notificação por e-mail:** quando um mês novo é carregado **e a previsão é retreinada**, o pipeline avisa por e-mail (Resend, plano gratuito); se a carga ou o ML falhar, avisa o erro também. A chave da API do Resend fica na Variable Library (`vl_comex`, variável `resend_key`) — o valor real é definido só no workspace (dev/prod), nunca no Git.
 
 ---
 
@@ -103,7 +104,7 @@ O **dbt (data build tool)** é a ferramenta que transforma as views Silver no mo
 **Por que o dbt importa aqui:**
 - **Versionado:** cada mudança na transformação é um commit e um PR revisado — a lógica não vive solta no Warehouse.
 - **Testado:** **40 testes** (12 singulares + 28 genéricos) rodam a cada build e barram dado ruim antes de chegar ao relatório. Os testes singulares foram escritos antes do Gold (falharam primeiro e passaram depois).
-- **Idempotente:** `delete+insert` por mês e `MERGE` no Bronze garantem que re-rodar um mês é seguro (veja seção 8).
+- **Idempotente:** `delete+insert` por mês e `MERGE` no Bronze garantem que re-rodar um mês é seguro (veja seção 9).
 - **Linhagem:** `ref()` monta o grafo de dependências — dá para ver o que depende do quê sem adivinhar.
 - **Seed:** a lista de capítulos (`capitulos_agro`) é um seed do dbt, populado por `dbt seed` e lido pelo pipeline.
 
@@ -149,6 +150,14 @@ INSERT INTO gold.fct_exportacao (...) SELECT ... FROM silver_exportacao WHERE an
 | `dim_urf` | `co_urf` | `table` (rebuild total) | `no_urf` |
 | `dim_via` | `co_via` | `table` (rebuild total) | `no_via` |
 
+### Tabelas da análise preditiva
+
+| Tabela | Grão | O que guarda |
+|---|---|---|
+| `fct_previsao_fob` | mês previsto × série (total + Top 5 produtos) | Previsão mais recente: valor previsto, limites inferior/superior da faixa de 80%, modelo vencedor, sMAPE do backtest e data do treino |
+| `fct_previsao_fob_hist` | execução × mês previsto × série | Todas as previsões já feitas — permite auditar como a previsão evoluiu a cada retreino |
+| `fct_anomalia_previsao` | mês fechado × série | Previsão feita antes do fechamento × realizado, desvio % e flag quando o realizado sai da faixa de 80% |
+
 > **Sem surrogate keys:** as chaves são os códigos naturais da fonte. O `ROW_NUMBER()` no dbt serve só para deduplicar nomes — fica o nome do mês mais recente (SCD1 implícito, sem histórico).
 
 ---
@@ -169,7 +178,7 @@ O modelo semântico é a camada de consumo do Gold: um **modelo estrela em Direc
 | `dim_urf` | URF (porto/fronteira) | `co_urf` | `no_urf`, `no_urf_curto` |
 | `dim_via` | Via de transporte | `co_via` | `no_via` |
 
-**Relacionamentos:** 6, todos 1:N e ativos (dimensão → fato). Chaves naturais da fonte, sem surrogate keys. `dim_mes` está marcada como **tabela de datas**, o que habilita o YoY por `SAMEPERIODLASTYEAR`.
+**Relacionamentos:** 6, todos 1:N e ativos (dimensão → fato). O modelo também expõe `fct_previsao_fob` (previsão) e a tabela desconectada `dim_cenario`, que alimenta os botões Pessimista (P10) / Cenário Base / Otimista (P90) da página Projeção — medidas DAX com `SELECTEDVALUE` + `SWITCH` trocam hero, KPIs, gráfico e tabela conforme o cenário clicado. Chaves naturais da fonte, sem surrogate keys. `dim_mes` está marcada como **tabela de datas**, o que habilita o YoY por `SAMEPERIODLASTYEAR`.
 
 **Nomes curtos:** as colunas `no_*_curto` (ex.: "Soja em grão", "EUA", "Porto de Santos") vivem no dbt Gold e servem aos eixos do relatório, para os rótulos caberem sem truncar. São `CASE` por código, com fallback para o nome completo.
 
@@ -191,70 +200,101 @@ O modelo semântico é a camada de consumo do Gold: um **modelo estrela em Direc
 
 ## 7. Relatório — `rpt_comex`
 
-O relatório é o produto final do projeto: um **relatório Power BI de 5 páginas (1280×720)**, em verde + branco gelo, com storytelling — cada página responde uma pergunta de negócio com um título descritivo direto, e a maior barra de cada gráfico fica em destaque (cinza claro) para o olho ir direto ao ponto. Versionado no Git em `fabric/relatorio/rpt_comex.Report/`.
+O relatório é o produto final do projeto: um **relatório Power BI de 6 páginas (1280×720)**, em verde + branco gelo, com storytelling — cada página responde uma pergunta de negócio com um título descritivo direto, e a maior barra de cada gráfico fica em destaque (cinza claro) para o olho ir direto ao ponto. Versionado no Git em `fabric/relatorio/rpt_comex.Report/`.
 
 **Relatório ao vivo (produção):** [rpt_comex no Microsoft Fabric](https://app.fabric.microsoft.com/groups/74d8aee7-a4ca-49c6-aabe-3152227ea6d8/reports/38734e28-5bdc-408b-8ee6-40bbc3bc50cb) — requer acesso ao workspace `ws_comex_prd`.
 
-**Automatizado:** a carga mensal roda sozinha (ver seção 3) — quando um mês novo é publicado pela API, o relatório passa a mostrá-lo sem intervenção manual. O cartão "Dados até" é dinâmico e sempre mostra o último mês carregado.
+**Automatizado:** a carga mensal roda sozinha (ver seção 3) — quando um mês novo é publicado pela API, o relatório passa a mostrá-lo e a **previsão dos próximos 6 meses é retreinada** sem intervenção manual. O cartão "Dados até" é dinâmico e sempre mostra o último mês carregado.
 
-**Paleta:** fundo `#F7FAF7` · verde `#2D6A4F` · verde profundo `#1B4332` · destaque (maior barra) `#D9D9D9` · negativo `#C0392B` · dourado (só no chip do ano selecionado) `#E9C46A`.
+**Paleta:** fundo `#F7FAF7` · verde `#2D6A4F` · verde profundo `#1B4332` · destaque (maior barra) `#D9D9D9` · negativo `#C0392B` · âmbar `#F59E0B` (ano/cenário selecionado).
 
 **Como ler:** cada página tem um filtro de ano no topo (o ano selecionado aparece em dourado) e um cartão "Dados até 2026-11". Os cartões de YoY seguem o ano filtrado (vermelho quando negativo); o gráfico de variação YoY da página 1 ignora o filtro e mostra todos os anos, para comparar. As barras divergentes (páginas 2 e 3) mostram ganhos à direita (verde) e perdas à esquerda (vermelho), em US$ bilhões — sem barra de total, porque o total somaria só os 10 exibidos.
 
 ### Página 1 — Resultado
 
-![Página 1 — Resultado: KPIs, FOB mensal, variação YoY e drivers](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p1-resultado.png)
+![Página 1 — Resultado: hero dinâmico, KPIs, FOB mensal, variação YoY e Top 5 destinos/produtos](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p1-resultado.png)
 
-**"China lidera os destinos e a soja em grão domina as exportações do agro"** — Em 2026, o agronegócio acumula US$ 691,5 bilhões em exportações, com crescimento de 5% frente a jan–out/2025.
+Hero e subtítulo **dinâmicos** (DAX): US$ 704,5 bilhões acumulados de jan/2022 a nov/2026; em 2026 (jan–nov), US$ 141,1 bilhões, **+6,2%** contra o mesmo período de 2025.
 
-- **KPIs:** Valor FOB, Peso Total, Preço Médio US$/kg e Nº de Países, com o YoY de cada um logo abaixo (vermelho quando negativo).
-- **FOB por mês:** gráfico de linha com uma coluna de destaque cinza no melhor mês — só quando um ano está filtrado; sem filtro, não há coluna, e o título mostra o melhor ano (2023, US$ 145,7 Bi).
-- **FOB por ano e Variação YoY:** colunas de FOB por ano com a linha de YoY (8,0% · −5,0% · 4,3% · 5,2%). A maior coluna fica cinza. Este gráfico ignora o filtro de ano.
-- **Drivers (Top 5):** produtos e países por valor FOB — respondem ao ano filtrado e ao clique num mês, para ver o que puxou um destaque.
+- **KPIs formatados:** FOB (US$ Bi), volume (Mi t) e preço médio (US$/t), com YoY de cada um.
+- **Top 5 destinos com participação:** China 33,6% · EUA 4,7% · Países Baixos 3,4% · Espanha 2,7% · Japão 2,4% — juntos, 47% do FOB. Tooltips mostram participação e YoY.
+- **Subtítulos que se explicam:** média mensal (US$ 11,9 Bi/mês), pico (mai/2023, US$ 15,1 Bi) e participação dos Top 5 produtos (64,5%) são calculados, não digitados.
 
 ### Página 2 — Produtos
 
-![Página 2 — Produtos: Top 10 produtos e variação YoY por produto](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p2-produtos.png)
+![Página 2 — Produtos: Top 6 NCMs e matriz de dependência produto × destino](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p2-produtos.png)
 
-**"Soja lidera as exportações, enquanto café e carnes ganham força em 2025"** — Soja concentra o maior valor exportado, café cresce 57% e carnes avançam 13%, enquanto açúcar e soja enfrentam queda de preços.
+Em 2026 (jan–nov), os **Top 6 produtos somam 68% do FOB**: soja em grão US$ 47,9 Bi (+14%, ticket US$ 434/t), carne bovina US$ 13,6 Bi (+5%), café US$ 12,1 Bi (−9%), açúcar US$ 8,2 Bi (−27%), farelo de soja US$ 7,3 Bi (+33%) e milho US$ 7,2 Bi (+1%). O tooltip de cada barra traz ticket (US$/t), YoY e participação.
 
-- **Top 10 produtos (NCM) por valor FOB:** barras horizontais com nomes curtos; a maior barra fica cinza.
-- **Variação YoY por produto (US$ Bi):** barras divergentes — ganhos à direita (verde), perdas à esquerda (vermelho), ordenadas do maior ganho à maior perda. O gráfico segue o ano filtrado: filtrando 2024, soja −10,3 Bi e milho −5,4 Bi puxam a queda, e café +4,0 Bi compensa parte.
-- **Recomendação no rodapé:** café (+57% em 2025) e carnes (+13%) puxam o valor — priorize esses produtos na prospecção; soja e açúcar baratearam no ano.
+- **Matriz de dependência produto × destino:** quanto de cada produto vai para cada país. A China absorve **70% da soja** e **50% da carne bovina**; já o café é pulverizado (maior destino: EUA, 14%).
 
 ### Página 3 — Países
 
-![Página 3 — Países: Top 10 países e variação YoY por país](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p3-paises.png)
+![Página 3 — Países: matriz risco × oportunidade e decomposição volume × preço](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p3-paises.png)
 
-**"China concentra um terço das exportações"** — A China lidera com US$ 233,8 bi no período — 34% de todo o valor. Os 10 maiores destinos somam 57% do total.
-
-- **Top 10 países por valor FOB:** barras horizontais com nomes curtos (EUA, Países Baixos, Emirados Árabes); a maior barra fica cinza.
-- **Variação YoY por país (US$ Bi):** barras divergentes. O gráfico segue o ano filtrado: filtrando 2024, China −11,7 Bi puxa a queda, e EUA +1,6 Bi e Egito +1,5 Bi compensam parte.
-- **Recomendação no rodapé:** a China concentra 34% do valor (US$ 48,9 bi só em 2025) — diversifique destinos para reduzir a dependência de um só mercado.
+**Matriz risco × oportunidade** (bolhas: crescimento YoY × participação, tamanho = FOB) e **decomposição volume × preço** por destino. Em 2026, a China soma US$ 45,2 Bi (32,0% do FOB, −2,4% YoY) — e recua **por volume** (−US$ 2,9 Bi), não por preço (+US$ 1,8 Bi): separar os dois efeitos evita diagnóstico errado. Índice de concentração de destinos (HHI): 1.146.
 
 ### Página 4 — Origem e Logística
 
-![Página 4 — Origem e Logística: UF, via de transporte e URF](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p4-origem-logistica.png)
+![Página 4 — Origem e Logística: corredores UF × porto e modais com escala dinâmica](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p4-origem-logistica.png)
 
-**"Santos embarca 43% e MT lidera a origem"** — Quase tudo sai por mar (96%) e por poucos portos: Santos é 43% do FOB em 2025. MT é a maior origem (US$ 26,1 bi).
-
-- **Valor FOB por UF:** Mato Grosso lidera (US$ 26,1 bi), seguido por SP, MG, PR, RS e GO.
-- **Valor FOB por via:** marítima 96% (US$ 138,3 bi); rodoviária e aérea são residuais — a aérea, porém, tem o maior preço médio (US$ 5,97/kg).
-- **Valor FOB por URF:** Santos 43%, Paranaguá 16%, Rio Grande — concentração em poucos portos.
+**Corredores origem (UF) → porto de embarque (URF)** em barras 100% e **modais com escala dinâmica Bi/Mi**. Em 2026: Santos embarca 40% do FOB, MT lidera a origem (US$ 27,3 Bi) e o modal marítimo concentra 96% (US$ 135,3 Bi). O aéreo é pequeno em valor (US$ 761 Mi), mas tem o maior ticket: **US$ 5,16/kg**. SP, MG e GO escoam 83%/83%/78% via Santos; o PR, 78% via Paranaguá; a BA, 67% via Salvador.
 
 ### Página 5 — Preço e Sazonalidade
 
-![Página 5 — Preço e Sazonalidade: preço médio por ano e sazonalidade mensal por ano](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p5-preco-sazonalidade.png)
+![Página 5 — Preço e Sazonalidade: decomposição waterfall, faixa sazonal e concentração](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p5-preco-sazonalidade.png)
 
-**"2022 teve o melhor preço médio do período"** — De US$ 0,75/kg em jan para US$ 0,53 em ago/2025: a queda é efeito de mix, não de preço — soja, milho e açúcar somaram 68% do valor.
+**Decomposição em cascata (waterfall nativo)** do crescimento: de US$ 132,9 Bi para US$ 141,1 Bi em 2026 = **efeito volume +US$ 4,7 Bi, efeito preço puro +US$ 4,1 Bi e efeito mix −US$ 0,6 Bi** — ou seja, cresceu porque embarcou mais e a preço melhor, apesar do mix mais barato. Preço médio de US$ 0,62/kg. A **sazonalidade** mostra a faixa mínimo–máximo histórica por mês, a média e o ano selecionado, para ler o formato da safra sem ruído.
 
-- **Preço médio (US$/kg) por ano:** colunas verticais por ano (2022–2026); 2022, o melhor preço médio (US$ 0,68/kg), fica cinza; os demais, verdes.
-- **Sazonalidade — valor FOB por mês do ano:** uma linha por ano (2022–2026), para comparar o formato da safra entre anos. Os rótulos de valores ficam só no eixo Y, para não poluir.
-- **Leitura:** a queda do preço médio no meio do ano é efeito de mix — quando a soja (barata, US$ 0,41/kg) domina o embarque, o preço médio cai mesmo sem queda de preço dos produtos.
+### Página 6 — Projeção (análise preditiva)
+
+![Página 6 — Projeção: cenários P10/Base/P90, realizado × previsto com faixa de 80%, drivers e risco](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/relatorio-p6-projecao.png)
+
+**"Exportações devem crescer +4,4% no próximo semestre, com pico em mai/2027"** — previsão de dez/2026 a mai/2027: **US$ 74,6 bilhões** no cenário base, com faixa de 80% entre **US$ 67,0 Bi (P10, pessimista)** e **US$ 82,2 Bi (P90, otimista)**. Melhor mês previsto: mai/2027 (US$ 14,9 Bi). Acurácia do modelo: **94,8%** (erro de 5,2% no backtest).
+
+- **Botões de cenário dinâmicos:** clicar em Pessimista (P10), Cenário Base ou Otimista (P90) troca hero, KPIs, linha do forecast e tabela mensal na hora — sem duplicar página.
+- **Realizado × previsto** com banda sombreada de 80% e divisor "início do forecast"; tabela mês a mês com faixa e YoY.
+- **Drivers Top 5 por impacto:** soja (+US$ 2,81 Bi), café (+0,65), carne bovina (+0,27), açúcar (+0,09) e milho (−0,80) explicam o crescimento previsto.
+- **Cenários & risco:** barra P10–Base–P90 com o cenário ativo marcado e leitura dinâmica da margem de segurança.
+
+O método por trás da página está na seção 8.
 
 ---
 
-## 8. Qualidade e resiliência
+## 8. Análise preditiva — previsão de 6 meses com retreino mensal
+
+![Análise preditiva: carga do mês novo, notebook ML ETS × Prophet, dbt Gold, modelo Direct Lake e página Projeção com cenários](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/analise-preditiva.svg)
+
+### O problema
+
+O relatório descritivo responde "o que aconteceu". A pergunta seguinte de quem decide é **"para onde vai?"**: quanto o agro deve exportar nos próximos 6 meses, quais produtos puxam esse movimento, qual a margem de incerteza — e o mês que acabou de fechar saiu do padrão esperado para a época do ano?
+
+### O método
+
+- **Séries previstas:** FOB mensal **total** + **Top 5 produtos** (soja, açúcar, carne bovina, café e milho — 64,6% do FOB), horizonte de **6 meses**, sempre com **intervalo de 80%** (nunca um número seco sem incerteza).
+- **Dois modelos competem por série:** **ETS (Holt-Winters)** e **Prophet**, avaliados em **backtest rolante** sobre 59 meses de histórico. A cada retreino, vence automaticamente o melhor de cada série — não há um modelo único: ETS vence total, açúcar e carne bovina; Prophet vence soja, café e milho. SARIMA foi avaliado e descartado.
+- **Critério de aceite antes de publicar:** só entra no relatório se bater o baseline sazonal ingênuo (repetir o mesmo mês do ano anterior) com cobertura da faixa ≥ 60%. No total: **sMAPE de 5,2%** contra 7,7% do baseline, **cobertura de 74,2%** da faixa de 80% — acurácia de **94,8%** exibida na página.
+- **Cenários, não chute:** a página Projeção lê os limites do intervalo como cenários — **P10** (pessimista: só 10% de chance de ficar abaixo), **Base** (previsão central) e **P90** (otimista). Para dez/2026–mai/2027: **67,0 / 74,6 / 82,2 US$ Bi**.
+
+### Onde a previsão mora (Gold)
+
+O notebook de ML grava a previsão bruta no Lakehouse; o **dbt** publica na Gold com testes: `fct_previsao_fob` (previsão vigente, que o relatório lê), `fct_previsao_fob_hist` (todas as execuções, para auditar a evolução da previsão) e `fct_anomalia_previsao` (previsto × realizado do mês fechado). A `dim_mes` inclui os 6 meses futuros para o relatório desenhar realizado e forecast na mesma linha do tempo.
+
+### Anomalia: o mês fechado saiu do padrão?
+
+Quando um mês fecha, a previsão feita **antes** do fechamento é comparada ao realizado. Se o realizado cai fora da faixa de 80%, a série é sinalizada. Exemplo real: em **nov/2026, a carne bovina fechou +64,2% acima do previsto** (anomalia), enquanto açúcar (+9,0%) e café (−10,1%) ficaram dentro da faixa.
+
+### Automação: retreino mensal sem toque manual
+
+A agenda mensal (dias 4/7/10) encadeia tudo: **carga do mês novo → notebook de ML (retreina e prevê) → dbt build (publica na Gold) → refresh do modelo via Semantic Link → marcador + e-mail** avisando que o mês e a previsão foram atualizados. Se o ML falhar, a carga permanece, o marcador não é gravado (a próxima execução tenta de novo) e um e-mail de erro específico é enviado. O ciclo foi promovido **feature → dev → prod** e provado com teste real controlado nos três ambientes.
+
+### Limites honestos
+
+Choque de preço (ex.: café +57% em 2025) não é previsível só pela série histórica — por isso a faixa de 80% e os cenários comunicam a incerteza em vez de vender precisão que não existe. Séries voláteis (milho, carne) têm erro maior e são lidas pela faixa, não pelo ponto central.
+
+---
+
+## 9. Qualidade e resiliência
 
 - **Qualidade como teste:** os 12 testes singulares foram escritos **antes** do Gold (falharam primeiro e passaram depois) e rodam em qualquer ambiente. Ao todo são **40 testes**: 12 singulares + 28 genéricos (`models/gold/_gold.yml`).
 - **Cargas idempotentes:** rodar de novo o mesmo mês não duplica dados (Bronze `MERGE`, Gold `DELETE+INSERT`).
@@ -273,7 +313,7 @@ O relatório é o produto final do projeto: um **relatório Power BI de 5 págin
 
 ---
 
-## 9. Ambientes e fluxo de mudança
+## 10. Ambientes e fluxo de mudança
 
 ![Fluxo de mudança: feature (branch trabalho), pull request, main no GitHub, updateFromGit no dev, implantação com nota no pipeline para prod. Correções em produção voltam a nascer numa branch.](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/ambientes-fluxo.svg)
 
@@ -285,13 +325,13 @@ O relatório é o produto final do projeto: um **relatório Power BI de 5 págin
 
 - **Feature:** onde cada pessoa desenvolve, ligada a uma branch própria (`trabalho`). Nada vai direto para a `main`.
 - **Dev:** ligado à `main`. Recebe o que foi aprovado no pull request via `updateFromGit`.
-- **Prod:** **não tem Git**. Só recebe mudanças pelo **pipeline de implantação** `pl_deploy_comex` (dev → prod, no portal) — por deploy seletivo e com **nota** (o quê, por quê, commit, verificação). O pipeline promove Lakehouse e pipeline de carga; dbt job e Warehouse são um por ambiente e não são implantados. A automação desse deploy (botão no GitHub Actions) faz parte do CD a implementar (seção 11).
+- **Prod:** **não tem Git**. Só recebe mudanças pelo **pipeline de implantação** `pl_deploy_comex` (dev → prod, no portal) — por deploy seletivo e com **nota** (o quê, por quê, commit, verificação). O pipeline promove Lakehouse e pipeline de carga; dbt job e Warehouse são um por ambiente e não são implantados. A automação desse deploy (botão no GitHub Actions) faz parte do CD a implementar (seção 12).
 - O Git guarda **definições** (pipeline, Lakehouse, modelos dbt, seeds, testes), nunca os **dados**. Cada ambiente se enche rodando o próprio pipeline.
 - Corrigiu algo em produção? A correção também nasce numa branch, passa pelo pull request e pelo dev, e só então chega ao prod.
 
 ---
 
-## 10. Parametrização por ambiente
+## 11. Parametrização por ambiente
 
 ![Parametrização por ambiente: o Git guarda definições neutras; feature, dev e prod recebem cada um o seu conjunto de valores na Variable Library, os parâmetros do dbt job e os próprios dados](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/parametrizacao.svg)
 
@@ -315,11 +355,11 @@ O código é o mesmo nos três ambientes; o que muda é a **configuração**, qu
 
 ---
 
-## 11. Automação de CI/CD
+## 12. Automação de CI/CD
 
 ![CI/CD: o pull request passa pelo validar-pr e pela regra da main; o botão de deploy passa pela aprovação do ambiente prod, login OIDC sem senha e o pipeline de implantação](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/cicd-fluxo.svg)
 
-A automação tem hoje **um portão**: nada entra na `main` sem o check verde. O segundo portão — deploy em prod com aprovação — está desenhado na seção CD abaixo e **ainda não implementado**. O Git e o pipeline de implantação (seção 9) continuam sendo o caminho; o GitHub Actions só automatiza e registra esse caminho.
+A automação tem hoje **um portão**: nada entra na `main` sem o check verde. O segundo portão — deploy em prod com aprovação — está desenhado na seção CD abaixo e **ainda não implementado**. O Git e o pipeline de implantação (seção 10) continuam sendo o caminho; o GitHub Actions só automatiza e registra esse caminho.
 
 ### CI: validação a cada pull request (`.github/workflows/validar-pr.yml`)
 
@@ -343,7 +383,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ### CD: botão de deploy — desenho documentado, implementação pendente (`.github/workflows/implantar-prod.yml`)
 
-> **Status:** o workflow `implantar-prod.yml` e o script `tools/implantar.py` **ainda não existem** neste repositório. O pipeline de implantação `pl_deploy_comex` **existe** e o deploy em produção hoje é manual, por ele, no portal (seção 9). Abaixo está o desenho a implementar (automatizar esse deploy pelo GitHub Actions).
+> **Status:** o workflow `implantar-prod.yml` e o script `tools/implantar.py` **ainda não existem** neste repositório. O pipeline de implantação `pl_deploy_comex` **existe** e o deploy em produção hoje é manual, por ele, no portal (seção 10). Abaixo está o desenho a implementar (automatizar esse deploy pelo GitHub Actions).
 
 1. **Actions → implantar-prod → Run workflow**, com `itens` (`nome:Tipo`), `motivo` e `modo` (`verificar` ou `implantar`).
 2. O ambiente `prod` do GitHub exige a **aprovação** do revisor e só aceita a branch `release`.
@@ -362,7 +402,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ---
 
-## 12. Como criar um ambiente novo
+## 13. Como criar um ambiente novo
 
 1. **Criar o workspace** na capacidade do Fabric.
 2. **Ligar ao Git** (dev e feature) ou **receber pelo pipeline de implantação** (prod).
@@ -373,7 +413,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ---
 
-## 13. Segurança e boas práticas
+## 14. Segurança e boas práticas
 
 - Repositório público: **sem senhas, tokens, connection strings ou nomes de sistemas reais**.
 - Privilégio mínimo: poucos administradores; cada acesso com dono e motivo.
@@ -383,7 +423,7 @@ O workflow roda com permissão só de leitura e **sem nenhum segredo**, dispara 
 
 ---
 
-## 14. Estrutura do repositório
+## 15. Estrutura do repositório
 
 ![Estrutura do repositório: .github, ci, fabric, macros, models, seeds, tests, tools, docs](https://github.com/Robertofsouzas/comex-agro-fabric-dbt/raw/main/docs/img/estrutura-repositorio.svg)
 
@@ -410,7 +450,7 @@ comex-agro-fabric-dbt/
 │   ├── implantar.py         # Deploy via API — a implementar
 │   └── test_validar_repo.py # Testes do verificador
 ├── docs/
-│   ├── img/                 # Diagramas SVG do README (incl. modelo-semantico.svg e prints do relatório)
+│   ├── img/                 # Diagramas SVG animados do README (incl. analise-preditiva.svg) e prints do relatório (p1–p6)
 │   └── seguranca.md         # Exceção de GUIDs e regras de segredo
 ├── dbt_project.yml
 ├── LICENSE                  # MIT
@@ -420,11 +460,13 @@ comex-agro-fabric-dbt/
 
 ---
 
-## 15. Métricas de execução (capacidade de teste FT1, Brazil South)
+## 16. Métricas de execução (capacidade de teste FT1, Brazil South)
 
 | Etapa | O que está verificado |
 |---|---|
-| Carga histórica | 58 meses (jan/2022–out/2026), 6 tabelas fonte → bronze, silver, gold (15 tabelas no Warehouse) |
+| Carga histórica | 59 meses (jan/2022–nov/2026), 6 tabelas fonte → bronze, silver, gold |
+| Análise preditiva | Backtest rolante (59 meses): sMAPE total 5,2%, cobertura da faixa de 80% de 74,2%; previsão dez/2026–mai/2027 de US$ 74,6 Bi (+4,4%) |
+| Retreino mensal | Agenda encadeada provada com teste real em feature, dev e prod (carga → ML → dbt → refresh → e-mail) |
 | dbt build (gold completo) | 56 nós (9 models + 1 seed + 6 sources + 40 testes) |
 | Testes | 40 (12 singulares + 28 genéricos) |
 
