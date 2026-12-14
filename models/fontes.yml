@@ -108,3 +108,34 @@ sources:
             description: "Identificador da execução do pipeline."
           - name: carga_em
             description: "Momento da gravação, em UTC, como texto."
+
+  - name: ml
+    description: >
+      Saída do notebook de scoring de ML (nb_comex_ml), gravada no Lakehouse do próprio workspace.
+      Uma linha por mês previsto e série, em cada execução; o gold fica só com a execução mais recente.
+    database: lh_comex
+    schema: dbo
+    tables:
+      - name: ml_previsao_fob
+        description: "Previsão de FOB mensal (total e top 5 produtos), horizonte de 6 meses, com intervalo de 80%."
+        columns:
+          - name: ano_mes
+            description: "Mês previsto, texto no formato AAAA-MM."
+          - name: serie
+            description: "Nome da série: TOTAL ou nome curto do produto."
+          - name: co_ncm
+            description: "Código NCM do produto; vazio na série TOTAL."
+          - name: valor_previsto_usd
+            description: "FOB previsto para o mês, em dólares."
+          - name: limite_inferior_usd
+            description: "Limite inferior do intervalo de 80%, em dólares."
+          - name: limite_superior_usd
+            description: "Limite superior do intervalo de 80%, em dólares."
+          - name: modelo
+            description: "Modelo escolhido pelo backtest para a série: ets ou prophet."
+          - name: smape_backtest
+            description: "Erro sMAPE (%) do modelo no backtest rolante que o escolheu."
+          - name: run_id
+            description: "Identificador da execução do notebook."
+          - name: carga_em
+            description: "Momento da gravação, em UTC, como texto. Define a execução mais recente."
