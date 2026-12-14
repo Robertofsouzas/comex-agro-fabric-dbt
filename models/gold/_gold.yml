@@ -193,3 +193,52 @@ models:
         description: "Momento do treino/scoring, em UTC."
         data_tests:
           - not_null
+
+  - name: fct_previsao_fob_hist
+    description: >
+      Histórico de todas as execuções de previsão do notebook nb_comex_ml (fase 4).
+      Uma linha por run, mês previsto e série. A fct_previsao_fob segue só com a run
+      mais recente; esta tabela preserva o passado para acerto e anomalia.
+    columns:
+      - name: ano_mes
+        description: "Mês previsto, texto no formato AAAA-MM."
+        data_tests:
+          - not_null
+      - name: serie
+        description: "Nome da série: TOTAL ou nome curto do produto."
+        data_tests:
+          - not_null
+      - name: run_id
+        description: "Execução do notebook que gerou a previsão."
+        data_tests:
+          - not_null
+      - name: treinado_em
+        description: "Momento do treino/scoring, em UTC."
+        data_tests:
+          - not_null
+
+  - name: fct_anomalia_previsao
+    description: >
+      Comparação previsão x realizado por mês fechado e série (fase 4). Usa a
+      previsão mais recente feita antes do fechamento do mês; flag_anomalia = 1
+      quando o realizado caiu fora do intervalo de 80% previsto.
+    columns:
+      - name: ano_mes
+        description: "Mês fechado avaliado, texto no formato AAAA-MM."
+        data_tests:
+          - not_null
+      - name: serie
+        description: "Nome da série: TOTAL ou nome curto do produto."
+        data_tests:
+          - not_null
+      - name: realizado_usd
+        description: "FOB realizado do mês, em dólares."
+        data_tests:
+          - not_null
+      - name: flag_anomalia
+        description: "1 = realizado fora do intervalo de 80% previsto; 0 = dentro."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
